@@ -14,7 +14,7 @@ The owner needs a portfolio project that shows full stack, automation and AI eng
 
 ## Decided
 
-- Name Evexia. Look: option B, Frieze (`docs/design/option-b-frieze.html`).
+- Name Evexia. Look: Island embroidery (`docs/design/greek/greek-5-embroidery.png`), chosen by the owner on 2026-12-23 in place of Frieze. Logo: Long jumper (`docs/design/greek/logo-1.svg`).
 - User picks gain or lose, enters current and goal weight in kg.
 - Camera is the main way to log food. Typing is the second.
 - User picks home, home with equipment, or gym.
@@ -106,7 +106,7 @@ For losing weight, Today says "Aim to stay around" the target plus or minus 100 
 
 Welcome, sign up, log in, health questions, setup, Today, take photo or type, Check your meal, Calendar, Progress, Settings (goal and exercise choices, health answers, password, Telegram, photo consent, download my data, log out, delete account), About the estimates.
 
-**Look:** follow option B exactly for colour, type, texture and drawings. Figures are reusable SVG parts with painted, half painted, faded and outline states. Labels always carry the meaning, so colour is never the only signal. Motion is only one paint stroke when a day is marked done, and it is off for people who prefer less motion. Phone first; on wide screens the frieze gets wider and content stays readable.
+**Look:** follow Island embroidery for colour, type, texture and drawings. Figures are reusable SVG parts with stitched, half stitched, unpicked and dashed states. Labels always carry the meaning, so colour is never the only signal. Motion is only one paint stroke when a day is marked done, and it is off for people who prefer less motion. Phone first; on wide screens the frieze gets wider and content stays readable.
 
 Every screen has loading, empty, offline and error states. When the server is waking up, say so.
 
