@@ -12,6 +12,7 @@ from app.models import (
     AiUsage,
     Base,
     Exercise,
+    ExerciseCheck,
     JobRun,
     Meal,
     MealItem,
@@ -20,6 +21,7 @@ from app.models import (
     PlanWeek,
     Profile,
     Report,
+    StepDay,
     Target,
     TelegramLink,
     User,
@@ -70,6 +72,9 @@ def full_account(db, signup):
             Report(user_id=uid, monday=DAY, body={"text": "Good week"}),
             JobRun(job="morning", user_id=uid, run_date=DAY, status="sent"),
             AiUsage(user_id=uid, date=DAY, count=1),
+            StepDay(user_id=uid, date=DAY, steps=4000),
+            ExerciseCheck(user_id=uid, client_id=uuid.uuid4(), date=DAY, exercise="squat", reps=10, seconds=40,
+                          at=clock.now()),
         ])
         db.commit()
         return client
@@ -83,6 +88,9 @@ def test_export_has_everything_but_secrets(full_account):
     r = ana.get("/api/auth/export")
     data = r.json()
     assert data["account"]["email"] == "ana@example.com"
+    # Every account column but the password and code hashes, so a new one is not forgotten.
+    columns = {c.name for c in User.__table__.columns}
+    assert columns - set(data["account"]) == {"is_demo"} | {c for c in columns if c.endswith("_hash")}
     assert set(data) == {"account"} | user_tables() - SECRET_TABLES
     assert all(len(rows) == 1 for name, rows in data.items() if name != "account")
     assert data["weigh_ins"][0]["kg"] == 70

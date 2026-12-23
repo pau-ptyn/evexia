@@ -22,7 +22,8 @@ def test_signup_signs_in(signup):
     client, _ = signup("Ana@Example.com")
     user = client.get("/api/auth/me").json()["user"]
     assert user.pop("id")
-    assert user == dict(email="ana@example.com", is_demo=False, has_profile=False, ai_consent=False)
+    assert user == dict(email="ana@example.com", is_demo=False, has_profile=False, ai_consent=False, terms_ok=True,
+                        steps_deleted_at=None)
 
 
 def test_signup_needs_an_unused_invite(db, browser, signup):
@@ -188,6 +189,25 @@ def test_ai_consent_can_be_given_and_taken_back(signup):
         assert client.get("/api/auth/me").json()["user"]["ai_consent"] is agree
 
 
+def test_old_accounts_agree_to_new_terms_once(sign_in, make_user, db, monkeypatch):
+    user = make_user(terms="2026-12-23")
+    client = sign_in(user)
+    assert client.get("/api/auth/me").json()["user"]["terms_ok"] is False
+    for old in ("2026-12-23", None):
+        assert code(client.post("/api/auth/terms", json={"terms": old})) == (422, "invalid")
+    first = datetime(2026, 12, 24, 3, tzinfo=UTC)
+    for now in (first, first + timedelta(days=1)):
+        monkeypatch.setattr(clock, "now", lambda now=now: now)
+        assert client.post("/api/auth/terms", json={"terms": TERMS}).json()["user"]["terms_ok"] is True
+    db.refresh(user)
+    assert (user.terms_version, user.terms_accepted_at) == (TERMS, first)
+
+
+def test_the_sample_account_cannot_agree(sign_in, make_user):
+    client = sign_in(make_user(is_demo=True, terms=None))
+    assert code(client.post("/api/auth/terms", json={"terms": TERMS})) == (403, "demo_read_only")
+
+
 def test_has_profile(sign_in, make_user):
     assert sign_in(make_user(goal="lose")).get("/api/auth/me").json()["user"]["has_profile"] is True
 
@@ -204,7 +224,7 @@ def test_demo_needs_no_password_and_is_read_only(db, browser):
     assert demo.post("/api/auth/logout").status_code == 204
 
 
-@pytest.mark.parametrize("terms", [None, True, "", "2020-01-01"])
+@pytest.mark.parametrize("terms", [None, True, "", "2020-01-01", "2026-12-23"])
 def test_signup_needs_the_current_terms(db, browser, terms):
     body = dict(email="ana@example.com", password=PASSWORD, is_adult=True, invite_code=service.create_invite(db))
     for wrong in (body, body | {"terms": terms}):

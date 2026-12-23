@@ -24,6 +24,7 @@ class Settings(BaseSettings):
     telegram_bot_token: str = ""
     telegram_bot_name: str = ""
     telegram_webhook_secret: str = ""
+    proxy_secret: str = ""  # the same value in Vercel, see caller_address; empty: the header is ignored
 
     @property
     def is_live(self) -> bool:

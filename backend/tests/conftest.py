@@ -10,6 +10,7 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app import db as appdb
+from app.auth.service import TERMS
 from app.deps import current_user, get_db
 from app.main import create_app
 from app.models import Base, Profile, User
@@ -78,8 +79,9 @@ def sign_in(app, client):
 def make_user(db):
     """make_user() has no profile. make_user(goal="lose") adds one with safe defaults."""
 
-    def make(*, is_demo=False, **profile) -> User:
-        u = User(email=f"{uuid.uuid4().hex}@example.test", password_hash="x", is_demo=is_demo)
+    def make(*, is_demo=False, terms=TERMS, **profile) -> User:
+        u = User(email=f"{uuid.uuid4().hex}@example.test", password_hash="x", is_demo=is_demo,
+                 terms_version=terms)
         if profile:
             base = dict(goal="gain", start_kg=58, goal_kg=64, height_cm=170, birth_date=date(1998, 1, 1),
                         sex="male", activity="light", place="home", days_per_week=4, level="beginner")

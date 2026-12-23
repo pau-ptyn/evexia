@@ -83,7 +83,7 @@ def test_one_day(api):
     d = api.get(f"/api/plan/{MONDAY}").json()["day"]
     assert (d["state"], d["title"], d["minutes"], d["pose"]) == ("today", "Push day at home", 25, "push")
     assert d["items"][1]["name"] == "Incline push-up"
-    assert set(d["items"][1]) == {"name", "sets", "reps", "seconds", "minutes", "pose", "steps"}
+    assert set(d["items"][1]) == {"exercise", "name", "sets", "reps", "seconds", "minutes", "pose", "steps"}
 
 
 def test_done_twice_then_undo(api, at):

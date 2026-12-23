@@ -1,3 +1,6 @@
+import hmac
+from datetime import UTC
+from ipaddress import ip_address
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Request, Response
@@ -17,11 +20,26 @@ NewPassword = Annotated[str, Field(min_length=10, max_length=200)]
 Code = Annotated[str, Field(max_length=100)]
 
 
+def _is_from_vercel(request: Request) -> bool:
+    """Only our website's Vercel project knows this secret. Without the setting, nobody is believed."""
+    secret, given = settings().proxy_secret, request.headers.get("x-evexia-proxy", "")
+    return bool(secret) and hmac.compare_digest(given.encode(), secret.encode())
+
+
 def caller_address(request: Request) -> str:
-    """Every public request to Render passes through Cloudflare, which sets this header itself and refuses
-    a caller's own. X-Forwarded-For can be faked. For the website it is Vercel's address, shared by visitors."""
-    given = request.headers.get("cf-connecting-ip") if settings().is_live else None
-    return given or (request.client.host if request.client else "")
+    """Every public request to Render passes through Cloudflare, which sets CF-Connecting-IP itself and refuses
+    a caller's own. For the website that is Vercel's address, shared by visitors. X-Forwarded-For can be faked,
+    so it counts only with the secret: Vercel puts the visitor in it, and Cloudflare adds Vercel's address after."""
+    if settings().is_live:
+        if _is_from_vercel(request):
+            visitor = request.headers.get("x-forwarded-for", "").split(",")[0].strip()
+            try:
+                return str(ip_address(visitor))
+            except ValueError:
+                pass  # not an address: go on as for everyone else
+        if given := request.headers.get("cf-connecting-ip"):
+            return given
+    return request.client.host if request.client else ""
 
 
 Address = Annotated[str, Depends(caller_address)]
@@ -55,6 +73,10 @@ class ConsentIn(BaseModel):
     agree: bool
 
 
+class TermsIn(BaseModel):
+    terms: Literal[service.TERMS]
+
+
 class ChangePasswordIn(BaseModel):
     password: Password
     new_password: NewPassword
@@ -66,7 +88,8 @@ class DeleteIn(BaseModel):
 
 def _user_out(user: User) -> dict:
     return dict(id=user.id, email=user.email, is_demo=user.is_demo, has_profile=user.profile is not None,
-                ai_consent=user.ai_consent_at is not None)
+                ai_consent=user.ai_consent_at is not None, terms_ok=service.terms_ok(user),
+                steps_deleted_at=user.steps_deleted_at and user.steps_deleted_at.astimezone(UTC))
 
 
 def _cookie_flags() -> dict:
@@ -137,6 +160,13 @@ def change_password(body: ChangePasswordIn, response: Response, user: User = Dep
 @router.post("/ai-consent")
 def ai_consent(body: ConsentIn, user: User = Depends(writable_user), db: Session = Depends(get_db)) -> dict:
     service.set_ai_consent(db, user, body.agree)
+    return {"user": _user_out(user)}
+
+
+@router.post("/terms")
+def terms(body: TermsIn, user: User = Depends(writable_user), db: Session = Depends(get_db)) -> dict:
+    """For people who agreed to an older version."""
+    service.accept_terms(db, user)
     return {"user": _user_out(user)}
 
 

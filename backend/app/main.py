@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 
 from app import errors
+from app.activity.router import router as activity
 from app.auth.origin import OriginCheck
 from app.auth.router import router as auth
 from app.body_limit import BodyLimit
@@ -21,7 +22,7 @@ def create_app() -> FastAPI:
     def alive() -> dict:
         return {"ok": True}
 
-    for r in (auth, health, foods, meals, exercise, telegram):
+    for r in (auth, health, foods, meals, exercise, activity, telegram):
         app.include_router(r, prefix="/api")
     return app
 

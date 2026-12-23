@@ -17,6 +17,7 @@ from app import clock
 from app.errors import ApiError
 from app.models import (
     AiUsage,
+    ExerciseCheck,
     Invite,
     JobRun,
     LoginAttempt,
@@ -28,6 +29,7 @@ from app.models import (
     Profile,
     Report,
     ResetLink,
+    StepDay,
     Target,
     TelegramLink,
     User,
@@ -44,7 +46,7 @@ MAX_EMAIL_FAILURES = 50  # from all addresses together
 MAX_DEMO_LOGINS = 30  # from one address
 MAX_DEMO_SESSIONS = 200
 FAILURE_WINDOW = timedelta(minutes=15)
-TERMS = "2026-12-23"  # change it, also in frontend/src/lib/terms.ts, when the terms change
+TERMS = "2026-12-23.3"  # change it, also in frontend/src/lib/terms.ts, when the terms change
 DEMO_EMAIL = "demo@evexia.invalid"  # .invalid can never be a real address
 CODE_LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # no I, O, 0 or 1
 
@@ -282,6 +284,17 @@ def set_ai_consent(db: Session, user: User, agree: bool) -> None:
     db.commit()
 
 
+def terms_ok(user: User) -> bool:
+    """Whether they agreed to the terms we have now. Nobody agrees for the sample account."""
+    return user.is_demo or user.terms_version == TERMS
+
+
+def accept_terms(db: Session, user: User) -> None:
+    if not terms_ok(user):
+        user.terms_version, user.terms_accepted_at = TERMS, clock.now()
+        db.commit()
+
+
 def export(db: Session, user: User) -> dict:
     """Every row the user owns, by table. Sessions and reset links are left out because they are secrets."""
 
@@ -292,7 +305,8 @@ def export(db: Session, user: User) -> dict:
     weeks = select(PlanWeek.id).where(mine(PlanWeek))
     days = select(PlanDay.id).where(PlanDay.week_id.in_(weeks))
     owned = {m: mine(m) for m in (
-        Profile, Target, WeighIn, Meal, PlanWeek, TelegramLink, Report, JobRun, AiUsage)}
+        Profile, Target, WeighIn, Meal, PlanWeek, TelegramLink, Report, JobRun, AiUsage, StepDay,
+        ExerciseCheck)}
     owned |= {MealItem: MealItem.meal_id.in_(meals), PlanDay: PlanDay.week_id.in_(weeks),
               PlanItem: PlanItem.day_id.in_(days)}
 
@@ -301,7 +315,8 @@ def export(db: Session, user: User) -> dict:
         return [dict(r) for r in db.execute(select(*columns).where(where)).mappings()]
 
     account = dict(id=user.id, email=user.email, created_at=user.created_at, ai_consent_at=user.ai_consent_at,
-                   terms_version=user.terms_version, terms_accepted_at=user.terms_accepted_at)
+                   terms_version=user.terms_version, terms_accepted_at=user.terms_accepted_at,
+                   steps_deleted_at=user.steps_deleted_at)
     return {"account": account} | {m.__tablename__: rows(m, where) for m, where in owned.items()}
 
 

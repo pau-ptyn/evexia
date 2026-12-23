@@ -25,6 +25,11 @@ def test_every_exercise_is_complete():
         assert "home" not in r["places"] or r["equipment"] == "none", r["id"]
 
 
+def test_a_lying_exercise_is_not_drawn_standing():
+    # The pose is also the picture of the whole day when this exercise comes first.
+    assert next(r for r in read() if r["id"] == "superman")["pose"] == "core"
+
+
 def test_steps_are_short_sentences_and_nothing_is_risky():
     for r in read():
         assert 2 <= len(r["steps"]) <= 4, r["id"]

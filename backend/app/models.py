@@ -40,6 +40,7 @@ class User(Base):
     ai_consent_at: Mapped[datetime | None]
     terms_version: Mapped[str | None]  # empty only for the sample account
     terms_accepted_at: Mapped[datetime | None]
+    steps_deleted_at: Mapped[datetime | None]  # a phone may only send steps that it counted after this
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
     profile: Mapped["Profile | None"] = relationship(back_populates="user", passive_deletes=True)
 
@@ -246,6 +247,40 @@ class PlanItem(Base):
     seconds: Mapped[int | None]
     minutes: Mapped[int | None]
     exercise: Mapped[Exercise] = relationship()
+
+
+# Activity
+
+
+class StepDay(Base):
+    """Steps of one day, from the phone's own step sensor."""
+
+    __tablename__ = "step_days"
+    id: Mapped[uuid.UUID] = _id()
+    user_id: Mapped[uuid.UUID] = _user()
+    date: Mapped[date]
+    steps: Mapped[int]
+    __table_args__ = (UniqueConstraint("user_id", "date"),
+                      CheckConstraint("steps BETWEEN 0 AND 100000", name="steps"))
+
+
+class ExerciseCheck(Base):
+    """What the camera counted. The video itself never leaves the phone."""
+
+    __tablename__ = "exercise_checks"
+    id: Mapped[uuid.UUID] = _id()
+    user_id: Mapped[uuid.UUID] = _user()
+    client_id: Mapped[uuid.UUID]
+    date: Mapped[date]
+    exercise: Mapped[str]  # squat, push_up, plank or side_plank
+    reps: Mapped[int | None]  # empty for a plank, where only the time counts
+    seconds: Mapped[int]
+    at: Mapped[datetime]
+    __table_args__ = (UniqueConstraint("user_id", "client_id"),
+                      Index("ix_exercise_checks_user_date", "user_id", "date"),
+                      CheckConstraint("reps BETWEEN 1 AND 500", name="reps"),
+                      CheckConstraint("(exercise IN ('plank', 'side_plank')) = (reps IS NULL)", name="held"),
+                      CheckConstraint("seconds BETWEEN 1 AND 3600", name="seconds"))
 
 
 # Automation

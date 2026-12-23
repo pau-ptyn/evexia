@@ -146,7 +146,7 @@ def state(d: PlanDay) -> str:
 
 def day_out(d: PlanDay) -> dict:
     return _out(d.date, state(d), d.title, d.minutes, d.pose, [
-        {"name": i.exercise.name, "sets": i.sets, "reps": i.reps, "seconds": i.seconds, "minutes": i.minutes,
+        {"exercise": i.exercise.id, "name": i.exercise.name, "sets": i.sets, "reps": i.reps, "seconds": i.seconds, "minutes": i.minutes,
          "pose": i.exercise.pose, "steps": i.exercise.steps} for i in d.items])
 
 

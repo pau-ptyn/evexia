@@ -106,6 +106,82 @@ def test_only_the_header_set_by_the_host_is_believed(signup, at, monkeypatch):
     assert login(at("10.0.0.1", **{"CF-Connecting-IP": "203.0.113.10"}), password=PASSWORD) == 200
 
 
+PROXY_SECRET = "a-long-secret-shared-with-vercel"
+
+
+def through_vercel(visitor: str, secret: str | None = PROXY_SECRET) -> dict[str, str]:
+    """What Render gets for a website visitor: Vercel's own address, then the visitor's with Vercel's after it."""
+    headers = {"CF-Connecting-IP": "198.51.100.7", "X-Forwarded-For": f"{visitor}, 198.51.100.7"}
+    return headers if secret is None else headers | {"X-Evexia-Proxy": secret}
+
+
+@pytest.fixture
+def live(monkeypatch):
+    monkeypatch.setattr(settings(), "app_env", "live")
+    monkeypatch.setattr(settings(), "proxy_secret", PROXY_SECRET)
+
+
+def test_website_visitors_have_their_own_limits(signup, at, live):
+    signup()
+    stranger, owner = through_vercel("203.0.113.1"), through_vercel("203.0.113.2")
+    assert [login(at("10.0.0.1", **stranger)) for _ in range(6)] == [401] * 5 + [429]
+    assert login(at("10.0.0.1", **owner), password=PASSWORD) == 200
+
+
+@pytest.mark.parametrize("secret", [None, "", "wrong", PROXY_SECRET + "x", PROXY_SECRET[:-1], "caf\u00e9".encode()])
+def test_without_the_right_secret_a_forwarded_address_is_not_believed(signup, at, live, secret):
+    signup()
+    for n in range(5):
+        assert login(at("10.0.0.1", **through_vercel(f"203.0.113.{n}", secret))) == 401
+    assert login(at("10.0.0.1", **through_vercel("203.0.113.9", secret))) == 429
+    app = {"CF-Connecting-IP": "203.0.113.50"}  # the Android app calls Render itself
+    assert login(at("10.0.0.1", **app), password=PASSWORD) == 200
+
+
+@pytest.mark.parametrize("secret", [None, "", "anything"])
+def test_a_server_without_a_secret_believes_nobody(signup, at, live, monkeypatch, secret):
+    monkeypatch.setattr(settings(), "proxy_secret", "")
+    signup()
+    for n in range(5):
+        login(at("10.0.0.1", **through_vercel(f"203.0.113.{n}", secret)))
+    assert login(at("10.0.0.1", **through_vercel("203.0.113.9", secret))) == 429
+
+
+@pytest.mark.parametrize("broken", ["", "unknown", "203.0.113.1:443", "<script>"])
+def test_a_broken_forwarded_address_falls_back(signup, at, live, broken):
+    signup()
+    for _ in range(5):
+        login(at("10.0.0.1", **through_vercel(broken)))
+    assert login(at("10.0.0.2", **{"CF-Connecting-IP": "198.51.100.7"})) == 429
+
+
+def test_the_secret_alone_falls_back(signup, at, live):
+    signup()
+    only = {"CF-Connecting-IP": "198.51.100.7", "X-Evexia-Proxy": PROXY_SECRET}
+    for _ in range(5):
+        login(at("10.0.0.1", **only))
+    assert login(at("10.0.0.1", **only)) == 429
+    assert login(at("10.0.0.1", **only | {"CF-Connecting-IP": "198.51.100.8"})) == 401
+
+
+def test_outside_live_the_secret_is_ignored(signup, at, live, monkeypatch):
+    monkeypatch.setattr(settings(), "app_env", "test")
+    signup()
+    for n in range(5):
+        login(at("10.0.0.1", **through_vercel(f"203.0.113.{n}")))
+    assert login(at("10.0.0.1")) == 429
+
+
+def test_the_secret_and_the_address_are_not_logged(signup, at, live, caplog, capfd):
+    signup()
+    with caplog.at_level("DEBUG"):
+        login(at("10.0.0.1", **through_vercel("203.0.113.1")))
+        login(at("10.0.0.1", **through_vercel("203.0.113.1", "wrong-secret")))
+    out = capfd.readouterr()
+    text = caplog.text + out.out + out.err
+    assert not any(hidden in text for hidden in (PROXY_SECRET, "wrong-secret", "203.0.113.1"))
+
+
 def test_sample_logins_are_limited_per_address(db, at, monkeypatch):
     service.create_demo_user(db)
     monkeypatch.setattr(service, "MAX_DEMO_LOGINS", 3)
