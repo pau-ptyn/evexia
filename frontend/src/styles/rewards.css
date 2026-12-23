@@ -1,0 +1,65 @@
+/* The line on Today and Progress */
+.points-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; }
+.points-line a { display: inline-flex; align-items: center; min-height: 48px; }
+.points-line span { font-weight: 700; }
+
+/* Points and rewards */
+.points-sea { padding: 30px var(--edge) 26px; }
+.points-have { display: grid; gap: 20px; }
+.points-big { display: grid; }
+/* Grows with the text setting only as far as "2,000" still fits. */
+.points-big b { font-size: min(5.5rem, 27vw); font-variant-numeric: tabular-nums; line-height: 0.95; letter-spacing: -0.02em; }
+.points-big span { font-size: 1.1875rem; font-weight: 600; }
+.points-meters { display: grid; gap: 14px; }
+
+.columns.rewards { gap: 36px 64px; padding-block: 24px 40px; }
+.rewards h2 { margin-bottom: 10px; }
+.rewards > .narrow { padding-inline: 0; }
+.rewards-ask { display: grid; gap: 32px; align-content: start; }
+.rewards-ask > * { min-width: 0; }
+.reward-list { display: grid; margin-top: 12px; padding: 0; list-style: none; }
+.reward-list li { display: flex; align-items: center; gap: 16px; padding-block: 10px; }
+.reward-list li + li, .requests li + li { border-top: 2px dashed var(--plaster-dark); }
+.reward-list p { flex: 1; min-width: 0; }
+.reward-list b { display: block; font-size: 1.375rem; line-height: 1.2; }
+.reward-form { display: grid; gap: 24px; margin-top: 18px; }
+.reward-form > * { min-width: 0; }
+.reward-missing, .badge-day { display: block; }
+/* The words tell what is missing, so they stay easy to read. Only the drawing is pale. */
+.reward-choice.is-off { opacity: 1; }
+.reward-choice.is-off > :is(.art-tick, .art-button-drawing) { opacity: 0.5; }
+.reward-choice .art-choice-text > span:first-child { font-size: 1.25rem; }
+/* White around the code, as scanners need it. */
+.qr-preview { padding: 12px; background: #fff; outline: 2px dashed var(--sea-light); outline-offset: -5px; text-align: center; }
+.qr-preview img { display: block; width: 100%; max-height: 52dvh; object-fit: contain; }
+.qr-preview figcaption { padding: 8px 6px 4px; }
+
+.reward-sent { font-weight: 700; }
+.reward-sent:focus { outline: none; }
+.requests { padding: 0; list-style: none; }
+.requests li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; padding-block: 12px; }
+.requests li:first-child { padding-top: 2px; }
+.requests li:last-child { padding-bottom: 0; }
+.request-text { flex: 1 1 12rem; min-width: 0; overflow-wrap: anywhere; }
+.request-text b { margin-right: 6px; font-size: 1.1875rem; }
+.request-status { font-weight: 700; }
+.request-status.is-asked { color: var(--ochre-dark); }
+.request-status.is-paid { color: var(--leaf); }
+.request-status.is-cancelled { color: var(--ink-soft); }
+.request-ask { display: flex; flex-wrap: wrap; gap: 4px; }
+.requests li > .note { flex-basis: 100%; }
+
+/* One running thread holds the badges together, as on a sampler. */
+.badges { position: relative; display: grid; gap: 18px; padding: 0; list-style: none; }
+.badges::before { content: ''; position: absolute; inset: 40px auto 40px 41px; border-left: 2px dashed var(--ochre); }
+.badges li { position: relative; display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 16px; align-items: center; }
+.badges li > div { min-width: 0; }
+.badges h3 { margin-bottom: 2px; }
+.badges .art-meter-row { margin-bottom: 4px; }
+.badges .art-meter-row b { font-size: 1.0625rem; }
+
+@media (min-width: 900px) {
+  .points-have { grid-template-columns: repeat(2, minmax(0, 34rem)); gap: 64px; align-items: center; }
+  .columns.rewards { grid-template-columns: repeat(2, minmax(0, 34rem)); align-items: start; }
+  .rewards > :nth-child(1) { grid-row: span 2; }
+}

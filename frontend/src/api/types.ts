@@ -12,6 +12,8 @@ export interface User {
   terms_ok: boolean
   /** When this person last deleted all their steps. Empty: never. Send it back as it is, it is compared exactly. */
   steps_deleted_at?: string | null
+  /** This person decides about reward requests. */
+  is_owner?: boolean
 }
 
 export interface UserAndCode {

@@ -24,6 +24,7 @@ A phone app for adults who want to gain or lose weight. You take a photo of your
 - **Exercise check with the camera:** it counts squats and push-ups, and times planks and side planks. See [Steps and exercise check](#steps-and-exercise-check).
 - **Steps, only in the Android app:** your steps today, counted by the phone's own step sensor.
 - **Progress:** your weight over time, your exercise this week and a weekly report.
+- **Points and badges:** saved steps and camera checks give points, up to 20 a day and 100 a week. Weight and food never do. A person can ask for a small reward. The owner decides and pays by hand, and the app never sends money. This is new, and cheating is possible. See [docs/rewards.md](docs/rewards.md).
 - **Weekly review:** the target can change by up to 100 kcal, at most once every 14 days. A safety limit can make the change larger, and the app then says so. It needs at least 4 weigh-ins in each of the last two weeks.
 - **Telegram, if you want it:** a morning exercise message, a night food reminder and the weekly report. The code is ready, but it needs a bot and the live site.
 
@@ -159,6 +160,7 @@ The app depends on honest answers. It cannot check them.
 - Passwords and recovery codes are stored only as hashes.
 - You can download your data or delete your account in Settings.
 - The person who runs Evexia can see what is in the database. The app says this in its terms.
+- A reward request saves the amount and up to 28 days of steps, exercise and points. The owner sees them with the person's email address, and can get them by email through Resend. The picture of the payment QR code is not in the email, and is deleted when the request is decided or removed.
 - A new account needs an invite code that works once.
 
 ## How it is built
@@ -186,7 +188,7 @@ frontend/   Screens and drawings
 mobile/     Android app that packs the same screens
 backend/    API, health rules, exercise planner, timed jobs and food data
 evals/      Accuracy tests
-docs/       Health rules, design and steps for going live
+docs/       Health rules, rewards guide, design and steps for going live
 ```
 
 ## Run it on a computer

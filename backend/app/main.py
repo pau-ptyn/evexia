@@ -9,6 +9,7 @@ from app.exercise.router import router as exercise
 from app.foods.router import router as foods
 from app.health.router import router as health
 from app.meals.router import router as meals
+from app.rewards.router import router as rewards
 from app.telegram.router import router as telegram
 
 
@@ -22,7 +23,7 @@ def create_app() -> FastAPI:
     def alive() -> dict:
         return {"ok": True}
 
-    for r in (auth, health, foods, meals, exercise, activity, telegram):
+    for r in (auth, health, foods, meals, exercise, activity, rewards, telegram):
         app.include_router(r, prefix="/api")
     return app
 

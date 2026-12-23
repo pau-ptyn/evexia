@@ -1,14 +1,15 @@
 import { EXERCISES } from './bodies'
 import { useState, type ReactNode } from 'react'
 import {
-  CameraDrawing, DayMark, Figure, FOOD_KINDS, FoodDrawing, Frieze, LeafMeter, LoadingScreen, Logo, NavIcon, NavTile, PaintButton, PaintChoice,
-  PaintField, PaintPanel, PaintPatch, PlateDrawing, POSES, Sea, STATE_WORDS, Wall, WaveMeter, Wordmark,
-  type DayState, type FigureMode, type FriezeDay, type NavIconName,
+  BadgeDrawing, CameraDrawing, DayMark, Figure, FOOD_KINDS, FoodDrawing, Frieze, LeafMeter, LoadingScreen, Logo, NavIcon, NavTile, PaintButton, PaintChoice,
+  PaintField, PaintPanel, PaintPatch, PlateDrawing, POSES, RewardCloth, Sea, STATE_WORDS, Wall, WaveMeter, Wordmark,
+  type BadgeId, type DayState, type FigureMode, type FriezeDay, type NavIconName,
 } from './index'
 
 const MODES: FigureMode[] = ['painted', 'half', 'faded', 'outline']
 const STATES: DayState[] = ['done', 'missed', 'today', 'rest', 'upcoming', 'expected']
 const ICONS: NavIconName[] = ['today', 'calendar', 'progress', 'settings', 'back', 'close', 'add', 'search']
+const BADGES: BadgeId[] = ['first_check', 'squats_100', 'push_ups_100', 'plank_60', 'steps_5000', 'steps_100000', 'active_10', 'points_500']
 const row = { display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'end' } as const
 
 const APPROVED: FriezeDay[] = [
@@ -121,6 +122,15 @@ export default function Gallery() {
             <PaintPatch tone="day" />
             <div style={{ position: 'relative', padding: '5px 11px', textAlign: 'center', fontWeight: 800, lineHeight: '20px' }}>23<DayMark state="today" /></div>
           </div>
+        </div>
+      </Part>
+
+      <Part title="Badges">
+        <div id="badges" style={{ display: 'grid', gap: 16 }}>
+          {[72, 120].flatMap((size) => [true, false].map((earned) => (
+            <div key={`${size}${earned}`} style={row}>{[...BADGES, 'not_known'].map((id) => <BadgeDrawing key={id} id={id} earned={earned} size={size} />)}</div>
+          )))}
+          <div style={row}>{[72, 120].flatMap((size) => [50, 100, 200].map((pesos) => <RewardCloth key={`${size}${pesos}`} pesos={pesos} size={size} />))}</div>
         </div>
       </Part>
 

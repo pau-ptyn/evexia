@@ -54,7 +54,7 @@ export function useSaveCheck() {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (check: NewCheck) => post<Check>('/activity/checks', check),
-    onSuccess: () => void client.invalidateQueries({ queryKey: ['activity'] }),
+    onSuccess: () => ['activity', 'rewards'].forEach((key) => void client.invalidateQueries({ queryKey: [key] })),
     onError: (e) => {
       // The terms changed during this visit: the new answer about the person brings the question.
       if (e instanceof ApiError && e.code === 'terms_needed') void client.invalidateQueries({ queryKey: ['me'] })
@@ -68,6 +68,6 @@ export function useDeleteCheck() {
     mutationFn: (id: string) => api(`/activity/checks/${id}`, { method: 'DELETE' }),
     onSuccess: (_, id) =>
       client.setQueriesData<ActivityDay[]>({ queryKey: ['activity'] }, (days) => days?.map((d) => ({ ...d, checks: d.checks.filter((c) => c.id !== id) }))),
-    onSettled: () => void client.invalidateQueries({ queryKey: ['activity'] }),
+    onSettled: () => ['activity', 'rewards'].forEach((key) => void client.invalidateQueries({ queryKey: [key] })),
   })
 }

@@ -20,3 +20,5 @@ services:
       - { key: TELEGRAM_BOT_NAME, sync: false }
       - { key: TELEGRAM_WEBHOOK_SECRET, sync: false }
       - { key: PROXY_SECRET, sync: false }  # the same value as in Vercel
+      - { key: OWNER_EMAIL, sync: false }  # decides about rewards; empty: nobody can ask
+      - { key: RESEND_API_KEY, sync: false }  # empty: no email about reward requests

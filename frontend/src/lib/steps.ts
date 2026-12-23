@@ -155,7 +155,7 @@ export function useDeleteSteps() {
       await sending
       await api('/activity/steps', { method: 'DELETE' })
     },
-    onSettled: () => Promise.all(['steps', 'activity', 'me'].map((key) => client.invalidateQueries({ queryKey: [key] }))),
+    onSettled: () => Promise.all(['steps', 'activity', 'rewards', 'me'].map((key) => client.invalidateQueries({ queryKey: [key] }))),
   })
 }
 
@@ -181,6 +181,7 @@ export function useStepSync() {
     onSuccess: (days) => {
       const by = new Map(days.map((d) => [d.date, d.steps]))
       client.setQueriesData<ActivityDay[]>({ queryKey: ['activity'] }, (days) => days?.map((d) => ({ ...d, steps: by.get(d.date) ?? d.steps })))
+      if (days.length) void client.invalidateQueries({ queryKey: ['rewards'] })
     },
     onError: (e) => {
       // Deleted somewhere else a moment ago. The new answer about the person brings the time of it.
@@ -203,7 +204,7 @@ export function useStepSync() {
     // Not only before a save: old numbers must not stay on the screen when nothing can be saved.
     if (!here || !id) return
     clearDeleted(id, deletedAt).then(
-      (cleared) => cleared && ['steps', 'activity'].forEach((key) => void client.invalidateQueries({ queryKey: [key] })),
+      (cleared) => cleared && ['steps', 'activity', 'rewards'].forEach((key) => void client.invalidateQueries({ queryKey: [key] })),
       () => {}, // the next save tries again
     )
   }, [here, id, deletedAt, client])

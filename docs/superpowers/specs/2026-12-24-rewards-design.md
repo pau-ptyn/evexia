@@ -66,11 +66,11 @@ Table `reward_requests`: `id`, `user_id`, `client_id`, `pesos` (50, 100, 200), `
 
 `today.total` can be lower than steps + exercise when the week is full. `can_request` is false for the sample account, no owner, old terms, an open request or a full month; `why_not` is one plain sentence. Too few points is not in `why_not`: that is `enough`.
 
-- `POST /requests` multipart: `photo` (picture of the person's GCash or MariBank QR code), `pesos`, `client_id`. 201 `{"request": ...}`. The same `client_id` again gives the first one. Errors: 403 `demo_read_only`, `not_available`, `terms_needed`; 409 `request_open`, `not_enough_points`, `month_full`, `no_owner`; 413 and 422 for the picture as for food photos. The picture goes through `ai.photo.clean` and is never sent to Google. Lock so that two requests at once cannot pass a limit.
+- `POST /requests` multipart: `photo` (picture of the person's GCash or MariBank QR code), `pesos`, `client_id`. 201 `{"request": ...}`. The same `client_id` again gives the first one. Errors: 403 `demo_read_only`, `not_available`, `terms_needed`; 409 `request_open`, `too_many_requests` (5 a day, because each one sends an email), `not_enough_points`, `month_full`, `no_owner`; 413 and 422 for the picture as for food photos. The picture goes through `ai.photo.clean` and is never sent to Google. Lock so that two requests at once cannot pass a limit.
 - `DELETE /requests/{id}` 204: only the person's own, only while `asked`, becomes `cancelled`. 404 `request_not_found`, 409 `already_decided`.
 - `GET /owner` `{"requests": [the same fields + "email","proof","emailed_at","has_qr"]}`, `asked` first, then newest, at most 50.
 - `GET /owner/{id}/qr` the JPEG, `Cache-Control: no-store`.
-- `POST /owner/{id}` `{"decision":"paid"|"refused","note":str|null}` gives `{"request": owner fields}`. Refused needs a note. 409 `already_decided`.
+- `POST /owner/{id}` `{"decision":"paid"|"refused","note":str|null}` gives `{"request": owner fields}`. Refused needs a note. `paid` also works for a `cancelled` request, because the person can remove it just after the money was sent. 409 `already_decided`.
 - Everything under `/owner` gives 404 `not_found` for anybody else, so its existence is not shown.
 
 `/auth/me` also gives `is_owner`.

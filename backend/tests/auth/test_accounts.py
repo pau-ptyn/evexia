@@ -23,7 +23,7 @@ def test_signup_signs_in(signup):
     user = client.get("/api/auth/me").json()["user"]
     assert user.pop("id")
     assert user == dict(email="ana@example.com", is_demo=False, has_profile=False, ai_consent=False, terms_ok=True,
-                        steps_deleted_at=None)
+                        steps_deleted_at=None, is_owner=False)
 
 
 def test_signup_needs_an_unused_invite(db, browser, signup):

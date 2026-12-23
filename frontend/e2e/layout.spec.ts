@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { blocked, cutOff } from './fits.ts'
-import { begin, choosePlank, saveChecks, visit } from './helpers.ts'
+import { askByApi, backend, begin, choosePlank, ownerPage, qrPicture, saveChecks, visit } from './helpers.ts'
 
 const PHONES = [[390, 844], [412, 780], [360, 640]] as const
 
@@ -124,6 +124,43 @@ test('the exercise check, step settings and saved checks fit on phones and a wid
   await visit(page, '/settings/steps')
   await expect(page.getByRole('button', { name: 'Turn on' })).toBeVisible()
   await look('settings-steps-phone')
+  expect(all).toEqual({})
+})
+
+test('rewards and the reward requests of the owner fit on phones and a wide screen', async ({ page, browser }) => {
+  const email = await begin(page, 'gain')
+  backend('points', email)
+  const all: Record<string, string[]> = {}
+  const look = async (on: Page, name: string) => {
+    for (const [width, height] of [...PHONES, [1280, 800]] as const) {
+      await on.setViewportSize({ width, height })
+      await on.waitForTimeout(300)
+      const found = [...(await cutOff(on)), ...(await blocked(on))]
+      if (found.length) all[`${name} ${width}`] = found
+      await on.screenshot({ path: `test-results/rewards/${name}-${width}.png`, fullPage: true })
+    }
+  }
+  await visit(page, '/')
+  await cameraInView(page)
+  await look(page, 'today')
+  await visit(page, '/rewards')
+  await look(page, 'rewards')
+  await page.getByTestId('qr').setInputFiles(await qrPicture(page))
+  await expect(page.getByRole('img', { name: /QR/ })).toBeVisible()
+  await look(page, 'rewards-chosen')
+  expect((await askByApi(page, 100)).status).toBe(201)
+  await visit(page, '/rewards')
+  await expect(page.getByText('Waiting', { exact: true })).toBeVisible()
+  await look(page, 'rewards-waiting')
+
+  const { page: owner } = await ownerPage(browser)
+  const card = owner.getByRole('listitem').filter({ hasText: email })
+  await look(owner, 'requests')
+  await card.getByRole('button', { name: 'Show the QR code' }).click()
+  await expect(card.getByRole('img', { name: /QR/ })).toBeVisible()
+  await card.getByRole('button', { name: 'Refuse' }).click()
+  await look(owner, 'requests-open')
+  await owner.context().close()
   expect(all).toEqual({})
 })
 

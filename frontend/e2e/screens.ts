@@ -1,6 +1,6 @@
 // Takes a picture of every screen: node e2e/screens.ts FOLDER (the servers of `npm run e2e` must be running).
 import { chromium, type Page } from '@playwright/test'
-import { account, agree, answer, backend, bodyStep, exerciseStep, getStarted, goalStep, healthy, next, NOW, PASSWORD, saveCode, step } from './helpers.ts'
+import { account, agree, answer, askByApi, backend, bodyStep, exerciseStep, getStarted, goalStep, healthy, next, NOW, ownerPage, PASSWORD, saveCode, step } from './helpers.ts'
 
 const folder = process.argv[2]
 const browser = await chromium.launch({ channel: 'chrome' })
@@ -115,6 +115,13 @@ for (const goal of ['gain', 'lose'] as const) {
   await p.getByRole('button', { name: 'Delete my account' }).click()
   await shoot(p, '18-settings-data-delete')
   await visit(p, '/about', '19-about')
+  backend('points', email)
+  await visit(p, '/rewards', '21-rewards')
+  if ((await askByApi(p, 100)).status !== 201) console.log('rewards: the request was refused')
+  await visit(p, '/rewards', '21-rewards-waiting')
+  const { page: owner } = await ownerPage(browser)
+  await shoot(owner, '22-reward-requests')
+  await owner.context().close()
   for (const [w, h] of [[320, 640]]) {
     const other = await open(w, h)
     await other.clock.install({ time: NOW })

@@ -1,0 +1,4 @@
+/* A badge that is not earned yet: motifs that are always sewn become their printed plan. */
+.art-badge { display: block; flex: none; }
+.art-badge-plan path, .art-badge-plan circle { fill: #F3EBD8; stroke: #3F557F; stroke-width: 1.1; stroke-dasharray: 2.8 1.9; vector-effect: non-scaling-stroke; }
+.art-badge-plan path[fill='none'] { display: none; }

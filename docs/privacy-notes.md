@@ -1,6 +1,6 @@
 # Privacy notes
 
-Checked by reading the code on 2026-12-23. Nothing was tested on a real phone for this. This is not legal advice. No lawyer has read it. The text people agree to is in `frontend/src/lib/terms.ts`, now version 3 (`2026-12-23.3`).
+Checked by reading the code on 2026-12-23. Nothing was tested on a real phone for this. This is not legal advice. No lawyer has read it. The text people agree to is in `frontend/src/lib/terms.ts`, now version 4 (`2026-12-24.1`). Rewards were added on 2026-12-24.
 
 ## What is collected
 
@@ -16,6 +16,8 @@ Checked by reading the code on 2026-12-23. Nothing was tested on a real phone fo
 | When the steps were last deleted | So a phone cannot send deleted steps again | Account | Until the account is deleted | Delete the account |
 | **Camera check: exercise, reps, seconds, date and time** | To show what was done | Account, only after Save | Until deleted | One result, only on the same day in the app. Later only with the account |
 | **Camera picture and body points** | To count reps or time a plank | Memory of the phone only | Only while they are being read | Nothing is saved |
+| **Reward request: amount, points, status, dates, the reason, and the last 28 days with points (steps, exercise, points)** | So the owner can check it before paying | Account | Until the account is deleted, also after the steps are deleted | Delete the account |
+| **Picture of the GCash or MariBank QR code** | So the owner can pay | Account | Until the request is paid, refused or removed | Remove the request, or delete the account |
 | Food photos, photo hints and typed meals | To name the foods | Sent through our server to Google Gemini after a separate yes. Our server does not save them | Google's own rules | Turn it off in Settings. This does not remove what Google already has |
 | Food photo taken in the Android app | The camera app needs a file | The app's own folder on the phone. Never the gallery | About 10 minutes, or until the app is opened the next time if Android ended it before that | Goes by itself (`OldFiles.java`) |
 | Downloaded data file in the Android app | To share it | The app's cache on the phone | The same as the photo | Goes by itself. Copies that the person shared stay |
@@ -30,12 +32,13 @@ A plank has a time and no reps. The `reps` field is empty, and the database refu
 
 ## Who receives data
 
-Evexia is not live yet. This is the plan in `docs/going-live.md`.
+The server is live on Render and Neon. The website (Vercel) and the daily jobs (GitHub) are still a plan in `docs/going-live.md`.
 
 | Who | What |
 |---|---|
 | Google Gemini, free plan | The food photo (made small, without place data), the hint, and typed meals. Sometimes a food name that was read is sent again to find similar foods. We add no name, email, weight or health answers. Steps and camera checks are never sent |
 | Telegram | The chat number and the messages. The weekly report can have the average weight, calories, protein and workouts done |
+| Resend, only if the owner sets it up | One email to the owner for each reward request: the person's email address, amount, points and the days with points. Never the QR picture. Deleting the account does not remove sent emails |
 | Neon | The database, with everything in "Account" |
 | Render, behind Cloudflare | Runs the server. All requests pass through it |
 | Vercel | Runs the website and passes its requests to Render |
@@ -62,6 +65,13 @@ The person who runs Evexia is able to see the database. The hosting companies ma
 - On the website, it deletes the account's steps. The server then refuses steps that a phone counted before that (`steps_deleted`), so they do not come back. The phone deletes its own numbers the next time Evexia opens there.
 - When health answers hide steps, the button is under "Your data" in Settings.
 - When health answers hide camera results, the person cannot remove one alone. They go with the account.
+
+## Points and rewards
+
+- Points and badges are worked out from saved steps and camera checks each time. They are not stored, except the points in a reward request.
+- Weight, food and health answers are never in a request.
+- The QR picture is made again as a new JPEG, so hidden data such as the place is gone. It is never sent to Google or by email. It is not in the data download.
+- Only the owner's account can open the proof and the QR picture.
 
 ## Camera check
 

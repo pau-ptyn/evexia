@@ -16,5 +16,6 @@ export { PlateDrawing, FoodDrawing, type PlateDrawingProps, type FoodDrawingProp
 export { FOOD_KINDS, type FoodKind } from './foodPaths'
 export { PaintPatch, PaintPanel, type PatchTone, type PaintPatchProps, type PaintPanelProps } from './PaintPatch'
 export { PaintButton, PaintField, PaintChoice, NavTile, type PaintButtonProps, type PaintFieldProps, type PaintChoiceProps, type NavTileProps } from './Controls'
+export { BadgeDrawing, RewardCloth, type BadgeDrawingProps, type BadgeId, type RewardClothProps } from './Badge'
 export { type Surface } from './hooks'
 export { LazyGallery } from './lazyGallery'

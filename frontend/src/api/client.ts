@@ -41,7 +41,8 @@ interface Options {
   signal?: AbortSignal
 }
 
-export async function api<T = void>(path: string, { method = 'GET', body, signal }: Options = {}): Promise<T> {
+/** The answer when it is a good one. Everything else is an ApiError. */
+async function send(path: string, { method = 'GET', body, signal }: Options): Promise<Response> {
   const form = body instanceof FormData
   let response: Response
   try {
@@ -57,11 +58,27 @@ export async function api<T = void>(path: string, { method = 'GET', body, signal
     throw new ApiError(0, 'offline', OFFLINE)
   }
   if (!response.ok) throw await errorFrom(response)
+  return response
+}
+
+export async function api<T = void>(path: string, options: Options = {}): Promise<T> {
+  const response = await send(path, options)
   if (response.status === 204) return undefined as T
   try {
     return (await response.json()) as T
   } catch {
     throw new ApiError(response.status, 'server_down', BROKEN)
+  }
+}
+
+/** A picture that only a signed-in person may see. An <img> with the address does not work in the Android app. */
+export async function blob(path: string, options: Options = {}): Promise<Blob> {
+  const response = await send(path, options)
+  try {
+    return await response.blob()
+  } catch (e) {
+    if (options.signal?.aborted) throw e
+    throw new ApiError(0, 'offline', OFFLINE)
   }
 }
 

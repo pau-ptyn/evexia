@@ -2,7 +2,8 @@ from starlette.responses import JSONResponse
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 MAX_BODY = 64 * 1024
-OWN_LIMIT = {"/api/meals/read-photo"}  # checks its own, larger limit after checking the user
+# These check their own, larger limit after checking the user.
+OWN_LIMIT = {"/api/meals/read-photo", "/api/rewards/requests"}
 
 
 class BodyLimit:

@@ -21,6 +21,7 @@ from app.models import (
     PlanWeek,
     Profile,
     Report,
+    RewardRequest,
     StepDay,
     Target,
     TelegramLink,
@@ -75,6 +76,8 @@ def full_account(db, signup):
             StepDay(user_id=uid, date=DAY, steps=4000),
             ExerciseCheck(user_id=uid, client_id=uuid.uuid4(), date=DAY, exercise="squat", reps=10, seconds=40,
                           at=clock.now()),
+            RewardRequest(user_id=uid, client_id=uuid.uuid4(), pesos=50, points=500, proof={"earned": 500},
+                          qr=b"picture"),
         ])
         db.commit()
         return client

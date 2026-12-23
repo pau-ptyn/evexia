@@ -16,7 +16,20 @@ from app.foods import service as foods
 from app.health import service as health
 from app.jobs import report
 from app.meals import service as meals
-from app.models import Food, Meal, MealItem, PlanDay, PlanWeek, Profile, Report, Target, User, WeighIn
+from app.models import (
+    ExerciseCheck,
+    Food,
+    Meal,
+    MealItem,
+    PlanDay,
+    PlanWeek,
+    Profile,
+    Report,
+    StepDay,
+    Target,
+    User,
+    WeighIn,
+)
 
 START_KG, GOAL_KG = 58.0, 64.0
 WEEKS = 4  # full weeks before this one
@@ -30,6 +43,16 @@ DINNERS = [
     [("white-rice", 220), ("tinolang-manok", 300), ("banana", 110)],
     [("white-rice", 220), ("ginisang-munggo", 250)],
 ]
+# Monday to Sunday: steps, then camera checks as (exercise, reps, seconds). Sunday is a rest day without numbers.
+ACTIVE_DAYS = [
+    (7100, [("squat", 30, 95), ("push_up", 15, 50), ("plank", None, 45)]),
+    (8200, [("push_up", 10, 35), ("side_plank", None, 45)]),
+    (5300, [("squat", 25, 80), ("push_up", 20, 70), ("plank", None, 45)]),
+    (8400, [("side_plank", None, 45)]),
+    (6200, [("squat", 35, 110), ("push_up", 15, 50), ("plank", None, 50)]),
+    (9100, [("squat", 20, 65), ("push_up", 10, 35)]),
+    None,
+]
 
 
 def fill(db: Session) -> None:
@@ -39,7 +62,7 @@ def fill(db: Session) -> None:
     today = clock.today()
     first = clock.monday(today) - timedelta(weeks=WEEKS)
 
-    for table in (Meal, PlanWeek, Report, Target, WeighIn, Profile):
+    for table in (Meal, PlanWeek, Report, Target, WeighIn, StepDay, ExerciseCheck, Profile):
         db.execute(delete(table).where(table.user_id == user.id))
     db.expire(user)
     user.profile = Profile(goal="gain", start_kg=START_KG, goal_kg=GOAL_KG, height_cm=170,
@@ -53,6 +76,7 @@ def fill(db: Session) -> None:
             db.add(WeighIn(user_id=user.id, date=on, kg=round(START_KG + n * 0.03 + (0.1 if n % 2 else 0), 1)))
         if n % 6 != 5 or on == today:
             _eat(db, user, on, n, only_lunch=on == today)
+        _move(db, user, on, n, today)
     db.flush()
     _exercise(db, user, first, today)
     health.set_target(db, user, user.profile, first, "gain", START_KG)
@@ -77,6 +101,21 @@ def _eat(db: Session, user: User, on: date, n: int, only_lunch: bool) -> None:
                 grams_low=low, grams_high=high,
                 **{f"{k}_{end}": getattr(total, k)[i] for k in meals.NUTRIENTS for i, end in enumerate(("low", "high"))}))
         db.add(meal)
+
+
+def _move(db: Session, user: User, on: date, n: int, today: date) -> None:
+    """Steps and camera checks, which give the points and badges. Today has only some steps so far."""
+    if on == today:
+        db.add(StepDay(user_id=user.id, date=on, steps=2300))
+        return
+    if not (active := ACTIVE_DAYS[on.weekday()]):
+        return
+    steps, checks = active
+    db.add(StepDay(user_id=user.id, date=on, steps=steps + n * 13))
+    for number, (exercise_id, reps, seconds) in enumerate(checks):
+        db.add(ExerciseCheck(user_id=user.id, client_id=uuid5(user.id, f"check {on} {number}"), date=on,
+                             exercise=exercise_id, reps=reps, seconds=seconds,
+                             at=datetime.combine(on, time(18, number * 5), clock.MANILA)))
 
 
 def _exercise(db: Session, user: User, first: date, today: date) -> None:

@@ -16,6 +16,7 @@ import { CheckMeal } from './screens/CheckMeal'
 import { CheckReps } from './screens/CheckReps'
 import { NotFound } from './screens/NotFound'
 import { Progress } from './screens/Progress'
+import { Rewards } from './screens/Rewards'
 import { Settings } from './screens/settings/Settings'
 import { Ready, Setup, Start } from './screens/Setup'
 import { AgreeToTerms, Terms } from './screens/Terms'
@@ -85,6 +86,7 @@ export function Pages() {
             <Route path="/type" element={<TypeMeal />} />
             <Route path="/check" element={<CheckMeal />} />
             <Route path="/check-exercise" element={<CheckReps />} />
+            <Route path="/rewards" element={<Rewards />} />
           </Route>
         </Route>
         <Route path="/terms" element={<Terms />} />

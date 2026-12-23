@@ -10,6 +10,7 @@ Not done yet. Everything here uses free plans. Checked against the official page
 | Vercel | Website | 100 GB to visitors and 1 million requests a month | We found no request for a card on its Hobby plan page |
 | GitHub | Code, checks and timed jobs | $12 of run time a month for a private repo | Not needed. Without one, jobs stop when it is used up |
 | Telegram | Messages (you can skip it) | Bots are free | Not needed |
+| Resend | Email about reward requests (you can skip it) | 3,000 emails a month, 100 a day | Resend says not needed |
 
 **Stop if a site asks for a card.** Nothing is lost, and you can decide later.
 
@@ -131,6 +132,7 @@ The foods command should say `693 foods are in the table`. The last command shou
    | `WEB_ORIGIN` | `https://example.invalid` for now. You change it in step 5 |
    | `PROXY_SECRET` | the secret from part 1 |
    | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_NAME`, `TELEGRAM_WEBHOOK_SECRET` | the values from step 6. Do step 6, part 1 first, or leave them empty and add them later |
+   | `OWNER_EMAIL`, `RESEND_API_KEY` | the values from step 10, or leave them empty and add them later |
 
 5. Click **Deploy Blueprint** and wait until the service is live.
 6. Copy its address from the top of the service page. Open that address with `/api/health` at the end. You should see `{"ok":true}`.
@@ -218,6 +220,22 @@ The app talks to **Render directly, not to Vercel**. The address is put inside t
 Do not sign up for Google Play. It asks for a payment. You can give people the APK file yourself.
 
 When the terms change (`TERMS` in the code), also make a new app. An old app cannot make new accounts after that.
+
+## 10. Rewards and email (you can skip this)
+
+People can ask for ₱50, ₱100 or ₱200 for their points. You check each request and pay by hand. Evexia sends no money.
+
+**To turn on requests:** make your own Evexia account first, because nobody can sign up with the owner email later. Then, in Render, open **Environment** and set `OWNER_EMAIL` to the email of your own Evexia account. Only that account sees **Settings > Reward requests**. While it is empty, nobody can ask.
+
+**To also get an email for each request** (checked on December 24, 2026):
+
+1. Sign up at https://resend.com **with the same email as `OWNER_EMAIL`**. Without your own domain, Resend only sends to the email of your Resend account.
+2. Make an API key there. If you can choose, let it only send email.
+3. Put it in Render as `RESEND_API_KEY`. Save and wait for the deploy.
+
+You do not need a domain. The email comes from `onboarding@resend.dev`, so look in the spam folder too.
+
+The email shows who asked, the amount, the points and the days. It passes through Resend, which keeps it for 30 days on the free plan. It never has the QR code. If an email does not come, the request is still in **Settings > Reward requests**.
 
 ## Check on the real site
 

@@ -4,6 +4,7 @@ import { useAddWeighIn, useProfile, useProgress, useWeighIns } from '../api/quer
 import type { Access, ProgressPage, ReportBody } from '../api/types'
 import { Figure, PaintButton, PaintField, PaintPanel } from '../art'
 import { Form } from '../components/Form'
+import { PointsToday } from '../components/PointsToday'
 import { ErrorNote, NotReady } from '../components/Problem'
 import { SettingsLink } from '../components/Shell'
 import { Title } from '../components/Title'
@@ -31,6 +32,7 @@ export function Progress() {
             <p className="soft">{target.reason}</p>
           </section>
         )}
+        <PointsToday access={access} />
         <Reports reports={progress.data.reports} access={access} />
       </div>
     </div>

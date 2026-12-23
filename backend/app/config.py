@@ -25,6 +25,10 @@ class Settings(BaseSettings):
     telegram_bot_name: str = ""
     telegram_webhook_secret: str = ""
     proxy_secret: str = ""  # the same value in Vercel, see caller_address; empty: the header is ignored
+    owner_email: str = ""  # the account that decides about rewards, and gets the email; empty: nobody can ask
+    rewards_month_pesos: int = 200  # the most in one month for the whole app
+    resend_api_key: str = ""  # empty: no email
+    mail_from: str = "Evexia <onboarding@resend.dev>"
 
     @property
     def is_live(self) -> bool:

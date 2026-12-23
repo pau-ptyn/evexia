@@ -2,7 +2,7 @@ import uuid
 from datetime import date, datetime
 
 from pgvector.sqlalchemy import Vector
-from sqlalchemy import CheckConstraint, ForeignKey, Index, MetaData, String, UniqueConstraint, func
+from sqlalchemy import CheckConstraint, ForeignKey, Index, MetaData, String, UniqueConstraint, func, text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 from sqlalchemy.types import DateTime
@@ -281,6 +281,35 @@ class ExerciseCheck(Base):
                       CheckConstraint("reps BETWEEN 1 AND 500", name="reps"),
                       CheckConstraint("(exercise IN ('plank', 'side_plank')) = (reps IS NULL)", name="held"),
                       CheckConstraint("seconds BETWEEN 1 AND 3600", name="seconds"))
+
+
+# Rewards. Points have no table: they are worked out from the steps and checks each time.
+
+
+class RewardRequest(Base):
+    """A person asks for pesos and the owner pays by hand. The app never sends money."""
+
+    __tablename__ = "reward_requests"
+    id: Mapped[uuid.UUID] = _id()
+    user_id: Mapped[uuid.UUID] = _user()
+    client_id: Mapped[uuid.UUID]
+    pesos: Mapped[int]
+    points: Mapped[int]
+    status: Mapped[str] = mapped_column(default="asked")  # asked, paid, refused or cancelled
+    asked_at: Mapped[datetime] = mapped_column(server_default=func.now(), index=True)
+    decided_at: Mapped[datetime | None]
+    note: Mapped[str | None] = mapped_column(String(200))  # the reason
+    proof: Mapped[dict]  # what the points came from, as it was when they asked
+    qr: Mapped[bytes | None] = mapped_column(deferred=True)  # kept only while the request is open
+    emailed_at: Mapped[datetime | None]
+    __table_args__ = (UniqueConstraint("user_id", "client_id"),
+                      Index("uq_reward_requests_open", "user_id", unique=True,
+                            postgresql_where=text("status = 'asked'")),
+                      CheckConstraint("status IN ('asked', 'paid', 'refused', 'cancelled')", name="status"),
+                      CheckConstraint("pesos IN (50, 100, 200)", name="pesos"),
+                      CheckConstraint("points > 0", name="points"),
+                      CheckConstraint("status = 'asked' OR qr IS NULL", name="qr"),
+                      CheckConstraint("(status = 'asked') = (decided_at IS NULL)", name="decided"))
 
 
 # Automation

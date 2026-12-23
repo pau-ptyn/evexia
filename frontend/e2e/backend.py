@@ -4,6 +4,8 @@
     python e2e/backend.py invite   print a new sign up code
     python e2e/backend.py history EMAIL   give a user four weeks of made-up exercise, weigh-ins, meals and a report
     python e2e/backend.py oldterms EMAIL   make a user one who agreed only to older terms
+    python e2e/backend.py points EMAIL   give a user 1,050 points, all from the weeks before this one
+    python e2e/backend.py owner PASSWORD   make the account that decides about rewards, and print its email
     python e2e/backend.py sample   fill the read-only sample account
 
 It runs from the backend folder. Nothing here is used outside tests.
@@ -16,6 +18,7 @@ from pathlib import Path
 
 BACKEND = Path(__file__).resolve().parents[2] / "backend"
 DATABASE = "evexia_e2e"
+OWNER = "owner@example.com"
 START = datetime(2026, 12, 23, 2, 0, tzinfo=UTC)  # Wednesday 10:00 in Manila, a workout day in every plan
 
 sys.path.insert(0, str(BACKEND))
@@ -23,6 +26,8 @@ os.chdir(BACKEND)
 os.environ.update(
     APP_ENV="local", READER="fake", GEMINI_API_KEY="", WEB_ORIGIN=os.environ.get("WEB_ORIGIN", "http://localhost:5180"),
     TELEGRAM_BOT_TOKEN="", TELEGRAM_BOT_NAME="", TELEGRAM_WEBHOOK_SECRET="", DATABASE_URL="",
+    # No email may ever leave a test. The month is large, so one test cannot use up the money of the next.
+    OWNER_EMAIL=OWNER, RESEND_API_KEY="", REWARDS_MONTH_PESOS="100000",
 )
 
 from sqlalchemy import select, text  # noqa: E402
@@ -123,20 +128,53 @@ def exercise_weeks(s, user, today: date) -> None:
         s.flush()
 
 
-def sample(s) -> None:
-    from app.auth import service as auth
+def points(s, user) -> None:
+    """Ten full weeks of 100 points, and 50 in the week before them."""
+    from uuid import uuid4
+
+    from app.models import ExerciseCheck, StepDay
+
+    monday = clock.monday(clock.today())
+    for weeks, days in [(n, (0, 1, 2, 3, 4)) for n in range(1, 11)] + [(11, (0, 1))]:
+        for day in days:
+            on = monday - timedelta(weeks=weeks) + timedelta(days=day)
+            s.add(StepDay(user_id=user.id, date=on, steps=8400))
+            s.add(ExerciseCheck(user_id=user.id, client_id=uuid4(), date=on, exercise="squat", reps=60, seconds=180,
+                                at=datetime(on.year, on.month, on.day, 2, tzinfo=UTC)))
+    on = monday - timedelta(weeks=11) + timedelta(days=2)
+    s.add(ExerciseCheck(user_id=user.id, client_id=uuid4(), date=on, exercise="plank", reps=None, seconds=150,
+                        at=datetime(on.year, on.month, on.day, 2, tzinfo=UTC)))
+    s.commit()
+
+
+def profile_of(s, user) -> None:
     from app.health import service as health
     from app.health.schemas import ProfileIn
+
+    health.save_profile(s, user, ProfileIn(
+        goal="gain", current_kg=58, goal_kg=64, height_cm=170, birth_date=date(1998, 1, 1), sex="male",
+        activity="light", place="home", days_per_week=4, level="beginner", pregnant_or_breastfeeding=False,
+        eating_disorder=False, kidney_disease=False, other_condition=False, doctor_ok=False))
+
+
+def owner(s, password: str) -> None:
+    from app.auth import service as auth
+    from app.models import User
+
+    if s.scalar(select(User.id).where(User.email == OWNER)) is None:
+        user, _, _ = auth.signup(s, OWNER, password, auth.create_invite(s))
+        profile_of(s, user)
+
+
+def sample(s) -> None:
+    from app.auth import service as auth
     from app.models import User
 
     auth.create_demo_user(s)
     user = s.scalar(select(User).where(User.is_demo))
     if user.profile:
         return
-    health.save_profile(s, user, ProfileIn(
-        goal="gain", current_kg=58, goal_kg=64, height_cm=170, birth_date=date(1998, 1, 1), sex="male",
-        activity="light", place="home", days_per_week=4, level="beginner", pregnant_or_breastfeeding=False,
-        eating_disorder=False, kidney_disease=False, other_condition=False, doctor_ok=False))
+    profile_of(s, user)
     history(s, user)
 
 
@@ -162,6 +200,13 @@ def main() -> None:
 
             s.scalar(select(User).where(User.email == sys.argv[2])).terms_version = "2026-01-01"
             s.commit()
+        elif what == "points":
+            from app.models import User
+
+            points(s, s.scalar(select(User).where(User.email == sys.argv[2])))
+        elif what == "owner":
+            owner(s, sys.argv[2])
+            print(OWNER)
         elif what == "sample":
             sample(s)
 

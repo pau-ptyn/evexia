@@ -7,6 +7,7 @@ import { newQueryClient } from '../api/queries'
 import type { Access, Day, Food, MealItem, Profile, ProfilePage, Target, User } from '../api/types'
 import { Pages } from '../App'
 import { addDays, monthOf, today, weekday } from '../lib/dates'
+import type { RewardsPage } from '../lib/rewards'
 
 export const USER: User = { id: 'u1', email: 'ana@example.com', is_demo: false, has_profile: true, ai_consent: true, terms_ok: true }
 export const ALL: Access = { calories: true, food_log: true, weight: true, plan: true, protein: true, activity: true }
@@ -21,6 +22,24 @@ export const NOTHING: Access = { calories: false, food_log: false, weight: false
 export const food = (id: number, name: string, kcal = 130): Food => ({ id, name, source_label: 'USDA', kcal_100g: kcal, portions: [{ label: '1 cup', grams: 158 }] })
 export const mealItem = (f: Food, low: number, high: number): MealItem => ({
   food: f, grams_low: low, grams_high: high, kcal: [(low * f.kcal_100g) / 100, (high * f.kcal_100g) / 100], protein: [low / 20, high / 20], carbs: [0, 0], fat: [0, 0],
+})
+
+/** A new person: no points, no badges, no requests. */
+export const rewards = (part: Partial<RewardsPage> = {}): RewardsPage => ({
+  points: { earned: 0, spent: 0, available: 0, today: { steps: 0, exercise: 0, total: 0 }, week: { total: 0 } },
+  rules: { steps_per_point: 1000, reps_per_point: 5, seconds_per_point: 15, steps_max: 8, exercise_max: 12, day_max: 20, week_max: 100 },
+  badges: [
+    { id: 'first_check', name: 'First stitch', text: 'Save your first camera check', have: 0, need: 1, earned_on: null },
+    { id: 'squats_100', name: 'Strong legs', text: '100 squats in all', have: 0, need: 100, earned_on: null },
+    { id: 'push_ups_100', name: 'Strong arms', text: '100 push-ups in all', have: 0, need: 100, earned_on: null },
+    { id: 'plank_60', name: 'Steady ship', text: 'Hold one plank for 1 minute', have: 0, need: 60, earned_on: null },
+    { id: 'steps_5000', name: 'Good walk', text: '5,000 steps in one day', have: 0, need: 5000, earned_on: null },
+    { id: 'steps_100000', name: 'Long road', text: '100,000 steps in all', have: 0, need: 100_000, earned_on: null },
+    { id: 'active_10', name: 'Ten good days', text: '10 days with a point', have: 0, need: 10, earned_on: null },
+    { id: 'points_500', name: 'Full cloth', text: '500 points in all', have: 0, need: 500, earned_on: null },
+  ],
+  rewards: [{ pesos: 50, points: 500, enough: false }, { pesos: 100, points: 1000, enough: false }, { pesos: 200, points: 2000, enough: false }],
+  can_request: true, why_not: null, requests: [], ...part,
 })
 
 /** Workouts on Monday to Friday, rest on the weekend. */
@@ -60,6 +79,7 @@ export function serve(answers: Record<string, Answer> = {}) {
     'GET /calendar': (_: never, url: URL) => ({ days: month(url.searchParams.get('month')!) }),
     'GET /progress': { week: { done: 1, planned: 4, cardio_minutes: 20, strength_days: 1 }, reports: [] },
     'GET /weigh-ins': { items: [], weekly: [] },
+    'GET /rewards': rewards(),
     'GET /telegram': { linked: false, available: false },
     ...answers,
   }

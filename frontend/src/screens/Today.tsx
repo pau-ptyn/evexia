@@ -5,6 +5,7 @@ import type { Access, Nutrition, Profile, Target } from '../api/types'
 import { CameraDrawing, Frieze, LeafMeter, PaintButton, PaintPanel, Sea, WaveMeter, Wordmark } from '../art'
 import { ChecksToday } from '../components/ChecksToday'
 import { MealsToday } from '../components/MealsToday'
+import { PointsToday } from '../components/PointsToday'
 import { ErrorNote, NotReady } from '../components/Problem'
 import { SettingsLink } from '../components/Shell'
 import { StepsToday } from '../components/StepsToday'
@@ -63,6 +64,7 @@ export function Today() {
           {access.plan && day && <Workout day={day} week={week.days} />}
           {me.data && <ChecksToday user={me.data} access={access} />}
           {me.data && <StepsToday user={me.data} access={access} />}
+          <PointsToday access={access} />
         </div>
         {message && (
           <PaintPanel className="note"><p>{message}</p>{!access.weight && <p><Link to="/settings/health" className="note-link">See my health answers</Link></p>}</PaintPanel>

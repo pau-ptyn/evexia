@@ -29,6 +29,7 @@ from app.models import (
     Profile,
     Report,
     ResetLink,
+    RewardRequest,
     StepDay,
     Target,
     TelegramLink,
@@ -46,7 +47,7 @@ MAX_EMAIL_FAILURES = 50  # from all addresses together
 MAX_DEMO_LOGINS = 30  # from one address
 MAX_DEMO_SESSIONS = 200
 FAILURE_WINDOW = timedelta(minutes=15)
-TERMS = "2026-12-23.3"  # change it, also in frontend/src/lib/terms.ts, when the terms change
+TERMS = "2026-12-24.1"  # change it, also in frontend/src/lib/terms.ts, when the terms change
 DEMO_EMAIL = "demo@evexia.invalid"  # .invalid can never be a real address
 CODE_LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # no I, O, 0 or 1
 
@@ -306,12 +307,14 @@ def export(db: Session, user: User) -> dict:
     days = select(PlanDay.id).where(PlanDay.week_id.in_(weeks))
     owned = {m: mine(m) for m in (
         Profile, Target, WeighIn, Meal, PlanWeek, TelegramLink, Report, JobRun, AiUsage, StepDay,
-        ExerciseCheck)}
+        ExerciseCheck, RewardRequest)}
     owned |= {MealItem: MealItem.meal_id.in_(meals), PlanDay: PlanDay.week_id.in_(weeks),
               PlanItem: PlanItem.day_id.in_(days)}
 
     def rows(model, where) -> list[dict]:
         columns = [c for c in model.__table__.columns if not c.name.endswith("_hash")]
+        if model is RewardRequest:  # a picture does not fit in JSON
+            columns = [c for c in columns if c.name != "qr"] + [RewardRequest.qr.is_not(None).label("has_qr")]
         return [dict(r) for r in db.execute(select(*columns).where(where)).mappings()]
 
     account = dict(id=user.id, email=user.email, created_at=user.created_at, ai_consent_at=user.ai_consent_at,

@@ -21,3 +21,20 @@
   .settings-columns { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 64px; align-items: start; }
   .settings-list { position: sticky; top: 24px; }
 }
+
+/* The owner's reward requests */
+.owner-requests, .owner-requests-done ul, .owner-proof-days { list-style: none; padding: 0; }
+.owner-requests > li > * + *, .owner-qr > * + *, .owner-proof > * + * { margin-top: 12px; }
+.owner-requests > li > p + p, .owner-proof > p + p { margin-top: 4px; }
+.owner-requests > li { padding-block: 20px; border-top: 1px solid var(--plaster-dark); }
+.owner-requests .art-panel > * + * { margin-top: 10px; }
+.owner-request-text { overflow-wrap: anywhere; }
+.owner-proof-days li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; padding-block: 8px; border-top: 1px solid var(--plaster-dark); }
+.owner-proof-done { flex-basis: 100%; color: var(--ink-soft); }
+.owner-proof summary { min-height: 48px; }
+.owner-qr img { display: block; box-sizing: border-box; width: 100%; max-width: 26rem; padding: 20px; background: #fff; }
+.owner-requests-done { padding-top: 20px; border-top: 1px solid var(--plaster-dark); }
+.owner-requests-done li { padding-block: 10px; }
+.owner-requests-done li + li { border-top: 1px solid var(--plaster-dark); }
+.settings-page > .note { overflow-wrap: anywhere; }
+.owner-requests .art-button, .owner-qr .art-button { min-height: 48px; }

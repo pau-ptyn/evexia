@@ -78,6 +78,22 @@ Checked 2026-12-23. The app screens use the safety text `EXERCISE_SAFETY` in `fr
 
 Our own choices: clear some space first, no streaks, no "burn it off" text, no calories from steps or reps, and the camera never says that a movement is safe.
 
+## Points and rewards
+
+Added 2026-12-24. **The numbers are our own careful choice.** No source gives a safe number of points, and no health professional has checked them.
+
+| Rule | Why |
+|---|---|
+| At most 20 points a day | More exercise on one day gives nothing extra, so points do not push anyone to overdo it |
+| At most 100 points a week | Five full days fill a week, so two days can be for rest |
+| No streaks, and no points lost for a day off | Nobody should train when sick, hurt or tired to save a number |
+| Nothing for weight, weight change, food or calories | Money must never be a reason to eat less or lose weight fast |
+| Closed when the health answers close steps and the exercise check | The same careful choice as above, for example with a current or past eating disorder |
+
+The [CDC page for adults](https://www.cdc.gov/physical-activity-basics/guidelines/adults.html) asks for 150 minutes of moderate activity a week and 2 days of muscle strengthening. It says the time can be spread over the week, and gives 30 minutes on 5 days as an example. This fits a week that is full after five days, but it is not a source for our limits. The page does not speak about rest days. It was read through a tool on 2026-12-24.
+
+20 points are not a health goal, and a day with fewer points is not a bad day.
+
 ## Warning text
 
 > Evexia gives estimates for healthy adults 18 and older. It is not medical advice. Do not use it to lose weight if you are pregnant, breastfeeding, or have or had an eating disorder. Talk to a doctor first if you have diabetes, kidney disease or another health condition, take regular medicine, follow a special diet, or lost weight without trying. If you use insulin or diabetes pills, eating less can make your blood sugar too low. Stop and get medical help if you feel faint, confused or unwell.

@@ -10,7 +10,9 @@ from sqlalchemy.orm import Session
 from app.auth import service
 from app.config import settings
 from app.deps import COOKIE, current_user, get_db, writable_user
+from app.errors import ApiError
 from app.models import User
+from app.rewards.service import is_owner, is_owner_email
 
 router = APIRouter(prefix="/auth")
 
@@ -89,6 +91,7 @@ class DeleteIn(BaseModel):
 def _user_out(user: User) -> dict:
     return dict(id=user.id, email=user.email, is_demo=user.is_demo, has_profile=user.profile is not None,
                 ai_consent=user.ai_consent_at is not None, terms_ok=service.terms_ok(user),
+                is_owner=is_owner(user),
                 steps_deleted_at=user.steps_deleted_at and user.steps_deleted_at.astimezone(UTC))
 
 
@@ -103,6 +106,8 @@ def _set_cookie(response: Response, user: User, token: str) -> None:
 
 @router.post("/signup", status_code=201)
 def signup(body: SignupIn, response: Response, db: Session = Depends(get_db)) -> dict:
+    if is_owner_email(body.email):  # emails are not checked, so anybody could become the owner this way
+        raise ApiError(403, "owner_email", "This email cannot be used for a new account.")
     user, token, recovery_code = service.signup(db, body.email, body.password, body.invite_code)
     _set_cookie(response, user, token)
     return {"user": _user_out(user), "recovery_code": recovery_code}

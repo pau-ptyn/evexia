@@ -5,6 +5,7 @@ from alembic.config import Config
 from sqlalchemy import inspect, text
 
 BEFORE = "89157833eebd"
+AFTER = "f3a92d7c5b10"
 TABLES = {"step_days", "exercise_checks"}
 
 
@@ -24,7 +25,7 @@ def test_up_down_up(engine):
         assert not before & TABLES
         c.execute(text("INSERT INTO old_activity.users (id, email, password_hash, is_demo) "
                        "VALUES (gen_random_uuid(), 'ana@example.com', 'x', false)"))
-        upgrade(cfg, "head")
+        upgrade(cfg, AFTER)
         assert tables() == before | TABLES
         assert c.scalar(text("SELECT count(*) FROM old_activity.users WHERE steps_deleted_at IS NULL")) == 1
         c.execute(text("INSERT INTO old_activity.step_days (id, user_id, date, steps) "
@@ -32,6 +33,6 @@ def test_up_down_up(engine):
         downgrade(cfg, BEFORE)
         assert tables() == before
         assert c.scalar(text("SELECT email FROM old_activity.users")) == "ana@example.com"
-        upgrade(cfg, "head")
+        upgrade(cfg, AFTER)
         assert tables() == before | TABLES
         outer.rollback()

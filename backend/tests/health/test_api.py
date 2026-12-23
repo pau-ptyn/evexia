@@ -1,11 +1,13 @@
 import sys
+import uuid
 from datetime import UTC, date, datetime, timedelta
 
 import pytest
 from sqlalchemy import select
 
+from app import clock
 from app.health import service
-from app.models import PlanDay, PlanWeek, Target, WeighIn
+from app.models import PlanDay, PlanWeek, RewardRequest, Target, WeighIn
 
 
 @pytest.fixture
@@ -401,3 +403,18 @@ def test_the_lowest_calories_are_not_called_steady(api, answers):
     t = put(api, tiny).json()["target"]
     assert t["kcal"] == 1200 and "steady" not in t["reason"]
     assert f"{1200 - t['maintenance_kcal']} kcal" in t["reason"] and "1,200" in t["reason"]
+
+
+@pytest.mark.parametrize("changes", [dict(eating_disorder=True), dict(birth_date="2015-01-01")])
+def test_losing_points_also_removes_an_open_reward_request(api, me, db, answers, changes):
+    put(api, answers())
+    asked = RewardRequest(user_id=me.id, client_id=uuid.uuid4(), pesos=50, points=500, status="asked",
+                          asked_at=clock.now(), proof={}, qr=b"jpeg")
+    db.add(asked)
+    db.commit()
+    put(api, answers())
+    db.refresh(asked)
+    assert asked.status == "asked"
+    put(api, answers() | changes)
+    db.refresh(asked)
+    assert (asked.status, asked.qr) == ("cancelled", None)

@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { expect, type Page } from '@playwright/test'
+import { expect, type Browser, type Page } from '@playwright/test'
 
 /** The same moment as START in backend.py: Wednesday 23 December 2026, 10:00 in Manila. */
 export const NOW = new Date('2026-12-23T02:00:00Z')
@@ -120,4 +120,47 @@ export async function choosePlank(page: Page) {
   await visit(page, '/check-exercise')
   await page.getByLabel('Plank', { exact: true }).check({ force: true })
   await expect(page.getByRole('button', { name: 'Start' })).toBeVisible()
+}
+
+/** Takes the place of a picture of a GCash QR code: black squares on white, drawn by the browser. It holds no real code. */
+export async function qrPicture(page: Page) {
+  const url = await page.evaluate(() => {
+    const canvas = Object.assign(document.createElement('canvas'), { width: 600, height: 600 })
+    const pen = canvas.getContext('2d')!
+    pen.fillStyle = '#fff'
+    pen.fillRect(0, 0, 600, 600)
+    pen.fillStyle = '#000'
+    for (let x = 0; x < 25; x++) for (let y = 0; y < 25; y++) if ((x * 7 + y * 11 + x * y) % 3 === 0) pen.fillRect(50 + x * 20, 50 + y * 20, 20, 20)
+    return canvas.toDataURL('image/png')
+  })
+  return { name: 'qr.png', mimeType: 'image/png', buffer: Buffer.from(url.split(',')[1], 'base64') }
+}
+
+/** A second person, the owner, in a browser of their own. */
+export async function ownerPage(browser: Browser, path = '/settings/requests') {
+  const email = backend('owner', PASSWORD)
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, baseURL: 'http://localhost:5180', timezoneId: 'Asia/Manila' })
+  const page = await context.newPage()
+  await page.clock.install({ time: NOW })
+  await page.goto('/login')
+  await page.getByLabel('Email').fill(email)
+  await page.getByLabel('Password', { exact: true }).fill(PASSWORD)
+  await page.getByRole('button', { name: 'Log in' }).click()
+  await expect(page.getByRole('heading', { name: 'Wednesday 23 December' })).toBeVisible()
+  await visit(page, path)
+  return { page, email }
+}
+
+/** Asks for a reward by the API, for the person who is logged in on this page, with the picture that a test made. */
+export async function askByApi(page: Page, pesos: number) {
+  const { buffer } = await qrPicture(page)
+  return page.evaluate(async ({ pesos, picture }) => {
+    const form = new FormData()
+    form.append('photo', new Blob([Uint8Array.from(atob(picture), (c) => c.charCodeAt(0))], { type: 'image/png' }), 'qr.png')
+    form.append('pesos', String(pesos))
+    form.append('client_id', crypto.randomUUID())
+    const answer = await fetch('/api/rewards/requests', { method: 'POST', body: form })
+    const body = await answer.json()
+    return { status: answer.status, code: body.error?.code as string | undefined, id: body.request?.id as string | undefined }
+  }, { pesos, picture: buffer.toString('base64') })
 }

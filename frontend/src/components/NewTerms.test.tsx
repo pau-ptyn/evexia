@@ -26,17 +26,19 @@ async function show(answers: Record<string, unknown> = {}) {
 const tick = () => screen.getByLabelText('I agree to the terms and the privacy notice')
 const agree = () => screen.getByRole('button', { name: 'Agree' })
 
-test('shows the version and what is said about steps and the camera', async () => {
+test('shows the version and what is said about steps, the camera and rewards', async () => {
   await show()
   expect(screen.getByText(new RegExp(versionText))).toBeInTheDocument()
   expect(screen.getByRole('heading', { name: 'Steps and the camera check' })).toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: 'Points and rewards' })).toBeInTheDocument()
+  expect(screen.getByText(/Points are not money/)).toBeInTheDocument()
   expect(tick()).not.toBeChecked()
 })
 
 test('what is new comes first, and only once', async () => {
   await show()
   const titles = screen.getAllByRole('heading').map((h) => h.textContent)
-  expect(titles.slice(0, 3)).toEqual(['The terms have changed', 'What is new', 'Steps and the camera check'])
+  expect(titles.slice(0, 4)).toEqual(['The terms have changed', 'What is new', 'Steps and the camera check', 'Points and rewards'])
   expect(titles).toHaveLength(TERMS_TEXT.length + 2)
   expect(new Set(titles).size).toBe(titles.length)
 })

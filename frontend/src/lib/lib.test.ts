@@ -137,8 +137,8 @@ test('the terms stay short and say their version', () => {
   const words = TERMS_TEXT.flatMap((s) => [s.title, ...s.text]).join(' ').split(/\s+/).length
   expect(words).toBeGreaterThanOrEqual(350)
   expect(words).toBeLessThanOrEqual(800)
-  expect(TERMS).toBe('2026-12-23.3')
-  expect(versionText).toBe('Version 3, 23 December 2026')
+  expect(TERMS).toBe('2026-12-24.1')
+  expect(versionText).toBe('Version 4, 24 December 2026')
 })
 
 test('the terms say what steps and the camera save, and what MediaPipe sends', () => {

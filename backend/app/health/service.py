@@ -10,7 +10,7 @@ from app import clock
 from app.errors import ApiError
 from app.health import rules
 from app.health.schemas import ProfileIn
-from app.models import PlanDay, PlanWeek, Profile, Target, User, WeighIn
+from app.models import PlanDay, PlanWeek, Profile, RewardRequest, Target, User, WeighIn
 
 REVIEW_DAYS = 14
 WEIGH_INS_NEEDED = 4  # in each of the two weeks
@@ -142,6 +142,7 @@ def save_profile(db: Session, user: User, data: ProfileIn) -> Profile:
             profile.birth_date = data.birth_date
             _end_targets(db, user)
             _delete_open_days(db, user, today)
+            _remove_open_request(db, user)
             db.commit()
         raise ApiError(422, "under_18", UNDER_18)
 
@@ -173,6 +174,8 @@ def save_profile(db: Session, user: User, data: ProfileIn) -> Profile:
         _put_weigh_in(db, user, today, data.current_kg)
     if not allowed.plan:
         _delete_open_days(db, user, today)
+    if not allowed.activity:
+        _remove_open_request(db, user)
     if not allowed.calories:
         _end_targets(db, user)
     elif new_weight or before != _target_inputs(profile) or current_target(db, user, today) is None:
@@ -182,6 +185,12 @@ def save_profile(db: Session, user: User, data: ProfileIn) -> Profile:
     if allowed.plan:
         _make_weeks(db, user, today, replan)
     return profile
+
+
+def _remove_open_request(db: Session, user: User) -> None:
+    """The points page closes for this person, so they could not remove their request and QR code there."""
+    db.execute(update(RewardRequest).where(RewardRequest.user_id == user.id, RewardRequest.status == "asked").values(
+        status="cancelled", decided_at=clock.now(), qr=None))
 
 
 def add_weigh_in(db: Session, user: User, on: date, kg: float, confirmed: bool = False) -> None:
