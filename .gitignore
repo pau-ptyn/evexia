@@ -9,3 +9,9 @@ __pycache__/
 .superpowers/
 *.log
 evals/photos/private/
+
+.pg/
+backend/.pg/
+*.egg-info/
+test-results/
+playwright-report/

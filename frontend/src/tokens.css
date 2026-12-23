@@ -1,0 +1,26 @@
+/* Colours from the approved design: docs/design/option-b-frieze.gen.js */
+:root {
+  --ink: #15303d;
+  --ink-soft: #38515c;
+  --plaster: #dae2dc;
+  --plaster-light: #eaefe8;
+  --plaster-dark: #c3cfca;
+  --sea: #1c5474;
+  --sea-dark: #133e57;
+  --sea-light: #3d86a3;
+  --sky: #8fbfc9;
+  --ochre: #e2a63b;
+  --ochre-dark: #b97a1e;
+  --red-earth: #9a4229;
+  --leaf: #3f7466;
+  --font: 'Commissioner Variable', 'Segoe UI', Candara, sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; }
+html { font-family: var(--font); color: var(--ink); background: var(--plaster); -webkit-text-size-adjust: 100%; }
+body { min-height: 100dvh; font-size: 1rem; line-height: 1.45; }
+h1, h2, h3 { line-height: 1.15; font-variation-settings: 'FLAR' 100, 'VOLM' 60; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--ochre-dark); outline-offset: 3px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
