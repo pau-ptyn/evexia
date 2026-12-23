@@ -146,7 +146,7 @@ Saved meals copy the nutrition values used, so later food table changes do not c
 
 ## Free limits
 
-- 10 food reads per user per day and 300 for the whole app per day (our call). After that, manual search still works.
+- 10 food reads per user per day and 240 for the whole app per day (our call; with one retry each it stays under Google's free 500). After that, manual search still works.
 - Sign up needs an invite code. Google's terms do not allow the free tier for users in the EU, UK or Switzerland, so invites are not given there.
 - The public demo is a read-only sample account with saved results. It makes no AI calls.
 - If any service asks for a card, stop and tell the owner.

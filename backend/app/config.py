@@ -19,7 +19,7 @@ class Settings(BaseSettings):
     gemini_model: str = "gemini-3.5-flash-lite"
     embedding_model: str = "gemini-embedding-2"
     scans_per_user: int = 10
-    scans_per_app: int = 300
+    scans_per_app: int = 240  # one retry each still fits the free 500 requests a day
     grams_widen: float = 0.25  # the AI's own range was too narrow in the first test
     telegram_bot_token: str = ""
     telegram_bot_name: str = ""
