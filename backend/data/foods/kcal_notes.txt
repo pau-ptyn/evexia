@@ -1,0 +1,16 @@
+# food | why its calories differ from 4 x protein + 4 x carbs + 9 x fat by more than 20%
+beer | Alcohol has calories that are not protein, carbs or fat.
+light-beer | Alcohol has calories that are not protein, carbs or fat.
+red-wine | Alcohol has calories that are not protein, carbs or fat.
+white-wine | Alcohol has calories that are not protein, carbs or fat.
+gin | Alcohol has calories that are not protein, carbs or fat.
+brandy | Alcohol has calories that are not protein, carbs or fat.
+rum | Alcohol has calories that are not protein, carbs or fat.
+whiskey | Alcohol has calories that are not protein, carbs or fat.
+vodka | Alcohol has calories that are not protein, carbs or fat.
+soju | Alcohol has calories that are not protein, carbs or fat.
+lime | Much of the carbs is fiber or acid, which USDA counts with fewer calories.
+lemon | Much of the carbs is fiber or acid, which USDA counts with fewer calories.
+water-spinach-boiled | Much of the carbs is fiber or acid, which USDA counts with fewer calories.
+black-coffee | Almost no calories, so rounding makes a large difference.
+vinegar | The calories come from acetic acid.

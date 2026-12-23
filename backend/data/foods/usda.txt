@@ -1,0 +1,520 @@
+# FDC ID | USDA name | our name | other names | our portions | mixed
+
+# Rice, noodles, pasta
+168878 | Rice, white, long-grain, regular, enriched, cooked | White rice | kanin, steamed white rice, steamed rice, boiled rice, plain rice, puting kanin, sinaing, bahaw | 1 cup=158; 1/2 cup=79 | 
+169704 | Rice, brown, long-grain, cooked (Includes foods for USDA's Food Distribution Program) | Brown rice | red rice, unpolished rice, pulang bigas | 1 cup=202 | 
+169711 | Rice, white, glutinous, unenriched, cooked | Sticky rice | malagkit, glutinous rice, malagkit na kanin |  | 
+2708952 | Rice, fried, NFS | Fried rice, restaurant style | yang chow, yang chow fried rice, yangchow, chinese fried rice, chao fan |  | mixed
+2708953 | Rice, fried, with chicken | Chicken fried rice |  |  | mixed
+2708956 | Rice, fried, with shrimp | Shrimp fried rice |  |  | mixed
+2708418 | Congee | Plain lugaw | lugaw, rice porridge, congee, plain congee, plain rice porridge | 1 bowl=300 | 
+2708984 | Congee, with egg | Congee with egg | lugaw na may itlog, lugaw with egg | 1 bowl=300 | mixed
+2709032 | Rice, cooked with coconut milk | Rice cooked in coconut milk | coconut rice, nasi lemak rice |  | 
+2708352 | Noodles, cooked | Egg noodles, cooked | egg noodles, noodles, miki |  | 
+2708356 | Rice noodles, cooked | Rice noodles, cooked | rice noodles, bihon noodles |  | 
+2708355 | Long rice noodles, made from mung beans, cooked | Glass noodles, cooked | sotanghon, vermicelli, glass noodles, sotanghon noodles |  | 
+2708357 | Pasta, cooked | Pasta, cooked | pasta, macaroni, spaghetti noodles, penne |  | 
+2708838 | Pasta with tomato-based sauce and meat, home recipe | Spaghetti with meat sauce | spaghetti bolognese, bolognese, italian spaghetti, pasta with meat sauce | 1 plate=300 | mixed
+2708831 | Pasta with tomato-based sauce, home recipe | Spaghetti with tomato sauce | pasta with tomato sauce, spaghetti pomodoro | 1 plate=300 | mixed
+2708812 | Macaroni or noodles with cheese, from restaurant | Macaroni and cheese | mac and cheese, baked mac and cheese |  | mixed
+2708750 | Lasagna with meat | Lasagna | lasagna with meat, lasagne |  | mixed
+2708932 | Macaroni or pasta salad, made with mayonnaise | Macaroni salad | pasta salad |  | mixed
+2708942 | Macaroni or pasta salad with tuna | Tuna pasta salad | tuna macaroni salad |  | mixed
+2708804 | Pad Thai, NFS | Pad thai |  |  | mixed
+2708798 | Lo mein, NFS | Lo mein | chow mein, stir fried noodles |  | mixed
+2709153 | Ramen bowl, NFS | Ramen bowl | japanese ramen, ramen, tonkotsu ramen | 1 bowl=500 | mixed
+2709152 | Soup, ramen noodles, water added | Instant noodles with soup | lucky me, instant mami, instant noodles, instant ramen, cup noodles, lucky me beef, lucky me chicken, maggi, nissin cup noodles | 1 pack, cooked with soup=400 | mixed
+171177 | Soup, ramen noodle, any flavor, dry | Instant noodles, dry | dry instant noodles, uncooked instant noodles | 1 pack=55 | 
+2708957 | Dukboki or Tteokbokki, Korean | Tteokbokki | topokki, korean rice cakes, spicy rice cakes |  | mixed
+2708950 | Bibimbap, Korean | Bibimbap |  |  | mixed
+2708961 | Sushi roll, California | California maki | california roll, sushi roll, maki, kani maki |  | mixed
+2708969 | Sushi, topped with salmon | Salmon sushi | salmon nigiri |  | mixed
+2708959 | Sushi, NFS | Sushi | assorted sushi |  | mixed
+
+# Eggs
+2707158 | Egg, whole, fried with oil | Fried egg | sunny side up, sunny side up egg, itlog na prito, piniritong itlog, prito itlog | 1 egg=55 | 
+172187 | Egg, whole, cooked, scrambled | Scrambled egg | batil na itlog, binating itlog, scrambled itlog | 1 egg=61 | 
+2707200 | Egg omelet or scrambled egg, made with oil | Plain omelette | omelet, omelette, tortang itlog, egg omelet | 1 egg=55 | 
+2707208 | Egg omelet or scrambled egg, with cheese, made with oil | Cheese omelette | cheese omelet, omelet with cheese |  | 
+2707215 | Egg omelet or scrambled egg, with meat, made with oil | Meat omelette | ham omelette, omelet with meat, ham and egg omelette |  | mixed
+173424 | Egg, whole, cooked, hard-boiled | Boiled egg | nilagang itlog, hard boiled egg, soft boiled egg, egg, itlog, nilaga itlog | 1 egg=50 | 
+172186 | Egg, whole, cooked, poached | Poached egg |  | 1 egg=50 | 
+172183 | Egg, white, raw, fresh | Egg white, raw | puti ng itlog |  | 
+2707170 | Egg, white, cooked, no added fat | Egg white, cooked | cooked egg white |  | 
+172191 | Egg, quail, whole, fresh, raw | Quail egg | itlog ng pugo, pugo, itlog pugo, boiled quail egg | 1 egg=9; 5 eggs=45 | 
+172189 | Egg, duck, whole, fresh, raw | Duck egg | itlog ng pato, itlog na pato | 1 egg=70 | 
+
+# Chicken
+2705984 | Chicken leg, drumstick and thigh, baked or broiled, skin eaten | Roasted chicken leg | baked chicken, grilled chicken leg, chicken leg quarter, roast chicken leg |  | 
+2705986 | Chicken leg, drumstick and thigh, rotisserie, skin eaten | Lechon manok | litson manok, rotisserie chicken, roasted chicken, roast chicken, andoks, baliwag, chooks to go, sr pedro, inihaw na manok, grilled chicken | 1/4 chicken, no bones=170 | 
+2705963 | Chicken breast, rotisserie, skin eaten | Lechon manok, breast | rotisserie chicken breast, lechon manok pitso, roasted chicken breast with skin |  | 
+2705956 | Chicken breast, baked, broiled, or roasted, skin not eaten, from raw | Chicken breast, no skin | chicken breast, grilled chicken breast, baked chicken breast, pitso ng manok, chicken fillet, skinless chicken breast |  | 
+171478 | Chicken, broilers or fryers, breast, meat only, cooked, stewed | Boiled chicken breast | nilagang pitso ng manok, steamed chicken breast, poached chicken breast |  | 
+171051 | Chicken, broilers or fryers, meat and skin, cooked, stewed | Boiled chicken | nilagang manok, steamed chicken, stewed chicken |  | 
+2706030 | Chicken thigh, baked, broiled, or roasted, skin not eaten, from raw | Chicken thigh, no skin | chicken thigh, hita ng manok, chicken thigh fillet, grilled chicken thigh |  | 
+173625 | Chicken, broilers or fryers, thigh, meat and skin, cooked, roasted | Roasted chicken thigh with skin | chicken thigh with skin |  | 
+2706003 | Chicken drumstick, baked, broiled, or roasted, skin not eaten, from raw | Chicken drumstick, no skin | chicken drumstick, drumstick |  | 
+2706057 | Chicken wing, baked, broiled, or roasted, from raw | Chicken wings | chicken wing, pakpak ng manok, baked chicken wings |  | 
+2706067 | Chicken wing, fried, coated, from fast food | Fried chicken wings | buffalo wings, chicken wings fried, pritong pakpak ng manok |  | 
+2706050 | Chicken thigh, fried, coated, skin / coating eaten, from fast food | Fried chicken thigh | fried chicken thigh with skin, pritong hita ng manok |  | 
+2706023 | Chicken drumstick, fried, coated, skin / coating eaten, from fast food / restaurant | Fried chicken drumstick | fried chicken leg |  | 
+2705978 | Chicken breast, fried, coated, skin / coating eaten, from fast food / restaurant | Fried chicken breast | pritong pitso ng manok |  | 
+2705996 | Chicken leg, drumstick and thigh, fried, coated, skin / coating eaten | Fried chicken | pritong manok, chickenjoy, chicken joy, jollibee chicken, piniritong manok, crispy fried chicken, fastfood chicken, mang inasal fried chicken, chicken mcdo, mcdo chicken | 1 piece, no bones=100 | 
+170744 | KFC, Fried Chicken, ORIGINAL RECIPE, Breast, meat and skin with breading | KFC chicken breast | kfc original recipe breast |  | 
+170746 | KFC, Fried Chicken, EXTRA CRISPY, Thigh, meat and skin with breading | KFC chicken thigh, crispy | kfc extra crispy thigh, kfc thigh, kfc chicken, kfc |  | 
+2706093 | Chicken nuggets, from fast food | Chicken nuggets | nuggets, chicken mcnuggets, mcnuggets |  | 
+2706099 | Chicken tenders or strips, breaded, from fast food | Chicken strips | chicken tenders, chicken fingers, breaded chicken strips |  | 
+2706089 | Chicken fillet, breaded | Breaded chicken fillet | chicken katsu, chicken cutlet, breaded chicken |  | 
+170737 | KFC, Popcorn Chicken | Chicken pops | popcorn chicken, chicken karaage, chicken poppers |  | 
+2706085 | Chicken feet | Chicken feet | adidas, paa ng manok, adidas chicken |  | 
+2706084 | Chicken skin | Chicken skin, cooked | chicken skin, balat ng manok, chicharon balat, chicken skin chicharon |  | 
+2706154 | Liver, chicken | Chicken liver | atay ng manok, fried chicken liver |  | 
+2706091 | Chicken, ground | Ground chicken | giniling na manok |  | 
+2706437 | Chicken curry | Chicken curry | curry chicken, curry na manok | 1 cup=235 | mixed
+2706435 | Sweet and sour chicken or turkey | Sweet and sour chicken |  |  | mixed
+2706443 | Orange chicken | Orange chicken |  |  | mixed
+2706433 | Chicken or turkey with teriyaki | Chicken teriyaki | teriyaki chicken |  | mixed
+2706432 | Chicken or turkey with mushroom sauce | Chicken with mushroom sauce | chicken mushroom |  | mixed
+2706441 | Chicken or turkey cordon bleu | Chicken cordon bleu | cordon bleu |  | mixed
+2706444 | Sesame chicken | Sesame chicken |  |  | mixed
+167676 | Restaurant, Chinese, kung pao chicken | Kung pao chicken |  |  | mixed
+2706799 | Chicken or turkey salad, made with mayonnaise | Chicken salad with mayonnaise | chicken salad, chicken spread |  | mixed
+2706139 | Duck, roasted, skin eaten | Roasted duck | duck, pato, itik, peking duck, roast duck |  | 
+2706111 | Turkey, dark meat, roasted, skin not eaten | Roasted turkey | turkey, pabo, roast turkey |  | 
+
+# Pork
+2705867 | Pork, chop, lean and fat eaten | Pork chop | porkchop, grilled pork chop, inihaw na porkchop | 1 medium chop, no bone=90 | 
+2705870 | Pork, chop, coated, lean and fat eaten | Fried breaded pork chop | breaded porkchop, breaded pork chop, fried porkchop, pritong porkchop, tonkatsu, pork katsu |  | 
+2705901 | Pork, belly | Pork belly, cooked | liempo, inihaw na liempo, grilled liempo, pork belly, grilled pork belly, inihaw na baboy, samgyupsal, samgyeopsal, sinugba, pritong liempo | 1 slice=60 | 
+2705882 | Pork, roast | Roast pork | pork roast, roasted pork, boiled pork, lean pork |  | 
+2705894 | Pork, ribs | Barbecued pork ribs | spare ribs, spareribs, baby back ribs, grilled pork ribs, bbq ribs, tadyang ng baboy, pork ribs |  | 
+2706399 | Barbecue pork, with sauce | Barbecued pork with sauce | pulled pork |  | mixed
+2705863 | Pork, ground | Ground pork, cooked | ground pork |  | 
+2705898 | Pork, pig's feet | Pork feet | pata, pork knuckle, pig feet, boiled pata |  | 
+2705900 | Pork, ham hocks | Pork hock | pork leg, ham hock |  | 
+2705896 | Pork, ears | Pork ears | tenga ng baboy, tainga ng baboy, pig ears |  | 
+167863 | Pork, fresh, variety meats and by-products, liver, cooked, braised | Pork liver | atay ng baboy, atay, liver |  | 
+167961 | Snacks, pork skins, plain | Chicharon | chicharron, pork rinds, pork cracklings, sitsaron, tsitsaron | 1 small bag=30 | 
+2706401 | Sweet and sour pork | Sweet and sour pork |  |  | mixed
+2706408 | Pork or ham with soy-based sauce | Pork with soy sauce | soy pork, pork in soy sauce |  | mixed
+2705878 | Ham | Ham | hamon, sliced ham, cooked ham, christmas ham, sweet ham | 1 slice=28 | 
+2705889 | Pork bacon, smoked or cured, cooked | Bacon |  |  | 
+
+# Beef and goat
+2705847 | Beef, roast | Roast beef |  |  | 
+2705854 | Beef, ground | Ground beef, cooked | ground beef |  | 
+2705855 | Beef, ground, patty | Beef burger patty | burger patty, hamburger patty, beef patty |  | 
+2705833 | Beef, steak, sirloin, lean and fat eaten | Beef steak | steak, sirloin steak, beef sirloin, grilled beef |  | 
+2705829 | Beef, steak, ribeye, lean and fat eaten | Ribeye steak | rib eye, ribeye |  | 
+2705841 | Beef, steak, tenderloin | Beef tenderloin | tenderloin steak |  | 
+2705849 | Beef, stew meat | Boiled beef | beef stew meat, nilagang laman ng baka, stewed beef |  | 
+2705845 | Beef, shortribs | Beef short ribs | beef ribs, galbi, short ribs |  | 
+2705843 | Beef, oxtails | Oxtail | buntot ng baka |  | 
+174769 | Beef, variety meats and by-products, tripe, cooked, simmered | Beef tripe | tuwalya, tripe, twalya |  | 
+168626 | Beef, variety meats and by-products, liver, cooked, braised | Beef liver | atay ng baka |  | 
+2706386 | Beef with soy-based sauce | Beef with soy sauce | beef teriyaki, soy beef |  | mixed
+2706388 | Beef curry | Beef curry | curry beef |  | mixed
+2706738 | Beef and broccoli | Beef with broccoli | beef broccoli, broccoli beef |  | mixed
+2706385 | Beef with mushroom sauce | Beef with mushroom sauce | beef mushroom |  | mixed
+2705908 | Goat | Goat meat | kambing, karne ng kambing |  | 
+
+# Processed and canned
+170602 | Beef, cured, corned beef, canned | Corned beef, canned | corned beef, corn beef, purefoods corned beef, argentina corned beef, delimondo, karne norte, ginisang corned beef, carne norte | 1/2 cup=100 | 
+2706477 | Corned beef hash | Corned beef with potatoes | corned beef hash, corned beef with patatas |  | mixed
+2706168 | Hot dog, meat and poultry | Hot dog | hotdog, tender juicy, red hotdog, frankfurter, purefoods hotdog, pritong hotdog | 1 regular=45; 1 jumbo=75 | 
+2706167 | Hot dog, beef | Beef hot dog | beef frank, beef frankfurter |  | 
+172942 | Sausage, Vienna, canned, chicken, beef, pork | Vienna sausage | canned vienna sausage |  | 
+175139 | Fish, sardine, Atlantic, canned in oil, drained solids with bone | Sardines in oil | spanish sardines, bottled sardines, sardines in olive oil |  | 
+175140 | Fish, sardine, Pacific, canned in tomato sauce, drained solids with bone | Sardines in tomato sauce | sardinas, sardines, canned sardines, ligo, 555 sardines, mega sardines, young's town, ginisang sardinas | 1 small can, drained=110 | 
+173709 | Fish, tuna, light, canned in water, drained solids (Includes foods for USDA's Food Distribution Program) | Canned tuna in water | tuna in water, tuna in brine, tuna flakes in water | 1 small can, drained=110 | 
+173708 | Fish, tuna, light, canned in oil, drained solids | Canned tuna in oil | canned tuna, tuna in oil, century tuna, tuna flakes, delata na tuna, 555 tuna | 1 small can, drained=110 | 
+2706268 | Fish, mackerel, canned | Canned mackerel | canned mackerel in brine |  | 
+2706828 | Tuna salad, made with mayonnaise | Tuna salad with mayonnaise | tuna salad, tuna spread, tuna mayo |  | mixed
+2706155 | Liver, paste or pate | Liver spread | liver pate, reno | 1 tablespoon=16 | 
+2705850 | Beef, corned | Corned beef brisket | deli corned beef |  | 
+
+# Fish and seafood
+171995 | Fish, milkfish, cooked, dry heat | Milkfish, cooked | bangus, milkfish, inihaw na bangus, grilled bangus, boneless bangus, grilled milkfish, baked bangus | 1/2 medium fish, no bones=120 | 
+2706322 | Fish, tilapia, fried | Fried tilapia | pritong tilapia, piniritong tilapia | 1 medium fish, no bones=100 | 
+2706320 | Fish, tilapia, grilled | Grilled tilapia | tilapia, inihaw na tilapia, steamed tilapia | 1 medium fish, no bones=100 | 
+2706327 | Fish, white, mixed species, fried | Fried fish | pritong isda, piniritong isda, fish fillet, breaded fish fillet, prito isda |  | 
+2706329 | Fish, white, mixed species, grilled | Grilled fish | inihaw na isda, ihaw isda |  | 
+2706328 | Fish, white, mixed species, steamed | Steamed fish | boiled fish, pinasingawang isda |  | 
+2706238 | Fish, catfish, fried | Fried catfish | pritong hito, fried hito |  | 
+2706236 | Fish, catfish, grilled | Grilled catfish | hito, catfish, inihaw na hito |  | 
+2706267 | Fish, mackerel, fried | Fried mackerel | pritong galunggong, fried galunggong, pritong alumahan, pritong hasa-hasa, pritong gg | 1 medium fish, no bones=70 | 
+171994 | Fish, mackerel, Pacific and jack, mixed species, cooked, dry heat | Mackerel, cooked | galunggong, gg, mackerel, alumahan, hasa hasa, matambaka, round scad | 1 medium fish, no bones=70 | 
+174236 | Fish, mackerel, king, cooked, dry heat | Tanigue, cooked | tanigue, king mackerel, tangigue, spanish mackerel, grilled tanigue |  | 
+172006 | Fish, tuna, yellowfin, fresh, cooked, dry heat | Tuna, cooked | tuna, tuna steak, grilled tuna, inihaw na tuna, yellowfin tuna, tulingan |  | 
+2706308 | Fish, tuna, raw | Raw tuna | tuna sashimi |  | 
+2706284 | Fish, salmon, raw | Raw salmon | salmon sashimi |  | 
+2706286 | Fish, salmon, baked or broiled | Salmon, cooked | salmon, baked salmon, grilled salmon, salmon steak |  | 
+173699 | Fish, snapper, mixed species, cooked, dry heat | Snapper, cooked | maya maya, snapper, red snapper |  | 
+171963 | Fish, grouper, mixed species, cooked, dry heat | Grouper, cooked | lapu lapu, grouper, lapulapu |  | 
+2706278 | Fish, pompano, baked or broiled | Pompano, cooked | pampano, pompano |  | 
+175124 | Fish, mullet, striped, cooked, dry heat | Mullet, cooked | kapak, banak, mullet |  | 
+2706232 | Fish, anchovy | Anchovies in oil | anchovy, anchovies |  | 
+2706363 | Shrimp, steamed or boiled | Boiled shrimp | hipon, shrimp, steamed shrimp, halabos na hipon, prawns, prawn, sugpo | 1 medium piece=7 | 
+2706364 | Shrimp, fried | Fried shrimp | pritong hipon, camaron rebosado, breaded shrimp, shrimp tempura, ebi tempura, tempura |  | 
+2706458 | Shrimp scampi | Garlic butter shrimp | buttered shrimp, garlic shrimp, shrimp scampi |  | mixed
+2706366 | Shrimp, dried | Dried shrimp | hibi, hibe |  | 
+2706334 | Calamari, fried | Fried squid | calamares, calamari, pritong pusit, kalamares |  | 
+2706333 | Calamari, cooked | Squid, cooked | pusit, squid, inihaw na pusit, grilled squid |  | 
+2706344 | Crab | Crab | alimango, alimasag, steamed crab, boiled crab |  | 
+2706350 | Mussels | Mussels | tahong, steamed mussels | 1 cup, no shells=150 | 
+2706342 | Clams, steamed or boiled | Clams | halaan, steamed clams, tulya |  | 
+2706352 | Oysters, baked or broiled | Oysters | talaba, baked oysters |  | 
+2706331 | Octopus | Octopus | pugita |  | 
+2706349 | Lobster | Lobster |  |  | 
+2706550 | Fish, cake or patty | Fish cake | fish patty |  | 
+2706231 | Fish, stick | Fish sticks | fish fingers, fish stick |  | 
+174203 | Crustaceans, crab, alaska king, imitation, made from surimi | Crab sticks | kani, imitation crab, crab stick, surimi | 1 stick=17 | 
+2706460 | Fish curry | Fish curry |  |  | mixed
+
+# Vegetables
+168394 | Balsam-pear (bitter gourd), pods, cooked, boiled, drained, without salt | Bitter melon, boiled | ampalaya, bitter gourd, nilagang ampalaya, bitter melon |  | 
+2709929 | Eggplant, cooked, no added fat | Eggplant, boiled or grilled | talong, eggplant, nilagang talong, inihaw na talong, grilled eggplant, steamed eggplant | 1 medium=130 | 
+2709930 | Eggplant, cooked, fat added | Fried eggplant | pritong talong, piniritong talong | 1 medium=130 | 
+2709944 | Okra, fresh, cooked, no added fat | Okra, boiled | okra, nilagang okra, steamed okra | 5 pieces=55 | 
+169302 | Water convolvulus, cooked, boiled, drained, without salt | Water spinach, boiled | kangkong, water spinach, nilagang kangkong, steamed kangkong |  | 
+169304 | Sweet potato leaves, cooked, steamed, without salt | Sweet potato leaves, boiled | talbos ng kamote, camote tops, kamote tops, sweet potato tops, talbos |  | 
+168417 | Drumstick leaves, cooked, boiled, drained, without salt | Malunggay leaves, cooked | malunggay, moringa, moringa leaves, kamunggay |  | 
+170391 | Cabbage, chinese (pak-choi), cooked, boiled, drained, without salt | Pechay, cooked | pechay, petsay, bok choy, pak choi |  | 
+169980 | Cabbage, chinese (pe-tsai), cooked, boiled, drained, without salt | Napa cabbage, cooked | wombok, pechay baguio, napa cabbage, chinese cabbage, baguio pechay |  | 
+169976 | Cabbage, cooked, boiled, drained, without salt | Cabbage, boiled | repolyo, cabbage, nilagang repolyo, steamed cabbage |  | 
+2709773 | Cabbage, green, raw | Raw cabbage | shredded cabbage |  | 
+169141 | Beans, snap, green, cooked, boiled, drained, without salt | Green beans, boiled | baguio beans, green beans, habichuelas, abitsuelas, nilagang baguio beans |  | 
+169223 | Yardlong bean, cooked, boiled, drained, without salt | Yardlong beans, boiled | sitaw, string beans, long beans, nilagang sitaw |  | 
+170490 | Squash, winter, all varieties, cooked, baked, without salt | Squash, boiled | kalabasa, squash, nilagang kalabasa, steamed squash |  | 
+170403 | Chayote, fruit, cooked, boiled, drained, without salt | Chayote, boiled | sayote, chayote, nilagang sayote |  | 
+2710004 | Winter melon, cooked | Winter melon, cooked | kundol, winter melon |  | 
+2709615 | Spinach, fresh, cooked, no added fat | Spinach, cooked | spinach |  | 
+2709645 | Broccoli, fresh, cooked, no added fat | Broccoli, cooked | broccoli, brocoli, steamed broccoli |  | 
+2709897 | Cauliflower, fresh, cooked, no added fat | Cauliflower, cooked | cauliflower, coliflower |  | 
+2709847 | Bamboo shoots, cooked | Bamboo shoots, cooked | labong, bamboo shoots |  | 
+169137 | Mung beans, mature seeds, sprouted, cooked, boiled, drained, without salt | Bean sprouts, cooked | togue, toge, bean sprouts, mung bean sprouts |  | 
+169138 | Mung beans, mature seeds, sprouted, cooked, stir-fried | Stir-fried bean sprouts | ginisang togue, ginisang toge |  | 
+2709937 | Mushrooms, fresh, cooked, no added fat | Mushrooms, cooked | kabute, mushroom, button mushroom |  | 
+2709943 | Mushroom, Asian, cooked, from dried | Shiitake mushrooms, cooked | shiitake, shiitake mushroom |  | 
+2709983 | Snowpeas, fresh, cooked, no added fat | Snow peas, cooked | sitsaro, chicharo, snow peas, sweet peas |  | 
+2709976 | Peppers, green, cooked | Green bell pepper, cooked |  |  | 
+2709800 | Peppers, sweet, green, raw | Green bell pepper, raw | bell pepper, green pepper, kampanilya |  | 
+170497 | Peppers, hot chili, green, raw | Chili pepper | siling haba, siling labuyo, chili, green chili | 1 piece=10 | 
+168486 | Taro, cooked, without salt | Taro, boiled | gabi, taro, nilagang gabi |  | 
+2709564 | Cassava, cooked | Cassava, boiled | kamoteng kahoy, cassava, nilagang kamoteng kahoy, balinghoy |  | 
+2709702 | Sweet potato, boiled, no added fat | Sweet potato, boiled | kamote, camote, nilagang kamote, sweet potato, steamed kamote, baked sweet potato | 1 medium=130 | 
+2709713 | Sweet potato fries, fast food / restaurant | Sweet potato fries | kamote fries, camote fries |  | 
+170072 | Yam, cooked, boiled, drained, or baked, without salt | Purple yam, boiled | ube, nilagang ube, yam, purple yam |  | 
+2709388 | Potato, boiled, from fresh, peel not eaten, no added fat | Potato, boiled | patatas, potato, nilagang patatas, boiled potatoes, baked potato |  | 
+2709501 | Potato, mashed, from restaurant, with gravy | Mashed potato with gravy | mashed potato and gravy, mashed potatoes with gravy |  | 
+2709500 | Potato, mashed, from restaurant | Mashed potato | mashed potatoes, potato mash |  | 
+2709461 | Potato, french fries, fast food | French fries | fries, jollibee fries, crinkle fries, potato fries | 1 regular=75 | 
+2709474 | Potato, home fries, from fresh | Fried potatoes | pan fried potatoes, home fries, pritong patatas, potato wedges |  | 
+2709478 | Potato, hash brown, from fast food | Hash brown | hashbrown, hash browns |  | 
+169999 | Corn, sweet, yellow, cooked, boiled, drained, without salt | Sweet corn, boiled | mais, corn, nilagang mais, corn on the cob, boiled corn, sweet corn | 1 medium ear=103 | 
+169214 | Corn, sweet, yellow, canned, whole kernel, drained solids | Canned corn | corn kernels, whole kernel corn, corn in can |  | 
+170104 | Peas, green, canned, no salt added, drained solids | Canned green peas | green peas, peas |  | 
+170393 | Carrots, raw | Raw carrot | carrot sticks |  | 
+2709719 | Tomatoes, raw | Raw tomato | kamatis, tomato, fresh tomato | 1 medium=100 | 
+2709784 | Cucumber, raw | Cucumber | pipino, cucumber slices |  | 
+2709795 | Onions, raw | Raw onion | sibuyas, onion |  | 
+2709786 | Garlic, raw | Garlic | bawang, garlic cloves | 1 clove=3 | 
+169231 | Ginger root, raw | Ginger | luya |  | 
+2709789 | Lettuce, raw | Lettuce | litsugas, letsugas |  | 
+168451 | Radishes, oriental, raw | White radish, raw | labanos, daikon, radish |  | 
+2709787 | Jicama, raw | Jicama | singkamas, turnip |  | 
+170392 | Cabbage, kimchi | Kimchi | kimchee |  | 
+2709815 | Coleslaw | Coleslaw | cole slaw |  | mixed
+170394 | Carrots, cooked, boiled, drained, without salt | Cooked carrots | carrots, boiled carrots, carrot, karot |  | 
+2710030 | Vegetables, stew type, cooked, no added fat | Boiled mixed vegetables | mixed vegetables, nilagang gulay, steamed vegetables, boiled vegetables |  | 
+2706810 | Chicken or turkey garden salad, chicken and/or turkey, tomato and/or carrots, other vegetables, no dressing | Chicken garden salad | chicken vegetable salad |  | mixed
+2709816 | Cabbage salad, NFS | Cabbage salad |  |  | mixed
+169283 | Soybeans, green, cooked, boiled, drained, without salt | Edamame | green soybeans |  | 
+
+# Beans, tofu, nuts
+174257 | Mung beans, mature seeds, cooked, boiled, without salt | Mung beans, boiled | mung beans, munggo beans, nilagang munggo, monggo beans |  | 
+2707435 | Soybean curd | Tofu | tokwa, soft tofu, steamed tofu |  | 
+2707448 | Soybean curd, deep fried | Fried tofu | pritong tokwa, crispy tofu, tokwa prito |  | 
+173743 | Beans, kidney, california red, mature seeds, cooked, boiled, without salt | Kidney beans, boiled | kidney beans, red beans |  | 
+168128 | Beans, baked, canned, no salt added | Baked beans | pork and beans, canned beans, pork n beans |  | 
+2707513 | Peanuts, boiled | Boiled peanuts | nilagang mani |  | 
+2707506 | Mixed nuts, with peanuts, salted | Mixed nuts | nuts | 1 handful=30 | 
+2707495 | Cashews, salted | Roasted cashews | cashew, kasuy, kasoy, cashews | 1 handful=30 | 
+2707487 | Almonds, salted | Almonds | almond, roasted almonds | 1 handful=30 | 
+2707537 | Peanut butter | Peanut butter | lily's peanut butter, peanut spread | 1 tablespoon=16 | 
+2707582 | Sunflower seeds, plain, unsalted | Sunflower seeds |  |  | 
+
+# Fruit
+2709224 | Banana, raw | Banana | saging, lakatan, latundan, saging na lakatan | 1 medium=118; 1 small=80 | 
+169130 | Plantains, yellow, raw | Saba banana, raw | saba, saging na saba, plantain | 1 medium, peeled=60 | 
+168216 | Plantains, green, boiled | Saba banana, boiled | nilagang saba, nilagang saging na saba, nilagang saging, boiled banana | 1 medium, peeled=60 | 
+2709242 | Mango, raw | Mango | mangga, ripe mango, manggang hinog, green mango, manggang hilaw | 1 medium, flesh only=200; 1 cheek=90 | 
+2709246 | Papaya, raw | Papaya | ripe papaya, papayang hinog |  | 
+2709260 | Pineapple, raw | Pineapple | pinya, fresh pineapple | 1 slice=80 | 
+2709270 | Watermelon, raw | Watermelon | pakwan | 1 slice=280 | 
+2709226 | Cantaloupe, raw | Cantaloupe | melon, cantaloupe melon |  | 
+2709241 | Honeydew melon, raw | Honeydew melon | honeydew |  | 
+2709215 | Apple, raw | Apple | mansanas | 1 medium=180 | 
+2709171 | Orange, raw | Orange | dalandan, kahel, ponkan orange |  | 
+2709175 | Tangerine, raw | Tangerine | ponkan, mandarin orange, dalanghita, kiat kiat, mandarin |  | 
+2709237 | Grapes, raw | Grapes | ubas, grape | 10 grapes=50 | 
+2709238 | Guava, raw | Guava | bayabas |  | 
+174687 | Jackfruit, raw | Jackfruit | langka, ripe jackfruit |  | 
+168192 | Durian, raw or frozen | Durian |  |  | 
+168167 | Rambutan, canned, syrup pack | Rambutan, canned | rambutan | 1 piece=9 | 
+2709240 | Lychee | Lychee | litchi, lychees |  | 
+169089 | Longans, raw | Longan | longans | 10 pieces=32 | 
+168190 | Jackfruit, canned, syrup pack | Jackfruit in syrup | langka in syrup, minatamis na langka |  | 
+167761 | Soursop, raw | Soursop | guyabano |  | 
+167759 | Sapodilla, raw | Sapodilla | chico, tsiko |  | 
+169090 | Mangosteen, canned, syrup pack | Mangosteen, canned | mangostan, mangosteen |  | 
+2709234 | Dragon fruit | Dragon fruit | dragonfruit, pitaya |  | 
+2709223 | Avocado, raw | Avocado | abokado | 1/2 medium=75 | 
+2709254 | Pear, raw | Pear | peras |  | 
+2709283 | Strawberries, raw | Strawberries | strawberry |  | 
+2709239 | Kiwi fruit, raw | Kiwi | kiwi fruit |  | 
+2709275 | Blueberries, raw | Blueberries | blueberry |  | 
+2709231 | Cherries, raw | Cherries | cherry |  | 
+2709228 | Starfruit, raw | Starfruit | balimbing |  | 
+2709165 | Grapefruit, raw | Pomelo or grapefruit | suha, pomelo, grapefruit |  | 
+2709170 | Lime, raw | Lime | calamansi, kalamansi, dayap | 1 piece=10 | 
+2709168 | Lemon, raw | Lemon | limon |  | 
+167763 | Tamarinds, raw | Tamarind | sampalok, sampaloc |  | 
+2709212 | Raisins | Raisins | pasas, raisin |  | 
+2709205 | Mango, dried | Dried mango | dried mangoes, 7d mango |  | 
+2707500 | Coconut, fresh | Mature coconut meat | niyog, coconut meat, grated coconut |  | 
+2709290 | Fruit cocktail, canned, in syrup | Fruit cocktail | canned fruit cocktail, fruit cocktail in syrup |  | 
+169126 | Pineapple, canned, juice pack, solids and liquids | Canned pineapple | pineapple chunks, pineapple tidbits |  | 
+2709287 | Fruit salad, fresh or raw, excluding citrus fruits, no dressing | Fresh fruit salad | mixed fruit, fruits, fresh fruit |  | 
+2709200 | Banana chips | Banana chips | saging chips | 1 handful=30 | 
+
+# Bread and breakfast
+2707654 | Roll, white, soft | Pandesal | pan de sal, bread roll, dinner roll, monay, putok | 1 small=30; 1 large=50 | 
+2707598 | Bread, white | White bread | loaf bread, tasty, sliced bread, tinapay, gardenia, slice bread, bread | 1 slice=28 | 
+2707599 | Bread, white, toasted | Toasted white bread | toast, toasted bread | 1 slice=25 | 
+172688 | Bread, whole-wheat, commercially prepared | Whole wheat bread | wheat bread, brown bread, whole grain bread | 1 slice=32 | 
+2707655 | Roll, white, hard | Hard roll | crusty roll |  | 
+2707644 | Bread, raisin | Raisin bread | cinnamon raisin bread |  | 
+2707657 | Roll, white, hamburger bun | Burger bun | hamburger bun |  | 
+2707656 | Roll, white, hot dog bun | Hot dog bun | hotdog bun |  | 
+2707610 | Bread, French or Vienna | French bread | baguette |  | 
+2707627 | Garlic bread, from fast food / restaurant | Garlic bread |  |  | 
+2707659 | Roll, egg bread | Sweet egg bread | brioche | 1 piece=45 | 
+2707678 | Croissant | Croissant |  |  | 
+2707684 | Bagel | Bagel |  |  | 
+2707616 | Bread, pita | Pita bread | pita |  | 
+2707824 | Tortilla, flour | Flour tortilla | tortilla, tortilla wrap |  | 
+2707667 | Roll, sweet, cinnamon bun, no frosting | Cinnamon roll | cinnamon bun |  | 
+2708048 | Pastry, made with bean or lotus seed paste filling, baked | Hopia | hopiang munggo, hopiang baboy, hopia munggo, bean paste pastry | 1 piece=35 | 
+2708304 | Pancakes, plain | Pancakes | pancake, hotcake, hotcakes, hot cake, maya pancake | 1 medium=40 | 
+2708325 | Waffle, plain | Waffle | waffles, belgian waffle |  | 
+2708335 | French toast, plain | French toast |  |  | 
+2708381 | Oatmeal, regular or quick, made with water, no added fat | Oatmeal cooked with water | oatmeal, oats, quaker oats, lugaw na oats | 1 bowl=240 | 
+2708489 | Oats, raw | Dry oats | rolled oats, raw oats, instant oats dry | 1/2 cup=40 | 
+2708453 | Cereal, corn flakes, plain | Corn flakes | cornflakes, cereal, breakfast cereal |  | 
+2708451 | Cereal, chocolate crispy | Chocolate rice cereal | koko krunch, coco crunch, cocoa krispies, chocolate cereal |  | 
+2708461 | Cereal, granola | Granola |  |  | 
+
+# Sandwiches and fast food
+2706921 | Hamburger, from fast food, 1 small patty | Hamburger | burger, yumburger, yum burger, jollibee burger, regular yum |  | 
+2706889 | Cheeseburger, from fast food, 1 small patty | Cheeseburger | cheese burger, cheesy yumburger, burger with cheese |  | 
+170720 | McDONALD'S, BIG MAC | Big Mac | bigmac | 1 burger=219 | 
+170721 | McDONALD'S, french fries | McDonald's fries | mcdonald fries, mcdo fries |  | 
+2707003 | Chicken fillet sandwich, fried, from fast food | Chicken sandwich | chicken burger, chicken fillet sandwich, mcchicken, crispy chicken sandwich |  | 
+2707020 | Fish sandwich, fried, from fast food | Fish sandwich | fish burger, filet o fish, fish fillet sandwich |  | 
+2706964 | Ham sandwich on white | Ham sandwich |  |  | mixed
+2706965 | Ham sandwich on white, with cheese | Ham and cheese sandwich | ham cheese sandwich |  | mixed
+2705794 | Cheese sandwich, NFS | Cheese sandwich | grilled cheese sandwich, grilled cheese |  | 
+2707034 | Tuna salad sandwich on white | Tuna sandwich | tuna salad sandwich |  | mixed
+2706990 | Chicken salad sandwich on white | Chicken salad sandwich | chicken mayo sandwich |  | mixed
+2707055 | Spam sandwich | Spam sandwich |  |  | 
+2707549 | Peanut butter sandwich, NFS | Peanut butter sandwich |  |  | 
+2706979 | Bacon, lettuce, tomato sandwich on white | BLT sandwich | bacon lettuce tomato sandwich, clubhouse sandwich, club sandwich |  | mixed
+2707064 | Hot dog sandwich, meat and poultry, on white bun | Hot dog sandwich | hotdog sandwich, jolly hotdog |  | 
+2707044 | Corn dog | Corn dog | corndog, cheese corndog |  | 
+2708522 | Taco, flour tortilla, beef, cheese | Beef taco | taco, tacos |  | mixed
+2708535 | Burrito, beef, cheese | Beef burrito | burrito |  | mixed
+2708576 | Nachos, NFS | Nachos | nachos with cheese |  | mixed
+2708617 | Pizza, cheese, from restaurant or fast food, thick crust | Cheese pizza | pizza, pizza cheese | 1 slice=107 | 
+2708640 | Pizza with pepperoni, from restaurant or fast food, medium crust | Pepperoni pizza |  | 1 slice=110 | 
+2708664 | Pizza with meat and vegetables, from restaurant or fast food, medium crust | Pizza with meat and vegetables | supreme pizza, combination pizza |  | mixed
+2708702 | Egg roll, with beef and/or pork | Fried egg roll with meat | egg roll, eggroll |  | mixed
+2708708 | Wonton, dumpling or pot sticker, steamed | Steamed dumpling | dumplings, xiao long bao, wonton, steamed dumplings, dimsum, gyoza steamed |  | mixed
+2708705 | Wonton, dumpling or pot sticker, fried | Fried dumpling | gyoza, potstickers, fried dumplings, fried wonton, pritong siomai, fried siomai |  | mixed
+2708734 | Turnover or hot pocket, NFS | Meat turnover | hot pocket |  | mixed
+2709160 | Soup, wonton | Wonton soup | pinsec frito soup, wanton soup |  | mixed
+2709149 | Soup, chicken noodle | Chicken noodle soup |  |  | mixed
+2707136 | Soup, hot and sour | Hot and sour soup |  |  | mixed
+2707282 | Soup, egg drop | Egg drop soup |  |  | mixed
+2707455 | Soup, miso or tofu | Miso soup |  |  | mixed
+2707140 | Soup, bisque | Cream soup | mushroom soup, cream of mushroom soup, crab and corn soup |  | mixed
+2707132 | Soup, broth | Clear broth | broth, beef broth, chicken broth, sabaw lang |  | 
+2707144 | Gravy, poultry | Gravy | chicken gravy, jollibee gravy | 1 small tub=60 | 
+
+# Dairy
+171265 | Milk, whole, 3.25% milkfat, with added vitamin D | Whole milk | fresh milk, milk, gatas, cow milk, full cream milk, gatas ng baka | 1 glass=244 | 
+171267 | Milk, reduced fat, fluid, 2% milkfat, with added vitamin A and vitamin D | Reduced fat milk | low fat milk, 2% milk | 1 glass=244 | 
+2705388 | Milk, fat free (skim) | Skim milk | nonfat milk, non fat milk, fat free milk | 1 glass=244 | 
+2705397 | Milk, dry, reconstituted, whole | Powdered milk with water | bear brand, birch tree, nido, powdered milk drink, alaska powdered milk | 1 glass=244 | 
+170876 | Milk, dry, whole, with added vitamin D | Powdered milk, dry | milk powder, powdered milk | 1 tablespoon=8 | 
+171276 | Milk, canned, evaporated, with added vitamin D and without added vitamin A | Evaporated milk | evap, evap milk, gatas evaporada, alaska evap |  | 
+171275 | Milk, canned, condensed, sweetened | Condensed milk | condensada, sweetened condensed milk, alaska condensada, condense milk | 1 tablespoon=19 | 
+170879 | Milk, chocolate, fluid, commercial, whole, with added vitamin A and vitamin D | Chocolate milk | chuckie, choco milk, chocolate drink, chocolait | 1 small pack=250 | 
+2705405 | Soy milk, unsweetened | Unsweetened soy milk | soy milk unsweetened |  | 
+2705404 | Soy milk, sweetened | Soy milk | soya milk, vitasoy, soya | 1 glass=244 | 
+2705418 | Yogurt, whole milk, plain | Plain yogurt | yogurt, yoghurt |  | 
+2705426 | Yogurt, whole milk, fruit | Fruit yogurt | flavored yogurt, strawberry yogurt |  | 
+2705442 | Yogurt, liquid | Yogurt drink | yakult, probiotic drink, dutchmill, dutch mill, delight | 1 small bottle=80 | 
+2705764 | Cheese, American | Processed cheese | cheese, keso, eden cheese, cheese slice, sliced cheese, american cheese, quickmelt | 1 slice=21 | 
+2705709 | Cheese, Cheddar | Cheddar cheese | cheddar |  | 
+2705722 | Cheese, Mozzarella, NFS | Mozzarella | mozzarella cheese |  | 
+2705728 | Cheese, Parmesan, dry grated | Parmesan cheese | parmesan | 1 tablespoon=5 | 
+2705773 | Cheese spread, American or Cheddar cheese base | Cheese spread | cheez whiz, cheese whiz, cheezwhiz | 1 tablespoon=16 | 
+2705760 | Cream cheese, regular, plain | Cream cheese |  |  | 
+2705597 | Cream, heavy | All-purpose cream | nestle cream, heavy cream, cream |  | 
+2710155 | Butter, stick | Butter | mantikilya | 1 teaspoon=5 | 
+172346 | Margarine, regular, 80% fat, composite, stick, with salt | Margarine | star margarine, dari creme | 1 teaspoon=5 | 
+
+# Drinks
+2710707 | Water, tap | Water | tubig, mineral water | 1 glass=240 | 
+2710375 | Coffee, brewed | Black coffee | coffee, kape, brewed coffee, americano, instant black coffee, barako, kapeng barako | 1 cup=240 | 
+2710386 | Coffee, Latte | Coffee latte | latte, cafe latte, cappuccino |  | 
+2710434 | Coffee, Iced Latte, flavored | Iced flavored latte | iced coffee, spanish latte, iced latte, caramel macchiato, iced spanish latte |  | 
+2710478 | Coffee, bottled/canned | Canned coffee | bottled coffee, kopiko bottle |  | 
+2710488 | Tea, hot, leaf, black | Hot tea | tea, tsaa, green tea, black tea |  | 
+2710506 | Tea, hot, with milk | Tea with milk | hot milk tea |  | 
+2710508 | Tea, bubble | Milk tea with pearls | milk tea, milktea, bubble tea, boba, wintermelon milk tea, pearl milk tea | 1 medium=475 | 
+2710527 | Tea, iced, bottled, black | Bottled iced tea | iced tea, nestea, c2, ice tea, lemon iced tea, lipton | 1 glass=240 | 
+2705472 | Hot chocolate / cocoa, NFS | Hot chocolate | milo, tsokolate, ovaltine, hot cocoa, tsokolate drink, sikwate, hot milo | 1 cup=240 | 
+2710541 | Soft drink, cola | Cola | coke, coca cola, pepsi, softdrinks, soft drink, softdrink, soda, coke regular, rc cola | 1 can=330; 1 glass=240 | 
+2710542 | Soft drink, cola, diet | Diet cola | coke zero, diet coke, coke light, pepsi max, zero sugar cola | 1 can=330 | 
+173206 | Beverages, carbonated, SPRITE, lemon-lime, without caffeine | Lemon-lime soda | sprite, 7up, seven up, mountain dew | 1 can=330 | 
+2710551 | Soft drink, fruit flavored, caffeine free | Orange soda | royal, royal tru orange, fanta, mirinda | 1 can=330 | 
+2710557 | Soft drink, root beer | Root beer |  | 1 can=330 | 
+2710771 | Sports drink, NFS | Sports drink | gatorade, pocari sweat, powerade, pocari | 1 bottle=500 | 
+2710756 | Energy Drink | Energy drink | cobra, sting, red bull, monster energy, extra joss | 1 bottle=240 | 
+2709187 | Orange juice, 100%, freshly squeezed | Orange juice | fresh orange juice, minute maid, orange juice fresh | 1 glass=248 | 
+2709320 | Apple juice, 100% | Apple juice |  | 1 glass=248 | 
+169947 | Pineapple juice, canned or bottled, unsweetened, without added ascorbic acid | Pineapple juice | del monte pineapple juice, pinya juice | 1 glass=250 | 
+2709345 | Mango nectar | Mango juice | mango nectar, mango drink | 1 glass=250 | 
+2709344 | Guava nectar | Guava juice |  | 1 glass=250 | 
+2709350 | Soursop, nectar | Guyabano juice | soursop juice | 1 glass=250 | 
+2710583 | Fruit flavored drink, powdered, reconstituted | Powdered juice drink | tang, powdered juice, eight o clock, juice drink | 1 glass=240 | 
+2710570 | Lemonade, fruit juice drink | Lemonade | lemon juice drink | 1 glass=240 | 
+2707572 | Coconut water, unsweetened | Buko juice | coconut water, fresh buko juice, sabaw ng buko | 1 glass=240 | 
+2705514 | Fruit smoothie, with whole fruit and dairy | Fruit smoothie | smoothie, mango shake, fruit shake, fruit smoothie with milk |  | 
+2705509 | Milk shake, fast food, flavors other than chocolate | Vanilla milkshake | milkshake, shake, strawberry shake |  | 
+2705508 | Milk shake, fast food, chocolate | Chocolate milkshake | chocolate shake |  | 
+2710606 | Sugar cane beverage | Sugar cane juice | sugarcane juice, katas ng tubo |  | 
+2710616 | Beer | Beer | san miguel, san mig, red horse, pale pilsen, serbesa, san miguel beer | 1 bottle=330; 1 can=330 | 
+2710617 | Beer, light | Light beer | san mig light, sml | 1 bottle=330 | 
+2710688 | Wine, red | Red wine | wine | 1 glass=150 | 
+2710689 | Wine, white | White wine |  | 1 glass=150 | 
+2710702 | Gin | Gin | ginebra, gin bilog, ginebra san miguel | 1 shot=42 | 
+2710699 | Brandy | Brandy | emperador, emperador light, fundador, alfonso | 1 shot=42 | 
+2710703 | Rum | Rum | tanduay | 1 shot=42 | 
+2710700 | Whiskey | Whiskey | whisky | 1 shot=42 | 
+2710704 | Vodka | Vodka |  | 1 shot=42 | 
+2710691 | Wine, rice | Soju | sake, rice wine | 1 shot=50 | 
+2710745 | Nutritional powder mix, protein, NFS | Protein powder | whey protein, whey | 1 scoop=30 | 
+2710717 | Nutritional drink or shake, ready-to-drink (Ensure) | Nutrition shake | ensure |  | 
+
+# Sweets and snacks
+2705630 | Ice cream, vanilla | Vanilla ice cream | ice cream, sorbetes, dirty ice cream, sorbetes ice cream | 1 scoop=66 | 
+2705632 | Ice cream, chocolate | Chocolate ice cream |  | 1 scoop=66 | 
+2705650 | Ice cream cone, soft serve, vanilla | Soft serve ice cream cone | sundae cone, vanilla cone, ice cream cone |  | 
+2705661 | Ice cream sundae, hot fudge topping | Hot fudge sundae | chocolate sundae, sundae, ice cream sundae |  | 
+2710320 | Popsicle | Ice pop | popsicle, ice candy, ice drop |  | 
+2705677 | Sherbet, all flavors | Sherbet |  |  | 
+2710310 | Gelatin dessert | Gelatin dessert | gulaman, jelly dessert, gelatin, jello |  | 
+2705682 | Custard | Custard |  |  | 
+2707861 | Cheesecake, plain | Cheesecake | cheese cake | 1 slice=125 | 
+2707886 | Cake, sponge | Sponge cake | mamon, chiffon cake, taisan, fluffy mamon | 1 piece=50 | 
+2707882 | Cake, pound | Pound cake | butter cake |  | 
+172697 | Cake, chocolate, prepared from recipe without frosting | Chocolate cake | choco cake, birthday cake |  | 
+2707853 | Cake or cupcake, NFS | Cake with icing | cake, cupcake, cup cake |  | 
+2707841 | Muffin, plain | Muffin | plain muffin |  | 
+2707833 | Muffin, chocolate | Chocolate muffin |  |  | 
+172713 | Cookies, brownies, commercially prepared | Brownie | brownies |  | 
+2708072 | Doughnut, yeast type | Doughnut | donut, glazed donut, donuts, mister donut, krispy kreme |  | 
+2708073 | Doughnut, yeast type, with chocolate icing | Chocolate doughnut | chocolate donut |  | 
+2708070 | Churros | Churros | churro |  | 
+2708030 | Cream puff, eclair, custard or cream filled, not iced | Cream puff | cream puffs |  | 
+2708345 | Cake made with glutinous rice | Sweet sticky rice cake | espasol, mochi, tikoy, palitaw | 1 piece=40 | 
+2707909 | Cookie, chocolate chip | Chocolate chip cookies | cookie, cookies, chocolate chip cookie, chips ahoy |  | 
+2707920 | Cookie, chocolate sandwich | Chocolate sandwich cookies | oreo, cream-o, cream o | 1 cookie=11 | 
+2707970 | Cookie, butter or sugar | Butter cookies | butter cookie |  | 
+2707971 | Marie biscuit | Marie biscuits | marie, biscuit, biskwit, marie biscuit |  | 
+2707973 | Cookie, sugar wafer | Wafer | wafers, wafer stick, stick-o, beng beng |  | 
+2708167 | Crackers, saltine | Saltine crackers | crackers, skyflakes, sky flakes, saltines | 1 pack=25 | 
+2708146 | Crackers, butter, plain | Butter crackers | ritz crackers, ritz |  | 
+2708171 | Crackers, sandwich | Sandwich crackers | cracker sandwich, rebisco, hansel, fita sandwich | 1 pack=30 | 
+2708133 | Graham crackers | Graham crackers | graham, graham cracker |  | 
+2709422 | Potato chips, plain | Potato chips | lays, pringles, piattos, chips, v-cut | 1 small bag=40 | 
+2708202 | Tortilla chips, plain | Tortilla chips | doritos, corn tortilla chips |  | 
+2708200 | Cheese flavored corn snacks | Cheese snacks | cheese curls, chiz curls, cheetos, cheese puffs, junk food, chichirya, cheese ring | 1 small bag=30 | 
+2708197 | Corn chips, flavored | Corn chips | mr chips |  | 
+2708246 | Shrimp chips | Prawn crackers | kropek, kroepeck, oishi prawn crackers, shrimp crackers | 1 small bag=30 | 
+2708195 | Corn nuts | Fried corn kernels | cornick, boy bawang, cornik, corn nuts | 1 small bag=30 | 
+2708221 | Popcorn, popped in oil, no butter added | Popcorn |  | 1 cup=11 | 
+2710328 | Chocolate candy | Milk chocolate | chocolate, tsokolate bar, chocolate bar, cadbury | 1 small bar=30 | 
+2710336 | Dark chocolate candy | Dark chocolate |  |  | 
+169589 | Candies, MARS SNACKFOOD US, SNICKERS Bar | Snickers bar | snickers | 1 bar=52 | 
+167992 | Candies, KIT KAT Wafer Bar | Kit Kat bar | kitkat, kit kat | 1 bar=42 | 
+169583 | Candies, MARS SNACKFOOD US, M&M's Milk Chocolate Candies | M&M's | m and ms |  | 
+2710360 | Candy, hard | Hard candy | candy, kendi, candies | 1 piece=6 | 
+2710359 | Candy, gummy | Gummy candy | gummies, gummy bears |  | 
+2710353 | Candy, marshmallow | Marshmallows | marshmallow, mallows |  | 
+2710354 | Candy, caramel | Caramel candy | caramel | 1 piece=10 | 
+2710357 | Candy, peanut brittle | Peanut brittle |  |  | 
+2710301 | Jam | Fruit jam | jam, strawberry jam, palaman jam | 1 tablespoon=20 | 
+2710289 | Chocolate hazelnut spread | Chocolate hazelnut spread | nutella | 1 tablespoon=19 | 
+2710281 | Honey | Honey | pulot | 1 tablespoon=21 | 
+2710273 | Pancake syrup | Pancake syrup | syrup, maple syrup | 1 tablespoon=20 | 
+2710258 | Sugar, white, granulated or lump | White sugar | sugar, asukal, puting asukal | 1 teaspoon=4; 1 tablespoon=12 | 
+2710260 | Sugar, brown | Brown sugar | asukal na pula | 1 teaspoon=4; 1 tablespoon=12 | 
+
+# Sauces and fats
+2707442 | Soy sauce | Soy sauce | toyo, toyo sawsawan | 1 tablespoon=16 | 
+172237 | Vinegar, distilled | Vinegar | suka, sukang puti, sawsawang suka | 1 tablespoon=15 | 
+2706457 | Fish sauce | Fish sauce | patis | 1 tablespoon=18 | 
+2707150 | Oyster sauce | Oyster sauce | sarsa ng talaba | 1 tablespoon=18 | 
+168556 | Catsup | Ketchup | catsup, tomato ketchup, banana ketchup | 1 tablespoon=17 | 
+2710204 | Mayonnaise, regular | Mayonnaise | mayo | 1 tablespoon=14 | 
+2710296 | Sweet and sour sauce | Sweet and sour sauce | sweet chili sauce, lumpia sauce | 1 tablespoon=18 | 
+171186 | Sauce, hot chile, sriracha | Hot sauce | sriracha, chili sauce, chili garlic sauce | 1 teaspoon=5 | 
+171830 | Sauce, barbecue, OPEN PIT, original | Barbecue sauce | bbq sauce | 1 tablespoon=17 | 
+2710173 | Tartar sauce | Tartar sauce |  | 1 tablespoon=15 | 
+170054 | Tomato products, canned, sauce | Tomato sauce |  |  | 
+2707546 | Peanut sauce | Peanut sauce | satay sauce |  | 
+2710180 | Vegetable oil, NFS | Cooking oil | mantika, oil, vegetable oil | 1 tablespoon=14; 1 teaspoon=5 | 
+2710182 | Coconut oil | Coconut oil |  | 1 tablespoon=14 | 
+2710186 | Olive oil | Olive oil |  | 1 tablespoon=14 | 
+2707568 | Coconut milk, used in cooking | Coconut milk | gata, gata ng niyog |  | 
+2705606 | Coffee creamer, powder | Coffee creamer | coffeemate, coffee mate, creamer | 1 teaspoon=2 | 
+169233 | Gourd, white-flowered (calabash), cooked, boiled, drained, without salt | Bottle gourd, cooked | upo, bottle gourd, white gourd |  | 
+168415 | Gourd, dishcloth (towelgourd), cooked, boiled, drained, without salt | Sponge gourd, cooked | patola, sponge gourd, luffa |  | 
+172951 | Luncheon meat, pork with ham, minced, canned, includes Spam (Hormel) | Spam | luncheon meat, maling, luncheon meat canned, meatloaf canned, pritong spam | 1 slice=28 | 
+2707515 | Peanuts, roasted, salted | Roasted peanuts | mani, peanuts, peanut, adobong mani, fried peanuts, salted peanuts | 1 handful=30 | 
+2707174 | Egg, yolk only, cooked, no added fat | Egg yolk, cooked | egg yolk, pula ng itlog | 1 yolk=17 | 
+173668 | Fish, herring, Atlantic, kippered | Smoked herring | tinapa, smoked fish, tinapang bangus | 1 medium fish, no bones=40 | 
+174190 | Fish, cod, Atlantic, dried and salted | Dried salted fish | tuyo, daing, dried fish, daing na isda, pritong tuyo, tuyo fish | 1 small fish=10 | 
+171457 | Chicken, gizzard, all classes, cooked, simmered | Chicken gizzard | balun balunan, gizzard, balunbalunan |  | 
+2707666 | Roll, sweet, no frosting | Sweet roll | spanish bread, senorita bread, pan de coco | 1 piece=45 | 
+2707673 | Roll, sweet, frosted | Frosted sweet roll | ensaymada, ensaimada, cheese ensaymada | 1 piece=60 | 
+2708050 | Pastry, Chinese, made with rice flour | Rice flour pastry | buchi, sesame ball, sesame balls | 1 piece=40 | 
+170420 | Peas, green, cooked, boiled, drained, without salt | Green peas, boiled |  |  | 
+168105 | Frozen yogurts, flavors other than chocolate | Frozen yogurt |  |  | 
+2705748 | Cheese, cottage, creamed, large or small curd | Cottage cheese |  |  | 
+170458 | Tomato juice, canned, with salt added | Tomato juice |  | 1 glass=243 | 
+172068 | McDONALD'S, Sausage McMUFFIN with Egg | Sausage McMuffin with egg | sausage mcmuffin, egg mcmuffin, mcmuffin |  | 
+2707878 | Cake, jelly roll | Jelly roll | pianono, swiss roll, cake roll | 1 slice=50 | 
+2707875 | Cake, fruit cake | Fruit cake | fruitcake |  | 
+171176 | Soup, tomato, canned, prepared with equal volume water, commercial | Tomato soup |  |  | 
+171190 | Soup, beef and vegetables, canned, ready-to-serve | Beef and vegetable soup | vegetable beef soup, beef vegetable soup |  | mixed
+2707307 | Egg sandwich on white bread | Egg sandwich | fried egg sandwich, itlog sandwich |  | mixed
+2707280 | Egg salad sandwich on white | Egg salad sandwich | egg mayo sandwich, egg spread sandwich |  | mixed
+2706467 | Meatballs, NS as to type of meat, with sauce | Meatballs with sauce | meatballs, meatball |  | mixed
+2710410 | Coffee, Cafe Mocha | Cafe mocha | mocha, coffee mocha, mocha latte |  | 
+2710419 | Frozen mocha coffee drink, with whipped cream | Frappe | mocha frappe, frappuccino, coffee frappe, java chip | 1 medium=400 | 
+2705614 | Sour cream, regular | Sour cream |  |  | 

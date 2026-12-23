@@ -1,0 +1,156 @@
+# short name | FDC ID | USDA name
+water | 0 |
+chicken | 171447 | Chicken, broilers or fryers, meat and skin, raw
+chicken breast | 171474 | Chicken, broilers or fryers, breast, meat and skin, raw
+chicken leg | 172378 | Chicken, broilers or fryers, leg, meat and skin, raw
+chicken liver | 171060 | Chicken, liver, all classes, raw
+gizzard | 171456 | Chicken, gizzard, all classes, raw
+pork shoulder | 167843 | Pork, fresh, shoulder, whole, separable lean and fat, raw
+pork belly | 167812 | Pork, fresh, belly, raw
+ground pork | 167902 | Pork, fresh, ground, raw
+pork leg | 168222 | Pork, fresh, leg (ham), whole, separable lean and fat, raw
+pork ribs | 167853 | Pork, fresh, spareribs, separable lean and fat, raw
+pork liver | 167862 | Pork, fresh, variety meats and by-products, liver, raw
+pork hock cooked | 2705900 | Pork, ham hocks
+pork belly cooked | 2705901 | Pork, belly
+pork ears cooked | 167858 | Pork, fresh, variety meats and by-products, ears, frozen, cooked, simmered
+pork lung | 167864 | Pork, fresh, variety meats and by-products, lungs, raw
+pork stomach | 167867 | Pork, fresh, variety meats and by-products, stomach, raw
+pork heart | 168267 | Pork, fresh, variety meats and by-products, heart, raw
+pork feet | 167859 | Pork, fresh, variety meats and by-products, feet, raw
+beef | 174757 | Beef, composite of trimmed retail cuts, separable lean and fat, trimmed to 0" fat, all grades, raw
+beef brisket | 168714 | Beef, brisket, flat half, boneless, separable lean and fat, trimmed to 0" fat, all grades, raw
+beef shank cooked | 169442 | Beef, shank crosscuts, separable lean only, trimmed to 1/4" fat, choice, cooked, simmered
+oxtail cooked | 2705843 | Beef, oxtails
+tripe | 170599 | Beef, variety meats and by-products, tripe, raw
+ground beef | 2705853 | Beef, ground, raw
+hot dog | 2706168 | Hot dog, meat and poultry
+corned beef | 170602 | Beef, cured, corned beef, canned
+ham | 2705878 | Ham
+bacon cooked | 2705889 | Pork bacon, smoked or cured, cooked
+goat cooked | 2705908 | Goat
+shrimp | 175179 | Crustaceans, shrimp, raw
+dried shrimp | 2706366 | Shrimp, dried
+squid | 174223 | Mollusks, squid, mixed species, raw
+milkfish | 173675 | Fish, milkfish, raw
+tilapia | 175176 | Fish, tilapia, raw
+snapper | 173698 | Fish, snapper, mixed species, raw
+tanigue raw | 175122 | Fish, mackerel, king, raw
+smoked fish | 173668 | Fish, herring, Atlantic, kippered
+crab stick | 174203 | Crustaceans, crab, alaska king, imitation, made from surimi
+fish ball surimi | 173702 | Fish, surimi
+egg | 171287 | Egg, whole, raw, fresh
+duck egg | 172189 | Egg, duck, whole, fresh, raw
+quail egg | 172191 | Egg, quail, whole, fresh, raw
+egg yolk | 172184 | Egg, yolk, raw, fresh
+fried egg | 2707158 | Egg, whole, fried with oil
+eggplant | 169228 | Eggplant, raw
+okra | 169260 | Okra, raw
+squash | 170489 | Squash, winter, all varieties, raw
+bitter melon | 168393 | Balsam-pear (bitter gourd), pods, raw
+yardlong bean | 169222 | Yardlong bean, raw
+green beans | 169961 | Beans, snap, green, raw
+cabbage | 169975 | Cabbage, raw
+pechay | 170390 | Cabbage, chinese (pak-choi), raw
+napa cabbage | 169979 | Cabbage, chinese (pe-tsai), raw
+water spinach | 169301 | Water convolvulus,raw
+moringa leaves | 168416 | Drumstick leaves, raw
+chayote | 170402 | Chayote, fruit, raw
+bottle gourd | 169232 | Gourd, white-flowered (calabash), raw
+radish | 168451 | Radishes, oriental, raw
+taro root | 169308 | Taro, raw
+taro leaves | 168487 | Taro leaves, raw
+sweet potato | 168482 | Sweet potato, raw, unprepared (Includes foods for USDA's Food Distribution Program)
+potato | 170026 | Potatoes, flesh and skin, raw
+carrot | 170393 | Carrots, raw
+tomato | 170457 | Tomatoes, red, ripe, raw, year round average
+onion | 170000 | Onions, raw
+spring onion | 170005 | Onions, spring or scallions (includes tops and bulb), raw
+garlic | 169230 | Garlic, raw
+ginger | 169231 | Ginger root, raw
+bell pepper | 170427 | Peppers, sweet, green, raw
+chili | 170497 | Peppers, hot chili, green, raw
+green papaya | 169926 | Papayas, raw
+bean sprouts | 169957 | Mung beans, mature seeds, sprouted, raw
+snow peas | 170010 | Peas, edible-podded, raw
+cauliflower | 169986 | Cauliflower, raw
+celery | 169988 | Celery, raw
+mushroom | 169251 | Mushrooms, white, raw
+bamboo shoots | 169210 | Bamboo shoots, raw
+jackfruit | 174687 | Jackfruit, raw
+corn | 169998 | Corn, sweet, yellow, raw
+canned corn | 169214 | Corn, sweet, yellow, canned, whole kernel, drained solids
+canned peas | 170104 | Peas, green, canned, no salt added, drained solids
+lettuce | 169249 | Lettuce, green leaf, raw
+jicama | 170073 | Yambean (jicama), raw
+cucumber | 169225 | Cucumber, peeled, raw
+mung beans dry | 174256 | Mung beans, mature seeds, raw
+chickpeas canned | 173800 | Chickpeas (garbanzo beans, bengal gram), mature seeds, canned, drained solids
+kidney beans canned | 175243 | Beans, kidney, red, mature seeds, canned, drained solids, rinsed in tap water
+tofu fried | 172451 | Tofu, fried
+tofu soft | 172449 | Tofu, soft, prepared with calcium sulfate and magnesium chloride (nigari)
+raw rice | 168877 | Rice, white, long-grain, regular, raw, enriched
+cooked rice | 168878 | Rice, white, long-grain, regular, enriched, cooked
+raw glutinous rice | 168883 | Rice, white, glutinous, unenriched, uncooked
+rice flour | 169714 | Rice flour, white, unenriched
+wheat flour | 168894 | Wheat flour, white, all-purpose, enriched, bleached
+cornstarch | 169698 | Cornstarch
+bread crumbs | 174928 | Bread, crumbs, dry, grated, plain
+pancit canton noodles | 168905 | Noodles, chinese, chow mein
+egg noodles dry | 169731 | Noodles, egg, dry, enriched
+rice noodles dry | 169742 | Rice noodles, dry
+glass noodles dry | 174258 | Noodles, chinese, cellophane or long rice (mung beans), dehydrated
+macaroni dry | 168927 | Pasta, dry, unenriched
+spaghetti dry | 168927 | Pasta, dry, unenriched
+wonton wrapper | 172802 | Wonton wrappers (includes egg roll wrappers)
+rice paper | 2708166 | Rice paper
+tapioca pearls | 169717 | Tapioca, pearl, dry
+white bread | 2707598 | Bread, white
+sweet roll | 2707666 | Roll, sweet, no frosting
+coconut milk | 170172 | Nuts, coconut milk, raw (liquid expressed from grated meat and water)
+coconut cream | 170580 | Nuts, coconut cream, raw (liquid expressed from grated meat)
+coconut meat | 170169 | Nuts, coconut meat, raw
+coconut water | 174831 | Beverages, Coconut water, ready-to-drink, unsweetened
+evaporated milk | 171276 | Milk, canned, evaporated, with added vitamin D and without added vitamin A
+condensed milk | 171275 | Milk, canned, condensed, sweetened
+milk | 171265 | Milk, whole, 3.25% milkfat, with added vitamin D
+cheese | 2705764 | Cheese, American
+butter | 2710155 | Butter, stick
+cream | 2705597 | Cream, heavy
+milk powder | 170876 | Milk, dry, whole, with added vitamin D
+creamer | 2705606 | Coffee creamer, powder
+instant coffee | 2710480 | Coffee, instant, not reconstituted
+cocoa | 169593 | Cocoa, dry powder, unsweetened
+sugar | 169655 | Sugars, granulated
+brown sugar | 168833 | Sugars, brown
+oil | 171411 | Oil, soybean, salad or cooking
+soy sauce | 2707442 | Soy sauce
+vinegar | 172237 | Vinegar, distilled
+fish sauce | 2706457 | Fish sauce
+oyster sauce | 2707150 | Oyster sauce
+tomato sauce | 170054 | Tomato products, canned, sauce
+tomato paste | 170459 | Tomato products, canned, paste, without salt added (Includes foods for USDA's Food Distribution Program)
+ketchup | 168556 | Catsup
+mayonnaise | 2710204 | Mayonnaise, regular
+peanut butter | 2707537 | Peanut butter
+peanuts | 2707515 | Peanuts, roasted, salted
+liver spread | 2706155 | Liver, paste or pate
+lime juice | 168156 | Lime juice, raw
+lemon-lime soda | 173206 | Beverages, carbonated, SPRITE, lemon-lime, without caffeine
+tamarind | 167763 | Tamarinds, raw
+pineapple | 167767 | Pineapple, canned, juice pack, drained
+saba banana | 169130 | Plantains, yellow, raw
+purple yam | 170072 | Yam, cooked, boiled, drained, or baked, without salt
+agar | 170090 | Seaweed, agar, dried
+gelatin | 169599 | Gelatins, dry powder, unsweetened
+raisins | 168165 | Raisins, dark, seedless (Includes foods for USDA's Food Distribution Program)
+olives | 169096 | Olives, pickled, canned or bottled, green
+pickle relish | 168561 | Pickle relish, sweet
+fruit cocktail | 2709290 | Fruit cocktail, canned, in syrup
+ice cream | 2705630 | Ice cream, vanilla
+corn flakes | 2708453 | Cereal, corn flakes, plain
+leaf fat | 167861 | Pork, fresh, variety meats and by-products, leaf fat, raw
+cassava | 169985 | Cassava, raw
+luncheon meat | 172951 | Luncheon meat, pork with ham, minced, canned, includes Spam (Hormel)
+cantaloupe | 2709226 | Cantaloupe, raw
+avocado | 2709223 | Avocado, raw
