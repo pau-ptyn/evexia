@@ -5,7 +5,7 @@ on:
   schedule:
     - cron: "17 23 * * *" # morning, 07:17 in Manila
     - cron: "17 12 * * *" # night, 20:17 in Manila
-    - cron: "17 10 * * 0" # weekly, Sunday 18:17 in Manila
+    - cron: "17 16 * * 0" # weekly, Monday 00:17 in Manila, so all of Sunday counts
   workflow_dispatch:
     inputs:
       job:
@@ -48,10 +48,10 @@ jobs:
         with:
           python-version: "3.13"
           cache: pip
-          cache-dependency-path: backend/pyproject.toml
+          cache-dependency-path: backend/constraints.txt
       - name: Install
         if: steps.check.outputs.ready == 'true'
-        run: pip install -e ./backend
+        run: pip install -c backend/constraints.txt -e ./backend
       - name: Run the job
         if: steps.check.outputs.ready == 'true'
         working-directory: backend

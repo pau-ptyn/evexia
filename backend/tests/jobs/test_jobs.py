@@ -233,8 +233,7 @@ def test_weekly_skips_demo_and_people_who_joined_later(db, make_user, world, at)
 
 @pytest.mark.parametrize("off, kept", [
     (("calories", "food_log", "weight", "protein"), {"workouts_done", "workouts_planned"}),
-    (("calories", "weight", "plan"),
-     {"average_kcal_low", "average_kcal_high", "average_protein", "days_logged"}),
+    (("calories", "weight", "plan", "protein"), {"days_logged"}),  # pregnant, or waiting for a doctor
     (("protein",), set(BODY) - {"average_protein"}),
 ])
 def test_weekly_leaves_out_what_access_does_not_allow(db, user, world, outbox, at, full_week, off, kept):
@@ -243,7 +242,7 @@ def test_weekly_leaves_out_what_access_does_not_allow(db, user, world, outbox, a
     weekly.run(db, outbox)
     assert set(report(db, user).body) == kept
     text = outbox[0][1]
-    assert ("kg" in text) == ("weight" not in off) and ("kcal" in text) == ("food_log" not in off)
+    assert ("kg" in text) == ("weight" not in off) and ("kcal" in text) == ("calories" not in off)
     assert ("protein" in text) == ("protein" not in off) and ("target" in text) == ("calories" not in off)
     assert (("review", SUNDAY) in world.calls) == ("calories" not in off)
     assert any(c[0] == "week" for c in world.calls) == ("plan" not in off)

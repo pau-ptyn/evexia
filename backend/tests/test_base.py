@@ -1,5 +1,7 @@
 from datetime import UTC, date, datetime
 
+import pytest
+
 from app import clock
 
 
@@ -40,3 +42,17 @@ def test_models_match_migrations(engine):
         diff = compare_metadata(MigrationContext.configure(c), Base.metadata)
         outer.rollback()
     assert diff == []
+
+
+@pytest.mark.parametrize("path", ["/api/auth/login", "/api/telegram/webhook"])
+@pytest.mark.parametrize("chunked", [False, True])
+def test_large_bodies_are_refused(client, path, chunked):
+    big = b"x" * 70_000
+    r = client.post(path, content=iter([big]) if chunked else big)
+    assert (r.status_code, r.json()["error"]["code"]) == (413, "too_big")
+
+
+def test_database_errors_hide_the_values():
+    from app import db
+
+    assert db.make_engine("postgresql+psycopg://x/y").hide_parameters

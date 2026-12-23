@@ -15,6 +15,8 @@ from app.models import PlanDay, PlanWeek, Profile, Target, User, WeighIn
 REVIEW_DAYS = 14
 WEIGH_INS_NEEDED = 4  # in each of the two weeks
 UNDER_18 = "Evexia is only for adults 18 and older."
+STOPPED = "Your weight is now"
+BIG_JUMP = 0.10  # of the nearest other weigh-in
 SEE_DOCTOR = "Please talk to a doctor or dietitian."
 
 
@@ -126,7 +128,12 @@ def save_profile(db: Session, user: User, data: ProfileIn) -> Profile:
     allowed = access(Profile(**values))
     # A restricted person gets no target, so a bad goal must not stop the restriction from being saved.
     if allowed.calories and (problem := rules.goal_problem(data.goal, data.current_kg, data.goal_kg, data.height_cm)):
-        raise ApiError(422, *problem)
+        if profile is None or _goal_changed(db, user, profile, data):
+            raise ApiError(422, *problem)
+        # The goal is not what they are saving, so it must not stop their other answers. A goal that was
+        # fine before is reached now, and the weekly review handles that. Any other goal is set aside.
+        if not access(profile).calories:
+            values["goal"] = "maintain"
 
     before = _target_inputs(profile)
     replan = profile is not None and any(getattr(profile, n) != values[n] for n in ("place", "days_per_week", "level"))
@@ -162,14 +169,19 @@ def save_profile(db: Session, user: User, data: ProfileIn) -> Profile:
     return profile
 
 
-def add_weigh_in(db: Session, user: User, on: date, kg: float) -> None:
+def add_weigh_in(db: Session, user: User, on: date, kg: float, confirmed: bool = False) -> None:
     today = clock.today()
     if on > today:
         raise ApiError(422, "future_date", "Choose today or an earlier date.")
     profile = _lock_profile(db, user)
     _need_weight_access(profile)
+    if not confirmed:
+        _check_jump(db, user, profile, on, kg)
+    replaced = db.scalar(select(WeighIn.kg).where(WeighIn.user_id == user.id, WeighIn.date == on))
     _put_weigh_in(db, user, on, kg)
     target = current_target(db, user, today)
+    if target and replaced and target.reason.startswith(STOPPED):
+        target = _undo_stop(db, user, profile, today, replaced) or target
     if target:
         _stop_if_unsafe(db, user, profile, target, today)
     db.commit()
@@ -192,6 +204,9 @@ def _review(db: Session, user: User, on: date) -> Review:
             _delete_open_days(db, user, clock.today())
         return Review(False, message(profile))
     target = current_target(db, user, on)
+    newer = select(Target.id).where(Target.user_id == user.id, Target.starts_on > on, ~Target.ended).limit(1)
+    if db.scalar(newer):  # the job runs after midnight, when the user may already have a new goal
+        return Review(False, "You have a new target, so we did not change it.")
     if target is None:
         return Review(False, "You have no target yet. Save your health answers again to get one.")
 
@@ -255,6 +270,32 @@ def _need_weight_access(profile: Profile | None) -> None:
         raise ApiError(403, "not_available", "Weight tracking is not available with your health answers.")
 
 
+def _goal_changed(db: Session, user: User, p: Profile, data: ProfileIn) -> bool:
+    kg = latest_kg(db, user, clock.today()) or p.start_kg
+    return (p.goal, p.goal_kg, p.height_cm, kg) != (data.goal, data.goal_kg, data.height_cm, data.current_kg)
+
+
+def _check_jump(db: Session, user: User, profile: Profile, on: date, kg: float) -> None:
+    """A typing mistake, such as 26 for 62, could stop the user's goal."""
+    others = db.execute(select(WeighIn.date, WeighIn.kg).where(WeighIn.user_id == user.id, WeighIn.date != on)).all()
+    usual = min(others, key=lambda w: abs(w.date - on)).kg if others else profile.start_kg
+    if abs(kg - usual) > BIG_JUMP * usual:
+        side = "more" if kg > usual else "less"
+        raise ApiError(409, "check_weight", f"{kg:g} kg is {abs(kg - usual):.1f} kg {side} than your nearest "
+                                            "weigh-in. Is it right?")
+
+
+def _undo_stop(db: Session, user: User, profile: Profile, today: date, wrong_kg: float) -> Target | None:
+    """Bring the goal back when the weight that stopped it was corrected."""
+    kg = latest_kg(db, user, today)
+    mode = "gain" if profile.goal_kg > kg else "lose"
+    if (not rules.unsafe(mode, wrong_kg, profile.height_cm)
+            or rules.goal_problem(mode, kg, profile.goal_kg, profile.height_cm)):
+        return None
+    profile.goal = mode
+    return set_target(db, user, profile, today, mode, kg)
+
+
 def _target_inputs(p: Profile | None) -> tuple | None:
     return p and (p.goal, p.goal_kg, p.height_cm, p.birth_date, p.sex, p.activity, p.kidney_disease)
 
@@ -291,7 +332,7 @@ def _stop_if_unsafe(db: Session, user: User, profile: Profile, target: Target, o
         return None
     why = "in the underweight range" if target.mode == "lose" else "at BMI 30 or more"
     return _maintain(db, user, profile, on, kg,
-                     f"Your weight is now {why}, so this target keeps it steady. {SEE_DOCTOR}")
+                     f"{STOPPED} {why}, so this target keeps it steady. {SEE_DOCTOR}")
 
 
 def _maintain(db: Session, user: User, profile: Profile, on: date, kg: float, reason: str) -> Target:

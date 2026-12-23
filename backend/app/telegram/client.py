@@ -4,6 +4,7 @@ import logging
 
 import httpx
 
+from app import clock
 from app.config import settings
 
 
@@ -53,4 +54,6 @@ def call(method: str, **body) -> None:
 
 
 def send(chat_id: str, text: str) -> None:
-    call("sendMessage", chat_id=chat_id, text=text)
+    # The weekly report goes out just after midnight, so it must not wake anyone.
+    asleep = not 6 <= clock.now().astimezone(clock.MANILA).hour < 22
+    call("sendMessage", chat_id=chat_id, text=text, disable_notification=asleep)

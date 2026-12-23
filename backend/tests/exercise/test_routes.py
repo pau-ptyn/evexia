@@ -163,3 +163,17 @@ def test_old_reports_follow_the_current_access(api, seeded, user, access):
     assert shown() == {k: v for k, v in body.items() if k != "average_protein"}
     access.weight = access.food_log = access.calories = False  # eating disorder reported later
     assert shown() == {"workouts_done": 3, "workouts_planned": 4}
+
+
+def test_full_body_days_are_never_next_to_each_other(api, db, user, seeded, at):
+    user.profile.days_per_week = 3
+    user.profile.goal = "gain"
+    db.commit()
+    from app.exercise import service
+
+    service.rebuild_week(db, user, MONDAY)
+    db.commit()
+    # Full body on Monday and Friday
+    r = api.post(f"/api/plan/{MONDAY}/move", json={"to": str(on(3))})
+    assert code(r) == (409, "needs_rest")
+    assert api.post(f"/api/plan/{MONDAY}/move", json={"to": str(on(1))}).status_code == 200

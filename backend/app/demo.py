@@ -80,7 +80,7 @@ def _eat(db: Session, user: User, on: date, n: int, only_lunch: bool) -> None:
 
 
 def _exercise(db: Session, user: User, first: date, today: date) -> None:
-    for w in range(WEEKS + 1):
+    for w in range(WEEKS + 2):  # next week too, so Monday has a plan before the morning refresh
         exercise.ensure_week(db, user, first + timedelta(weeks=w))
     past = db.scalars(select(PlanDay).join(PlanWeek).where(
         PlanWeek.user_id == user.id, PlanDay.date < today, PlanDay.kind == "workout").order_by(PlanDay.date))
@@ -93,6 +93,9 @@ def _exercise(db: Session, user: User, first: date, today: date) -> None:
 if __name__ == "__main__":
     from app.db import session
 
-    with session() as s:
-        fill(s)
-        print("Sample account is up to date.")
+    try:
+        with session() as s:
+            fill(s)
+    except Exception as e:  # noqa: BLE001 - this runs in public logs, and the full error can hold private values
+        raise SystemExit(f"Sample account: stopped by {type(e).__name__}") from None
+    print("Sample account is up to date.")

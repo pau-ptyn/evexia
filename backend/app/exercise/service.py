@@ -215,6 +215,10 @@ def set_done(db: Session, user: User, on: date, done: bool) -> dict:
     return day_out(d)
 
 
+def _full_body(d: PlanDay) -> bool:
+    return d.title.startswith(planner.SESSIONS["full"][0])
+
+
 def move(db: Session, user: User, on: date, to: date) -> list[dict]:
     """Swap a workout with a rest day in the same week."""
     week = _locked_week(db, user, on)
@@ -227,6 +231,9 @@ def move(db: Session, user: User, on: date, to: date) -> list[dict]:
     if to not in week or week[to].kind != "rest":
         raise ApiError(409, "not_a_rest_day", "Choose a rest day.")
     workout, rest = week[on], week[to]
+    beside = [week.get(to + timedelta(days=n)) for n in (-1, 1)]
+    if _full_body(workout) and any(d and d is not workout and _full_body(d) for d in beside):
+        raise ApiError(409, "needs_rest", "Leave a day between two full body days. Choose another day.")
     # Two days cannot share a date, so the workout waits on an unused date for a moment.
     for d, new in ((workout, date.min), (rest, on), (workout, to)):
         d.date = new

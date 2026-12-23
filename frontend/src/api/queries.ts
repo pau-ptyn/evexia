@@ -142,7 +142,7 @@ export const useWeighIns = (enabled: boolean) => useQuery({ queryKey: ['weigh-in
 export function useAddWeighIn() {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: (body: { date: string; kg: number }) => post<WeighInPage>('/weigh-ins', body),
+    mutationFn: (body: { date: string; kg: number; confirmed?: boolean }) => post<WeighInPage>('/weigh-ins', body),
     onSuccess: (page) => {
       client.setQueryData(['weigh-ins'], page)
       client.invalidateQueries({ queryKey: ['profile'] }) // the target can stop when the weight is not safe for it

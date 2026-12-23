@@ -28,7 +28,7 @@ UNCLEAR = {key(x) for x in (
     "salad", "sandwich", "curry", "juice", "cake", "bread", "gata", "fried", "grilled", "drink", "alcohol", "snack",
     "dessert", "fruit", "silog", "sauce", "cookies", "candy", "chips", "biscuit", "cereal",
     "tilapia", "bangus", "hito", "galunggong", "shrimp", "squid", "eggplant", "tuna", "pork chop", "chicken wings",
-    "chicken thigh", "drumstick", "tofu", "pasta", "shake", "pie", "liver", "peas", "sausage",
+    "chicken thigh", "drumstick", "tofu", "pasta", "shake", "pie", "liver", "peas", "sausage", "coffee", "kape",
 )}
 
 

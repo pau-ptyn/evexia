@@ -15,9 +15,11 @@ def weekly(body: dict) -> str | None:
         if "change_kg" in body:
             line += f" The week before: {body['average_kg'] - body['change_kg']:.1f} kg."
         lines.append(line)
-    if body.get("days_logged"):
+    days = "1 logged day" if body.get("days_logged") == 1 else f"{body.get('days_logged')} logged days"
+    if body.get("days_logged") and "average_kcal_low" not in body:  # this person is not shown calories
+        lines.append(f"Food: {days}.")
+    elif body.get("days_logged"):
         protein = f" and {body['average_protein']} g protein" if "average_protein" in body else ""
-        days = "1 logged day" if body["days_logged"] == 1 else f"{body['days_logged']} logged days"
         lines.append(f"Food: about {body['average_kcal_low']:,} to {body['average_kcal_high']:,} kcal{protein} "
                      f"a day (estimate), from {days}.")
     if body.get("workouts_done"):

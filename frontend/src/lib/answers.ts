@@ -20,6 +20,12 @@ export const healthFrom = (p: Profile): HealthDraft => ({
 
 export const asksDoctor = (d: HealthDraft) => Boolean(d.kidney_disease || d.other_condition)
 
+/** A doctor's yes was for the conditions at that time, so a new condition asks again. */
+export function answerHealth(d: HealthDraft, name: keyof HealthDraft, answer: boolean): HealthDraft {
+  const added = answer && !d[name] && (name === 'kidney_disease' || name === 'other_condition')
+  return { ...d, [name]: answer, ...(added && { doctor_ok: null }) }
+}
+
 export function healthErrors(d: HealthDraft): Errors {
   const errors: Errors = {}
   for (const [name, value] of Object.entries(d)) {

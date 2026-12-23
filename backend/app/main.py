@@ -3,6 +3,7 @@ from fastapi import FastAPI
 from app import errors
 from app.auth.origin import OriginCheck
 from app.auth.router import router as auth
+from app.body_limit import BodyLimit
 from app.exercise.router import router as exercise
 from app.foods.router import router as foods
 from app.health.router import router as health
@@ -13,7 +14,8 @@ from app.telegram.router import router as telegram
 def create_app() -> FastAPI:
     app = FastAPI(title="Evexia", docs_url=None, redoc_url=None, openapi_url=None)
     errors.install(app)
-    app.add_middleware(OriginCheck)
+    app.add_middleware(BodyLimit)
+    app.add_middleware(OriginCheck)  # added last, so it runs first
 
     @app.get("/api/health")
     def alive() -> dict:

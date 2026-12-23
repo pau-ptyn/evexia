@@ -64,3 +64,29 @@ def test_morning_and_night(db, user, outbox, at):
     at(workout.date.year, workout.date.month, workout.date.day, 20, 17)
     add_meal(db, user, workout.date)
     assert night.run(db, outbox) == {"skipped": 1}
+
+
+def test_pregnant_user_gets_no_calories(db, user, outbox, at):
+    user.profile.pregnant_or_breastfeeding = True
+    db.commit()
+    add_meal(db, user, date(2026, 12, 23))
+    at(2026, 12, 28, 0, 17)
+    weekly.run(db, outbox)
+    assert not any("kcal" in text for _, text in outbox)
+    assert set(db.scalar(select(Report.body))) == {"days_logged"}
+
+
+def test_late_weekly_job_keeps_a_goal_set_after_midnight(db, user, outbox, at):
+    db.add(Target(user_id=user.id, starts_on=date(2026, 12, 1), mode="gain", kcal=2500, kcal_low=2400,
+                  kcal_high=2600, maintenance_kcal=2200, reason="First target."))
+    db.add_all([WeighIn(user_id=user.id, date=MONDAY + timedelta(days=d), kg=user.profile.goal_kg + 1)
+                for d in range(-7, 7)])
+    user.profile.goal_kg += 5  # chosen at 00:10 on Monday
+    db.add(Target(user_id=user.id, starts_on=date(2026, 12, 28), mode="gain", kcal=2600, kcal_low=2500,
+                  kcal_high=2700, maintenance_kcal=2300, reason="New goal."))
+    db.commit()
+    at(2026, 12, 28, 0, 40)
+    weekly.run(db, outbox)
+    assert user.profile.goal == "gain"
+    assert db.scalars(select(Target).where(Target.user_id == user.id)).all()[-1].reason
+    assert len(db.scalars(select(Target).where(Target.user_id == user.id)).all()) == 2

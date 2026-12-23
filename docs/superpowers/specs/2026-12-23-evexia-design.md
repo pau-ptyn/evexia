@@ -118,7 +118,7 @@ GitHub Actions runs `python -m app.jobs.<name>`. All dates use Asia/Manila in ve
 |---|---|---|
 | Morning reminder | about 7:17 daily | Today's exercise |
 | Night reminder | about 20:17 daily | Only if no food is logged that day |
-| Weekly update | about 18:17 Sunday | Reviews the target, creates next week's plan, sends the report |
+| Weekly update | about 00:17 Monday, sent without a sound | Reviews the target, creates next week's plan, sends the report |
 
 - GitHub may run jobs late, so messages do not promise an exact time.
 - `job_runs` has a unique key of job, user and date, so a rerun cannot send twice.

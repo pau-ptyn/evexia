@@ -28,7 +28,8 @@ def normalise(url: str) -> str:
 
 
 def make_engine(url: str) -> Engine:
-    return create_engine(url, pool_pre_ping=True, pool_size=5)
+    # Without hide_parameters, an error would write people's data to the logs.
+    return create_engine(url, pool_pre_ping=True, pool_size=5, hide_parameters=True)
 
 
 @lru_cache

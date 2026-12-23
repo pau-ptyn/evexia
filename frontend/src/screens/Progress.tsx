@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { ApiError } from '../api/client'
 import { useAddWeighIn, useProfile, useProgress, useWeighIns } from '../api/queries'
 import type { Access, ProgressPage, ReportBody } from '../api/types'
 import { Figure, PaintButton, PaintField, PaintPanel } from '../art'
@@ -62,6 +63,21 @@ function AddWeight() {
   const [text, setText] = useState('')
   const [saved, setSaved] = useState(false)
   const add = useAddWeighIn()
+  const surprising = add.error instanceof ApiError && add.error.code === 'check_weight'
+  const save = (confirmed?: true) => {
+    setSaved(false)
+    add.mutate({ date, kg: readNumber(text)!, ...(confirmed && { confirmed }) }, {
+      onSuccess: () => {
+        setText('')
+        setSaved(true)
+      },
+    })
+  }
+  /** The question was about the old answer. */
+  const change = (set: (value: string) => void) => (e: { target: { value: string } }) => {
+    if (surprising) add.reset()
+    set(e.target.value)
+  }
   const check = () => {
     const errors: Record<string, string> = {}
     const n = readNumber(text)
@@ -72,21 +88,18 @@ function AddWeight() {
   return (
     <Form
       className="weight-form" fields={['kg', 'date']} check={check} error={add.error} busy={add.isPending} button="Save weight"
-      onSend={() => {
-        setSaved(false)
-        add.mutate({ date, kg: readNumber(text)! }, {
-          onSuccess: () => {
-            setText('')
-            setSaved(true)
-          },
-        })
-      }}
-      more={<span role="status">{saved ? 'Weight saved' : ''}</span>}
+      onSend={() => save()}
+      more={
+        <>
+          {surprising && <PaintButton variant="quiet" onClick={() => save(true)}>{`Yes, save ${readNumber(text)} kg`}</PaintButton>}
+          <span role="status">{saved ? 'Weight saved' : ''}</span>
+        </>
+      }
     >
       {(errors) => (
         <div className="pair">
-          <PaintField label="Weight" unit="kg" inputMode="decimal" autoComplete="off" value={text} error={errors.kg} onChange={(e) => setText(e.target.value)} />
-          <PaintField label="Day" type="date" max={today()} help={dayInWords(date)} value={date} error={errors.date} onChange={(e) => setDate(e.target.value)} />
+          <PaintField label="Weight" unit="kg" inputMode="decimal" autoComplete="off" value={text} error={errors.kg} onChange={change(setText)} />
+          <PaintField label="Day" type="date" max={today()} help={dayInWords(date)} value={date} error={errors.date} onChange={change(setDate)} />
         </div>
       )}
     </Form>

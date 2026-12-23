@@ -25,12 +25,14 @@ def fail(error):
     return handler
 
 
-def test_sends_plain_text(telegram):
+@pytest.mark.parametrize("hour, silent", [(7, "false"), (20, "false"), (0, "true"), (23, "true")])
+def test_sends_plain_text_and_makes_no_sound_at_night(telegram, at, hour, silent):
+    at(2026, 12, 28, hour, 17)
     seen = []
     telegram(lambda r: seen.append(r) or httpx.Response(200, json={"ok": True}))
     client.send("100", "Hello")
     assert seen[0].url.path == f"/bot{TOKEN}/sendMessage"
-    assert seen[0].read() == b'{"chat_id":"100","text":"Hello"}'
+    assert seen[0].read() == f'{{"chat_id":"100","text":"Hello","disable_notification":{silent}}}'.encode()
 
 
 @pytest.mark.parametrize("handler, kind", [

@@ -170,6 +170,18 @@ describe('Progress', () => {
     expect(screen.getByRole('img', { name: /last weekly average is 58.0 kg/ })).toBeInTheDocument()
   })
 
+  test('asks before saving a surprising weight', async () => {
+    const api = serve({ 'POST /weigh-ins': new Failure(409, 'check_weight', '26 kg is 32.0 kg less than your nearest weigh-in. Is it right?') })
+    const user = open('/progress')
+    await user.type(await screen.findByLabelText('Weight'), '26')
+    await user.click(screen.getByRole('button', { name: 'Save weight' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent(/Is it right/)
+    await user.click(screen.getByRole('button', { name: 'Yes, save 26 kg' }))
+    expect(api.sent('POST /weigh-ins')).toEqual([{ date: WEDNESDAY, kg: 26 }, { date: WEDNESDAY, kg: 26, confirmed: true }])
+    await user.type(screen.getByLabelText('Weight'), '{Backspace}')
+    expect(screen.queryByRole('button', { name: /Yes, save/ })).not.toBeInTheDocument()
+  })
+
   test('says the chosen day in words', async () => {
     serve()
     open('/progress')

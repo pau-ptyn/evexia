@@ -281,9 +281,9 @@ def test_weigh_ins_are_private(api, answers, make_user, sign_in):
 
 def test_becoming_underweight_stops_weight_loss_at_once(api, answers):
     put(api, answers())
-    api.post("/api/weigh-ins", json={"date": "2026-12-01", "kg": 47})  # old, so not the current weight
+    api.post("/api/weigh-ins", json={"date": "2026-12-01", "kg": 47, "confirmed": True})  # old, so not the current weight
     assert api.get("/api/target").json()["target"]["mode"] == "lose"
-    api.post("/api/weigh-ins", json={"date": "2026-12-06", "kg": 47.3})  # BMI 47.3/2.56 = 18.48
+    api.post("/api/weigh-ins", json={"date": "2026-12-06", "kg": 47.3, "confirmed": True})  # BMI 47.3/2.56 = 18.48
     t = api.get("/api/target").json()["target"]
     # (473+1000-150-161) x 1.55 = 1801.1
     assert (t["mode"], t["kcal"]) == ("maintain", 1801)
@@ -291,3 +291,51 @@ def test_becoming_underweight_stops_weight_loss_at_once(api, answers):
     # The form now holds "maintain", and saving it again must work
     profile = api.get("/api/profile").json()["profile"]
     assert put(api, profile).status_code == 200
+
+
+# Found in the final review
+
+
+def test_other_answers_can_be_saved_after_reaching_the_goal(api, answers):
+    put(api, answers())
+    api.post("/api/weigh-ins", json={"date": "2026-12-06", "kg": 54.8})  # below the 55 kg goal
+    r = put(api, answers(current_kg=54.8, place="gym"))
+    assert r.status_code == 200 and r.json()["profile"]["place"] == "gym"
+    r = put(api, answers(current_kg=54.8, kidney_disease=True, doctor_ok=True))
+    assert r.status_code == 200 and r.json()["target"]["protein_g"] is None
+
+
+def test_health_answers_are_saved_when_the_old_goal_no_longer_fits(api, answers):
+    """The goal was never checked while the person waited for a doctor."""
+    waiting = answers(goal="lose", current_kg=60, goal_kg=70, other_condition=True)
+    assert put(api, waiting).status_code == 200
+    r = put(api, waiting | {"doctor_ok": True})
+    assert r.status_code == 200
+    assert (r.json()["profile"]["goal"], r.json()["target"]["mode"]) == ("maintain", "maintain")
+
+
+def test_a_mistyped_weight_must_be_confirmed(api, answers):
+    put(api, answers())
+    body = {"date": "2026-12-06", "kg": 26}
+    r = api.post("/api/weigh-ins", json=body)
+    assert (r.status_code, code(r)) == (409, "check_weight")
+    assert api.get("/api/weigh-ins").json()["items"] == [{"date": "2026-12-06", "kg": 60}]
+    assert api.post("/api/weigh-ins", json=body | {"confirmed": True}).status_code == 200
+
+
+def test_correcting_a_weight_brings_the_goal_back(api, answers):
+    put(api, answers())
+    api.post("/api/weigh-ins", json={"date": "2026-12-06", "kg": 26, "confirmed": True})
+    assert api.get("/api/profile").json()["profile"]["goal"] == "maintain"
+    api.post("/api/weigh-ins", json={"date": "2026-12-06", "kg": 59.5, "confirmed": True})
+    page = api.get("/api/profile").json()
+    assert (page["profile"]["goal"], page["target"]["mode"]) == ("lose", "lose")
+    assert "underweight" not in page["target"]["reason"]
+
+
+def test_a_new_day_does_not_bring_the_goal_back(api, answers, set_day):
+    put(api, answers())
+    api.post("/api/weigh-ins", json={"date": "2026-12-06", "kg": 46, "confirmed": True})  # BMI 18
+    set_day(date(2026, 12, 8))
+    api.post("/api/weigh-ins", json={"date": "2026-12-08", "kg": 48, "confirmed": True})
+    assert api.get("/api/profile").json()["profile"]["goal"] == "maintain"

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import type { ReadItem } from '../api/types'
 import { food, mealItem } from '../test/server'
-import { bodyErrors, healthAnswers, healthErrors, NO_ANSWERS, NO_BODY } from './answers'
+import { answerHealth, bodyErrors, healthAnswers, healthErrors, NO_ANSWERS, NO_BODY } from './answers'
 import { addMonths, today, weekday, weekOf, weekTitle } from './dates'
 import { amountOf, editItem, startMeal, toRequest, useDrafts, uuid } from './draft'
 import { foodKind } from './foodKind'
@@ -50,6 +50,12 @@ describe('health answers', () => {
     expect(healthErrors(no)).toEqual({})
     expect(healthErrors({ ...no, kidney_disease: true })).toHaveProperty('doctor_ok')
     expect(healthAnswers({ ...no, doctor_ok: true }).doctor_ok).toBe(false)
+  })
+  test('a new condition asks about the doctor again', () => {
+    const before = { ...no, other_condition: true, doctor_ok: true }
+    expect(answerHealth(before, 'kidney_disease', true).doctor_ok).toBeNull()
+    expect(answerHealth(before, 'other_condition', true).doctor_ok).toBe(true)
+    expect(answerHealth(before, 'eating_disorder', false).doctor_ok).toBe(true)
   })
   test('weight and exercise questions follow the safety rules', () => {
     const ask = (part: object) => {

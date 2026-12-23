@@ -29,6 +29,7 @@ class ProfileIn(BaseModel):
 class WeighInIn(BaseModel):
     date: dt.date
     kg: Kg
+    confirmed: bool = False  # true after the user said a surprising weight is right
 
 
 class AccessOut(BaseModel, from_attributes=True):

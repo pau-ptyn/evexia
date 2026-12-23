@@ -54,5 +54,5 @@ def read_weigh_ins(user: User = Depends(current_user), db: Session = Depends(get
 
 @router.post("/weigh-ins", response_model=WeighInPage)
 def add_weigh_in(data: WeighInIn, user: User = Depends(writable_user), db: Session = Depends(get_db)):
-    service.add_weigh_in(db, user, data.date, data.kg)
+    service.add_weigh_in(db, user, data.date, data.kg, data.confirmed)
     return _weigh_in_page(db, user)

@@ -7,7 +7,7 @@ from app.models import WeighIn
 # What a person must be allowed to use before they see each part.
 NEEDS = {
     "average_kg": ("weight",), "change_kg": ("weight",),
-    "average_kcal_low": ("food_log",), "average_kcal_high": ("food_log",), "days_logged": ("food_log",),
+    "average_kcal_low": ("food_log", "calories"), "average_kcal_high": ("food_log", "calories"), "days_logged": ("food_log",),
     "average_protein": ("food_log", "protein"),
     "workouts_done": ("plan",), "workouts_planned": ("plan",),
     "target_changed": ("calories",), "reason": ("calories",),
