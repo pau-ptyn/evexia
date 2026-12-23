@@ -5,7 +5,7 @@ from app import db as appdb
 from app.auth import cli
 from app.config import settings
 from app.models import User
-from tests.auth.conftest import PASSWORD
+from tests.auth.conftest import PASSWORD, TERMS
 
 
 @pytest.fixture(autouse=True)
@@ -16,7 +16,7 @@ def test_database(db, monkeypatch):
 def test_invite_can_be_used(browser, capsys):
     cli.main(["invite"])
     body = dict(email="ana@example.com", password=PASSWORD, invite_code=capsys.readouterr().out.strip(),
-                is_adult=True)
+                is_adult=True, terms=TERMS)
     assert browser().post("/api/auth/signup", json=body).status_code == 201
 
 

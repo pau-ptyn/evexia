@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, timedelta
 from itertools import groupby
 
@@ -18,6 +18,11 @@ UNDER_18 = "Evexia is only for adults 18 and older."
 STOPPED = "Your weight is now"
 BIG_JUMP = 0.10  # of the nearest other weigh-in
 SEE_DOCTOR = "Please talk to a doctor or dietitian."
+STEADY = "This is about what we estimate keeps your weight steady."
+FAST_LOSS = ("Your recent weigh-ins show a quick drop in weight. Please talk to a doctor soon, even if you feel well. "
+             "If a weight was typed wrong, you can correct it.")
+VERY_LOW = ("Your weight is very low for your height. Please talk to a doctor soon. We do not set a calorie target or an "
+            "exercise plan at this weight. Both can come back when your weight goes up.")
 
 
 @dataclass(frozen=True)
@@ -46,12 +51,14 @@ def access(profile: Profile | None) -> Access:
         return Access()
     waiting = _needs_doctor(profile)
     free = not (profile.eating_disorder or profile.pregnant_or_breastfeeding or waiting)
+    # Weigh-ins stay open at a very low weight, so the target can come back. A doctor's yes does not lift this.
+    very_low = free and rules.very_low(profile.start_kg, profile.height_cm)
     return Access(
-        calories=free,
+        calories=free and not very_low,
         weight=free,
         food_log=not profile.eating_disorder,
-        plan=not (profile.pregnant_or_breastfeeding or waiting),
-        protein=free and not profile.kidney_disease,
+        plan=not (profile.pregnant_or_breastfeeding or waiting or very_low),
+        protein=free and not very_low and not profile.kidney_disease,
     )
 
 
@@ -66,7 +73,20 @@ def message(profile: Profile | None) -> str | None:
         return "We do not set targets during pregnancy or breastfeeding. Please ask your doctor what is right for you."
     if _needs_doctor(profile):
         return "Please talk to your doctor first. When you have, tell us in your health answers to get a target."
-    return rules.goal_note(profile.goal, profile.goal_kg, profile.height_cm)
+    if not access(profile).calories:
+        return VERY_LOW
+    notes = (rules.weight_note(profile.start_kg, profile.height_cm),
+             rules.goal_note(profile.goal, profile.goal_kg, profile.height_cm))
+    return " ".join(n for n in notes if n) or None
+
+
+def page_message(db: Session, user: User) -> str | None:
+    """The message for the screens, with what the weigh-ins of the last weeks say."""
+    profile = get_profile(db, user)
+    text = message(profile)
+    if access(profile).calories and _losing_fast(db, user, clock.today()):
+        return f"{FAST_LOSS} {text}" if text else FAST_LOSS
+    return text
 
 
 def _under_18(born: date) -> bool:
@@ -127,12 +147,12 @@ def save_profile(db: Session, user: User, data: ProfileIn) -> Profile:
     values["doctor_ok"] = data.doctor_ok and (data.kidney_disease or data.other_condition)
     allowed = access(Profile(**values))
     # A restricted person gets no target, so a bad goal must not stop the restriction from being saved.
-    if allowed.calories and (problem := rules.goal_problem(data.goal, data.current_kg, data.goal_kg, data.height_cm)):
+    if allowed.weight and (problem := rules.goal_problem(data.goal, data.current_kg, data.goal_kg, data.height_cm)):
         if profile is None or _goal_changed(db, user, profile, data):
             raise ApiError(422, *problem)
         # The goal is not what they are saving, so it must not stop their other answers. A goal that was
         # fine before is reached now, and the weekly review handles that. Any other goal is set aside.
-        if not access(profile).calories:
+        if not access(profile).weight:
             values["goal"] = "maintain"
 
     before = _target_inputs(profile)
@@ -157,15 +177,7 @@ def save_profile(db: Session, user: User, data: ProfileIn) -> Profile:
     db.commit()  # before planning, so a planning error cannot undo a new restriction
 
     if allowed.plan:
-        from app.exercise import service as exercise
-
-        # Next week is planned on Sundays, so a change made today must reach it too.
-        for start in [today, today + timedelta(days=1)] if today.weekday() == 6 else [today]:
-            if replan:
-                exercise.rebuild_week(db, user, start)
-            else:
-                exercise.ensure_week(db, user, clock.monday(start), start=start)
-        db.commit()
+        _make_weeks(db, user, today, replan)
     return profile
 
 
@@ -177,14 +189,24 @@ def add_weigh_in(db: Session, user: User, on: date, kg: float, confirmed: bool =
     _need_weight_access(profile)
     if not confirmed:
         _check_jump(db, user, profile, on, kg)
+    before = access(profile)
     replaced = db.scalar(select(WeighIn.kg).where(WeighIn.user_id == user.id, WeighIn.date == on))
     _put_weigh_in(db, user, on, kg)
-    target = current_target(db, user, today)
+    _use_latest_weight(db, user, profile)
+    now = access(profile)
+    target = _last_target(db, user, today)
     if target and replaced and target.reason.startswith(STOPPED):
         target = _undo_stop(db, user, profile, today, replaced) or target
-    if target:
+    if now.calories and (target is None or target.ended):  # back from a very low weight
+        target = set_target(db, user, profile, today, profile.goal, profile.start_kg)
+    if target and not target.ended:
         _stop_if_unsafe(db, user, profile, target, today)
+    if not now.calories:
+        _end_targets(db, user)
+        _delete_open_days(db, user, today)
     db.commit()
+    if now.plan and not before.plan:
+        _make_weeks(db, user, today)
 
 
 def weekly_review(db: Session, user: User, on: date) -> Review:
@@ -197,6 +219,8 @@ def weekly_review(db: Session, user: User, on: date) -> Review:
 
 def _review(db: Session, user: User, on: date) -> Review:
     profile = _lock_profile(db, user)
+    if access(profile).weight:
+        _use_latest_weight(db, user, profile)
     allowed = access(profile)
     if not allowed.calories:
         _end_targets(db, user)
@@ -205,10 +229,11 @@ def _review(db: Session, user: User, on: date) -> Review:
         return Review(False, message(profile))
     target = current_target(db, user, on)
     newer = select(Target.id).where(Target.user_id == user.id, Target.starts_on > on, ~Target.ended).limit(1)
+    fast = _losing_fast(db, user, on)
     if db.scalar(newer):  # the job runs after midnight, when the user may already have a new goal
-        return Review(False, "You have a new target, so we did not change it.")
+        return Review(False, FAST_LOSS if fast else "You have a new target, so we did not change it.")
     if target is None:
-        return Review(False, "You have no target yet. Save your health answers again to get one.")
+        return Review(False, FAST_LOSS if fast else "You have no target yet. Save your health answers again to get one.")
 
     before, after = _week(db, user, on - timedelta(days=7)), _week(db, user, on)
     enough = min(len(before), len(after)) >= WEIGH_INS_NEEDED
@@ -216,44 +241,88 @@ def _review(db: Session, user: User, on: date) -> Review:
     before_kg = sum(before) / len(before) if before else None
     trend = round(after_kg - before_kg, 2) if enough else None
 
+    past_goal = _past_goal(target.mode, after, latest_kg(db, user, on), profile.goal_kg)
+    waited = (on - target.starts_on).days >= REVIEW_DAYS
+    if fast:
+        return _review_fast_loss(db, user, profile, target, on, trend, past_goal, after_kg if enough and waited else None)
     if stopped := _stop_if_unsafe(db, user, profile, target, on):
         return Review(True, stopped.reason, stopped, trend)
     if target.mode == "maintain":
-        return Review(False, "Your target keeps your weight steady. Set a new goal when you are ready.", target, trend)
-    if len(after) >= WEIGH_INS_NEEDED and _reached(target.mode, after_kg, profile.goal_kg):
-        target = _maintain(db, user, profile, on, after_kg,
-                           "You reached your goal weight, so this target keeps you there. You can set a new goal.")
+        return Review(False, "Your target stays the same. Set a new goal when you are ready.", target, trend)
+    if past_goal:
+        target = _maintain(db, user, profile, on, past_goal, _reached(target.mode))
         return Review(True, target.reason, target, trend)
     if not enough:
         return Review(False, "Your target stays the same. We need at least 4 weigh-ins in each of the last two weeks.",
                       target)
-    if (on - target.starts_on).days < REVIEW_DAYS:
+    if not waited:
         return Review(False, "Your target stays the same. We wait at least 14 days before changing it.", target, trend)
 
     move = rules.step(target.mode, before_kg, after_kg)
     plan = _plan(profile, on, target.mode, after_kg, target.kcal + move)
     if plan.mode != target.mode:  # daily need is now at or below the minimum
-        target = set_target(db, user, profile, on, target.mode, after_kg)
+        target = set_target(db, user, profile, on, target.mode, after_kg, at_least=target.kcal if move > 0 else 0)
         return Review(True, target.reason, target, trend)
     if move == 0:
         return Review(False, "Your weight is changing at a good pace, so your target stays the same.", target, trend)
-    if plan.kcal == target.kcal:
+    # When the weight moves too fast, a lower limit is no reason to give less.
+    if plan.kcal == target.kcal or (move > 0 and plan.kcal < target.kcal):
         return Review(False, "Your target is already at its safe limit, so it stays the same.", target, trend)
     target = set_target(db, user, profile, on, target.mode, after_kg, plan.kcal,
                          _change_reason(target.mode, move, plan.kcal - target.kcal))
     return Review(True, target.reason, target, trend)
 
 
+def _review_fast_loss(db: Session, user: User, profile: Profile, target: Target, on: date, trend: float | None,
+                      past_goal: float | None, after_kg: float | None) -> Review:
+    """Never lowers the target. `after_kg` is only given when the target may change."""
+    keep, mode = target.kcal, target.mode
+    if stopped := _stop_if_unsafe(db, user, profile, target, on, at_least=keep):
+        return Review(True, f"{FAST_LOSS} We stopped the plan to {mode} weight.", stopped, trend)
+    if past_goal and target.mode == "lose":
+        target = _maintain(db, user, profile, on, past_goal, _reached("lose"), at_least=keep)
+        return Review(True, f"{FAST_LOSS} {target.reason}", target, trend)
+    if after_kg and target.mode != "maintain":
+        plan = _plan(profile, on, target.mode, after_kg, keep + rules.STEP)
+        if plan.mode == target.mode and plan.kcal > keep:
+            why = f"We raised your target by {plan.kcal - keep} kcal, because your weight went down quickly."
+            target = set_target(db, user, profile, on, target.mode, after_kg, plan.kcal, why)
+            return Review(True, f"{FAST_LOSS} {why}", target, trend)
+    return Review(False, f"{FAST_LOSS} Your target stays the same.", target, trend)
+
+
 def _change_reason(mode: str, move: int, change: int) -> str:
-    if (change > 0) != (move > 0):
-        return "We adjusted your target to keep it inside the safe limits for your weight now."
+    word = "raised" if change > 0 else "lowered"
+    if (change > 0) != (move > 0) or abs(change) > rules.STEP:
+        return f"We {word} your target by {abs(change)} kcal to keep it inside the safe limits for your weight now."
     pace = "faster" if (mode == "lose") == (move > 0) else "slower"
     return (f"Your weight is changing {pace} than planned, "
-            f"so we {'raised' if change > 0 else 'lowered'} your target by {abs(change)} kcal.")
+            f"so we {word} your target by {abs(change)} kcal.")
 
 
-def _reached(mode: str, kg: float, goal_kg: float) -> bool:
-    return kg <= goal_kg if mode == "lose" else kg >= goal_kg
+def _past_goal(mode: str, week: list[float], latest: float | None, goal_kg: float) -> float | None:
+    """The weight that reached the goal: the week's average, or the latest weight when there are few weigh-ins."""
+    kg = sum(week) / len(week) if len(week) >= WEIGH_INS_NEEDED else latest
+    if kg is None or mode == "maintain":
+        return None
+    return kg if (kg <= goal_kg if mode == "lose" else kg >= goal_kg) else None
+
+
+def _reached(mode: str) -> str:
+    return f"You reached your goal weight, so we ended the plan to {mode} weight. You can set a new goal."
+
+
+def _losing_fast(db: Session, user: User, on: date) -> bool:
+    """Compares the average of the last 7 days with each of the weeks before it."""
+    weeks: dict[int, list[float]] = {}
+    for w in db.execute(select(WeighIn.date, WeighIn.kg).where(
+            WeighIn.user_id == user.id, WeighIn.date <= on,
+            WeighIn.date > on - timedelta(weeks=rules.FAST_LOSS_WEEKS))):
+        weeks.setdefault((on - w.date).days // 7, []).append(w.kg)
+    if 0 not in weeks:
+        return False
+    now, *before = (sum(weeks[n]) / len(weeks[n]) for n in sorted(weeks))
+    return any(rules.fast_loss(kg, now) for kg in before)
 
 
 # Helpers. None of these commit.
@@ -263,6 +332,29 @@ def _lock_profile(db: Session, user: User) -> Profile | None:
     """One change per user at a time, so a review cannot undo a restriction saved a moment earlier."""
     db.execute(select(User.id).where(User.id == user.id).with_for_update(key_share=True))
     return db.get(Profile, user.id, populate_existing=True)
+
+
+def _use_latest_weight(db: Session, user: User, profile: Profile) -> None:
+    """`start_kg` is the weight that the access rules look at."""
+    profile.start_kg = latest_kg(db, user, clock.today()) or profile.start_kg
+
+
+def _last_target(db: Session, user: User, on: date) -> Target | None:
+    """Also one that was ended."""
+    return db.scalar(select(Target).where(Target.user_id == user.id, Target.starts_on <= on)
+                     .order_by(Target.starts_on.desc(), Target.ended, Target.created_at.desc()).limit(1))
+
+
+def _make_weeks(db: Session, user: User, today: date, replan: bool = False) -> None:
+    from app.exercise import service as exercise
+
+    # Next week is planned on Sundays, so a change made today must reach it too.
+    for start in [today, today + timedelta(days=1)] if today.weekday() == 6 else [today]:
+        if replan:
+            exercise.rebuild_week(db, user, start)
+        else:
+            exercise.ensure_week(db, user, clock.monday(start), start=start)
+    db.commit()
 
 
 def _need_weight_access(profile: Profile | None) -> None:
@@ -326,24 +418,28 @@ def _plan(p: Profile, on: date, mode: str, kg: float, kcal: float | None = None)
     return rules.plan(mode, kg, p.height_cm, rules.age(p.birth_date, on), p.sex, p.activity, kcal)
 
 
-def _stop_if_unsafe(db: Session, user: User, profile: Profile, target: Target, on: date) -> Target | None:
+def _stop_if_unsafe(db: Session, user: User, profile: Profile, target: Target, on: date,
+                    at_least: int = 0) -> Target | None:
     kg = latest_kg(db, user, on)
     if kg is None or not rules.unsafe(target.mode, kg, profile.height_cm):
         return None
     why = "in the underweight range" if target.mode == "lose" else "at BMI 30 or more"
     return _maintain(db, user, profile, on, kg,
-                     f"{STOPPED} {why}, so this target keeps it steady. {SEE_DOCTOR}")
+                     f"{STOPPED} {why}, so we stopped the plan to {target.mode} weight. {SEE_DOCTOR}", at_least)
 
 
-def _maintain(db: Session, user: User, profile: Profile, on: date, kg: float, reason: str) -> Target:
+def _maintain(db: Session, user: User, profile: Profile, on: date, kg: float, reason: str,
+              at_least: int = 0) -> Target:
     profile.goal = "maintain"
-    return set_target(db, user, profile, on, "maintain", kg, reason=reason)
+    return set_target(db, user, profile, on, "maintain", kg, reason=reason, at_least=at_least)
 
 
 def set_target(db: Session, user: User, profile: Profile, on: date, mode: str, kg: float,
-                kcal: float | None = None, reason: str | None = None) -> Target:
+                kcal: float | None = None, reason: str | None = None, at_least: int = 0) -> Target:
     """Start a target on this day, replacing one that started the same day."""
     plan = _plan(profile, on, mode, kg, kcal)
+    if plan.kcal < at_least:
+        plan = replace(plan, kcal=at_least, low=max(at_least - rules.SPREAD, plan.low), high=at_least + rules.SPREAD)
     allowed = access(profile)
     target = db.scalar(select(Target).where(Target.user_id == user.id, Target.starts_on == on, ~Target.ended))
     if target is None:
@@ -354,6 +450,10 @@ def set_target(db: Session, user: User, profile: Profile, on: date, mode: str, k
     # Every plan we make includes strength training.
     target.protein_g = rules.protein(kg, profile.height_cm, strength=allowed.plan) if allowed.protein else None
     target.reason = reason or _first_reason(mode, plan)
+    if plan.kcal == rules.MINIMUM_KCAL[profile.sex] > plan.maintenance:
+        least = (f"We never suggest less than {plan.kcal:,} kcal a day. That is about "
+                 f"{plan.kcal - plan.maintenance} kcal more than your estimated daily need.")
+        target.reason = least if target.reason == STEADY else f"{target.reason} {least}"
     db.flush()
     return target
 
@@ -362,7 +462,7 @@ def _first_reason(wanted: str, plan: rules.Plan) -> str:
     if wanted == "lose" and plan.mode == "maintain":
         return f"Your estimated daily need is already low, so we do not suggest eating less. {SEE_DOCTOR}"
     if plan.mode == "maintain":
-        return "This is about what we estimate keeps your weight steady."
+        return STEADY
     side = "below" if plan.mode == "lose" else "above"
     return (f"This is about {abs(plan.kcal - plan.maintenance)} kcal a day {side} "
             "what we estimate keeps your weight steady.")

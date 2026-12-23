@@ -3,7 +3,9 @@
 import hashlib
 import hmac
 import secrets
+from collections.abc import Iterable
 from datetime import timedelta
+from ipaddress import ip_address, ip_network
 
 from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerificationError
@@ -36,14 +38,20 @@ from app.models import (
 SESSION_DAYS = 30
 DEMO_SESSION_DAYS = 1
 RESET_MINUTES = 30
-MAX_FAILURES = 5
+MAX_FAILURES = 5  # for one email from one address
+MAX_ADDRESS_FAILURES = 100  # many people can share one address
+MAX_EMAIL_FAILURES = 50  # from all addresses together
+MAX_DEMO_LOGINS = 30  # from one address
+MAX_DEMO_SESSIONS = 200
 FAILURE_WINDOW = timedelta(minutes=15)
+TERMS = "2026-12-23"  # change it, also in frontend/src/lib/terms.ts, when the terms change
 DEMO_EMAIL = "demo@evexia.invalid"  # .invalid can never be a real address
 CODE_LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # no I, O, 0 or 1
 
 # OWASP's 19 MiB setting: the library default of 64 MiB per login is heavy for a small free server.
 _hasher = PasswordHasher(time_cost=2, memory_cost=19456, parallelism=1)
 _unknown_user_hash = _hasher.hash(secrets.token_urlsafe())
+_address_secret = secrets.token_bytes(32)
 
 
 def _hash(value: str) -> str:
@@ -67,33 +75,58 @@ def _password_ok(password_hash: str, password: str) -> bool:
         return False
 
 
-# Failed attempts
+# Failed attempts. Each one is counted for the address with the email, for the address, and for the email.
 
 
-def _attempt_key(kind: str, email: str) -> str:
-    return _hash(f"{kind}:{email}")
+def _attempt_key(kind: str, who: object) -> str:
+    return _hash(f"{kind}:{who}")
 
 
-def _check_limit(db: Session, kind: str, email: str) -> None:
-    """Raise 429 after too many failures. Holds a lock on the email until the transaction ends,
-    so parallel guesses are counted and a login cannot slip past a password reset."""
+def _address_key(kind: str, address: str, email: str = "") -> str:
+    """Keyed, because a plain hash of an address is easy to guess. A restart forgets these counts;
+    the count for the email stays."""
+    try:
+        ip = ip_address(address)
+        if ip.version == 6:  # one home or phone has a whole /64
+            address = str(ip_network((ip, 64), strict=False))
+    except ValueError:
+        pass  # not an IP address, as in tests
+    return hmac.new(_address_secret, f"{kind}:{email}:{address}".encode(), "sha256").hexdigest()
+
+
+def _lock(db: Session, email: str) -> None:
+    """Hold a lock on the email until the transaction ends, so parallel guesses are counted
+    and a login cannot slip past a password reset."""
     db.execute(select(func.pg_advisory_xact_lock(func.hashtextextended(_hash(email), 0))))
-    since = clock.now() - FAILURE_WINDOW
-    failures = db.scalar(select(func.count()).select_from(LoginAttempt).where(
-        LoginAttempt.key_hash == _attempt_key(kind, email), LoginAttempt.at > since))
-    if failures >= MAX_FAILURES:
+
+
+def _check_limits(db: Session, limits: dict[str, int]) -> None:
+    """Raise 429 when any key has reached its limit."""
+    counts = dict(db.execute(select(LoginAttempt.key_hash, func.count()).where(
+        LoginAttempt.key_hash.in_(limits), LoginAttempt.at > clock.now() - FAILURE_WINDOW
+    ).group_by(LoginAttempt.key_hash)).all())
+    if any(counts.get(key, 0) >= limit for key, limit in limits.items()):
         raise ApiError(429, "too_many_attempts", "Too many tries. Please wait 15 minutes and try again.")
 
 
-def _record_failure(db: Session, kind: str, email: str) -> None:
-    db.execute(delete(LoginAttempt).where(LoginAttempt.at <= clock.now() - FAILURE_WINDOW))
-    db.add(LoginAttempt(key_hash=_attempt_key(kind, email), at=clock.now()))
+def _guess_limits(kind: str, email: str, address: str) -> dict[str, int]:
+    return {_address_key(kind, address, email): MAX_FAILURES, _address_key("address", address): MAX_ADDRESS_FAILURES,
+            _attempt_key(kind, email): MAX_EMAIL_FAILURES}
+
+
+def _record(db: Session, keys: Iterable[str]) -> None:
+    now = clock.now()
+    db.execute(delete(LoginAttempt).where(LoginAttempt.at <= now - FAILURE_WINDOW))
+    db.add_all(LoginAttempt(key_hash=key, at=now) for key in keys)
     db.commit()
 
 
-def _clear_failures(db: Session, email: str) -> None:
-    keys = [_attempt_key(kind, email) for kind in ("login", "recover")]
+def _forget(db: Session, *keys: str) -> None:
     db.execute(delete(LoginAttempt).where(LoginAttempt.key_hash.in_(keys)))
+
+
+def _forget_user(db: Session, user: User) -> None:
+    _forget(db, _attempt_key("login", user.email), _attempt_key("recover", user.email), _attempt_key("confirm", user.id))
 
 
 # Sessions
@@ -136,7 +169,8 @@ def signup(db: Session, email: str, password: str, invite_code: str) -> tuple[Us
     if not used.rowcount:
         raise ApiError(403, "bad_invite", "This invite code is wrong or already used.")
     recovery_code = _new_code()
-    user = User(email=email, password_hash=_hasher.hash(password), recovery_hash=_hash_code(recovery_code))
+    user = User(email=email, password_hash=_hasher.hash(password), recovery_hash=_hash_code(recovery_code),
+                terms_version=TERMS, terms_accepted_at=clock.now())
     db.add(user)
     try:
         db.flush()
@@ -148,26 +182,34 @@ def signup(db: Session, email: str, password: str, invite_code: str) -> tuple[Us
     return user, token, recovery_code
 
 
-def login(db: Session, email: str, password: str) -> tuple[User, str]:
+def login(db: Session, email: str, password: str, address: str) -> tuple[User, str]:
     email = email.lower()
-    _check_limit(db, "login", email)
+    limits = _guess_limits("login", email, address)
+    _lock(db, email)
+    _check_limits(db, limits)
     user = db.scalar(select(User).where(User.email == email))
     # Checking a password for unknown emails too keeps the response time the same.
     if not _password_ok(user.password_hash if user else _unknown_user_hash, password):
-        _record_failure(db, "login", email)
+        _record(db, limits)
         raise ApiError(401, "login_failed", "The email or password is wrong.")
-    _clear_failures(db, email)
+    _forget(db, _address_key("login", address, email))
     token = _start_session(db, user)
     db.commit()
     return user, token
 
 
-def demo_login(db: Session) -> tuple[User, str]:
+def demo_login(db: Session, address: str) -> tuple[User, str]:
+    limits = {_address_key("demo", address): MAX_DEMO_LOGINS}
+    _check_limits(db, limits)
     user = db.scalar(select(User).where(User.email == DEMO_EMAIL))
     if user is None:
         raise ApiError(503, "demo_unavailable", "The sample account is not ready yet.")
     token = _start_session(db, user)
-    db.commit()
+    db.flush()
+    newest = select(UserSession.token_hash).where(UserSession.user_id == user.id).order_by(
+        UserSession.expires_at.desc()).limit(MAX_DEMO_SESSIONS)
+    db.execute(delete(UserSession).where(UserSession.user_id == user.id, UserSession.token_hash.not_in(newest)))
+    _record(db, limits)
     return user, token
 
 
@@ -190,20 +232,23 @@ def _replace_password(db: Session, user: User, password: str) -> tuple[User, str
     user.recovery_hash = _hash_code(recovery_code)
     db.execute(delete(UserSession).where(UserSession.user_id == user.id))
     db.execute(delete(ResetLink).where(ResetLink.user_id == user.id))
-    _clear_failures(db, user.email)
+    _forget_user(db, user)
     token = _start_session(db, user)
     db.commit()
     return user, token, recovery_code
 
 
-def recover(db: Session, email: str, recovery_code: str, new_password: str) -> tuple[User, str, str]:
+def recover(db: Session, email: str, recovery_code: str, new_password: str, address: str) -> tuple[User, str, str]:
     email = email.lower()
-    _check_limit(db, "recover", email)
+    limits = _guess_limits("recover", email, address)
+    _lock(db, email)
+    _check_limits(db, limits)
     user = db.scalar(select(User).where(User.email == email))
     stored = (user and user.recovery_hash) or ""
     if not hmac.compare_digest(stored, _hash_code(recovery_code)):
-        _record_failure(db, "recover", email)
+        _record(db, limits)
         raise ApiError(401, "recovery_failed", "The email or recovery code is wrong.")
+    _forget(db, _address_key("login", address, email), _address_key("recover", address, email))
     return _replace_password(db, user, new_password)
 
 
@@ -255,14 +300,18 @@ def export(db: Session, user: User) -> dict:
         columns = [c for c in model.__table__.columns if not c.name.endswith("_hash")]
         return [dict(r) for r in db.execute(select(*columns).where(where)).mappings()]
 
-    account = dict(id=user.id, email=user.email, created_at=user.created_at, ai_consent_at=user.ai_consent_at)
+    account = dict(id=user.id, email=user.email, created_at=user.created_at, ai_consent_at=user.ai_consent_at,
+                   terms_version=user.terms_version, terms_accepted_at=user.terms_accepted_at)
     return {"account": account} | {m.__tablename__: rows(m, where) for m, where in owned.items()}
 
 
 def _confirm_password(db: Session, user: User, password: str) -> None:
-    _check_limit(db, "login", user.email)
+    """Counted apart from logins, so nobody outside can stop a signed in person."""
+    limits = {_attempt_key("confirm", user.id): MAX_FAILURES}
+    _lock(db, user.email)
+    _check_limits(db, limits)
     if not _password_ok(user.password_hash, password):
-        _record_failure(db, "login", user.email)
+        _record(db, limits)
         raise ApiError(403, "wrong_password", "That password is not right.")
 
 
@@ -273,6 +322,6 @@ def change_password(db: Session, user: User, password: str, new_password: str) -
 
 def delete_account(db: Session, user: User, password: str) -> None:
     _confirm_password(db, user, password)
-    _clear_failures(db, user.email)
+    _forget_user(db, user)
     db.execute(delete(User).where(User.id == user.id))  # the database removes everything that belongs to them
     db.commit()

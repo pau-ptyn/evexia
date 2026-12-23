@@ -1,13 +1,13 @@
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 
 import pytest
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 
 from app import clock
 from app.auth import service
 from app.config import settings
 from app.models import Invite, User, UserSession
-from tests.auth.conftest import PASSWORD
+from tests.auth.conftest import PASSWORD, TERMS
 
 
 def code(r) -> tuple[int, str]:
@@ -26,7 +26,7 @@ def test_signup_signs_in(signup):
 
 
 def test_signup_needs_an_unused_invite(db, browser, signup):
-    body = dict(email="ben@example.com", password=PASSWORD, is_adult=True)
+    body = dict(email="ben@example.com", password=PASSWORD, is_adult=True, terms=TERMS)
     assert code(browser().post("/api/auth/signup", json=body | {"invite_code": "nope"})) == (403, "bad_invite")
 
     invite = service.create_invite(db)
@@ -42,7 +42,7 @@ def test_signup_needs_an_unused_invite(db, browser, signup):
     ({"email": "not an email"}, "email"),
 ])
 def test_signup_checks_fields(db, browser, change, field):
-    body = dict(email="ana@example.com", password="1234567890", is_adult=True,
+    body = dict(email="ana@example.com", password="1234567890", is_adult=True, terms=TERMS,
                 invite_code=service.create_invite(db))
     r = browser().post("/api/auth/signup", json=body | change)
     assert code(r) == (422, "invalid")
@@ -52,7 +52,7 @@ def test_signup_checks_fields(db, browser, change, field):
 def test_taken_email_keeps_the_invite(db, browser, signup):
     signup()
     invite = service.create_invite(db)
-    body = dict(email="ANA@example.com", password=PASSWORD, invite_code=invite, is_adult=True)
+    body = dict(email="ANA@example.com", password=PASSWORD, invite_code=invite, is_adult=True, terms=TERMS)
     assert code(browser().post("/api/auth/signup", json=body)) == (409, "email_taken")
     assert db.scalar(select(func.count()).select_from(Invite).where(Invite.used_at.is_(None))) == 1
 
@@ -202,3 +202,56 @@ def test_demo_needs_no_password_and_is_read_only(db, browser):
     assert code(demo.request("DELETE", "/api/auth/me", json={"password": "x"})) == (403, "demo_read_only")
     assert service.create_reset_link(db, service.DEMO_EMAIL) is None
     assert demo.post("/api/auth/logout").status_code == 204
+
+
+@pytest.mark.parametrize("terms", [None, True, "", "2020-01-01"])
+def test_signup_needs_the_current_terms(db, browser, terms):
+    body = dict(email="ana@example.com", password=PASSWORD, is_adult=True, invite_code=service.create_invite(db))
+    for wrong in (body, body | {"terms": terms}):
+        r = browser().post("/api/auth/signup", json=wrong)
+        assert code(r) == (422, "invalid") and r.json()["error"]["fields"] == ["terms"]
+
+
+def test_the_accepted_terms_are_saved_and_exported(signup):
+    client, _ = signup()
+    account = client.get("/api/auth/export").json()["account"]
+    assert account["terms_version"] == TERMS and account["terms_accepted_at"]
+
+
+def test_refused_terms_make_no_account_and_keep_the_invite(db, browser):
+    invite = service.create_invite(db)
+    body = dict(email="ana@example.com", password=PASSWORD, is_adult=True, invite_code=invite)
+    assert code(browser().post("/api/auth/signup", json=body | {"terms": "2020-01-01"})) == (422, "invalid")
+    assert db.scalar(select(func.count()).select_from(User)) == 0
+    assert browser().post("/api/auth/signup", json=body | {"terms": TERMS}).status_code == 201
+
+
+def test_the_time_of_accepting_is_saved_and_does_not_move(db, signup, browser, monkeypatch):
+    accepted = datetime(2026, 12, 24, 3, 4, 5, tzinfo=UTC)
+    monkeypatch.setattr(clock, "now", lambda: accepted)
+    signup()
+    user = db.scalar(select(User))
+    db.refresh(user)
+    assert (user.terms_version, user.terms_accepted_at) == (TERMS, accepted)
+
+    monkeypatch.setattr(clock, "now", lambda: accepted + timedelta(days=3))
+    client = browser()
+    assert login(client).status_code == 200
+    account = client.get("/api/auth/export").json()["account"]
+    assert account["terms_version"] == TERMS
+    assert datetime.fromisoformat(account["terms_accepted_at"]) == accepted
+
+
+def test_an_account_from_before_the_terms_still_works(db, signup, browser):
+    signup()
+    db.execute(update(User).values(terms_version=None, terms_accepted_at=None))
+    db.commit()
+    db.expire_all()
+    client = browser()
+    assert login(client).status_code == 200
+    assert client.get("/api/auth/me").status_code == 200
+    r = client.get("/api/auth/export")
+    assert r.status_code == 200
+    account = r.json()["account"]
+    assert account["email"] == "ana@example.com"
+    assert (account["terms_version"], account["terms_accepted_at"]) == (None, None)

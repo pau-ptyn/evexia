@@ -54,6 +54,13 @@ def test_link_works_once(sign_in, make_user, say, db):
     assert db.get(TelegramLink, user.id).chat_id == "100"
 
 
+def test_the_welcome_promises_nothing_that_health_answers_can_hide(sign_in, make_user, say):
+    code, _ = new_code(sign_in(make_user()))
+    answer = say(f"/start {code}").lower()
+    assert "linked" in answer and "/stop" in answer and "settings" in answer
+    assert not any(word in answer for word in ("food", "weight", "calorie", "kcal", "report", "exercise"))
+
+
 def test_code_ends_after_15_minutes(sign_in, make_user, say, at):
     at(2026, 12, 23, 10, 0)
     c = sign_in(make_user())

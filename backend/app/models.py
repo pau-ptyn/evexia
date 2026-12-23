@@ -38,6 +38,8 @@ class User(Base):
     recovery_hash: Mapped[str | None]
     is_demo: Mapped[bool] = mapped_column(default=False)
     ai_consent_at: Mapped[datetime | None]
+    terms_version: Mapped[str | None]  # empty only for the sample account
+    terms_accepted_at: Mapped[datetime | None]
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
     profile: Mapped["Profile | None"] = relationship(back_populates="user", passive_deletes=True)
 

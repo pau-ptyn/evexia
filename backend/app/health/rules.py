@@ -5,13 +5,15 @@ from datetime import date
 
 ACTIVITY = {"sitting": 1.40, "light": 1.55, "moderate": 1.75, "very_active": 2.00}
 MINIMUM_KCAL = {"female": 1200, "male": 1500}
-UNDERWEIGHT, ASIAN_ACTION_POINT, OVERWEIGHT, OBESE = 18.5, 23, 25, 30
+SEVERE_THINNESS, UNDERWEIGHT, ASIAN_ACTION_POINT, OVERWEIGHT, OBESE = 16, 18.5, 23, 25, 30
 MAX_CUT, MAX_CUT_SHARE, MAX_EXTRA = 500, 0.20, 500
 DEFAULT_CUT, DEFAULT_CUT_OBESE, DEFAULT_EXTRA = 300, 500, 300
 SPREAD = 100  # shown on each side of the target
 STEP = 100
 AIM_LOW, AIM_HIGH = 0.0025, 0.005  # share of body weight a week
 MAX_LOSS_KG = 0.9  # a week
+FAST_LOSS = 0.05  # share of body weight, within the weeks below: at the fastest aim it takes ten weeks
+FAST_LOSS_WEEKS = 6
 
 
 @dataclass(frozen=True)
@@ -51,7 +53,7 @@ def plan(mode: str, kg: float, height_cm: float, years: int, sex: str, activity:
         cut = DEFAULT_CUT_OBESE if bmi(kg, height_cm) >= OBESE else DEFAULT_CUT
         wanted = need - cut if kcal is None else kcal
         lowest, highest = max(minimum, need - min(MAX_CUT, need * MAX_CUT_SHARE)), need
-        low_end, high_end = minimum, need
+        low_end, high_end = lowest, need  # the shown range keeps to the largest cut too
     elif mode == "gain":
         wanted = need + DEFAULT_EXTRA if kcal is None else kcal
         lowest = max(minimum, need)
@@ -75,6 +77,21 @@ def unsafe(mode: str, kg: float, height_cm: float) -> bool:
     """True when this body weight does not allow this direction."""
     now = bmi(kg, height_cm)
     return (mode == "lose" and now < UNDERWEIGHT) or (mode == "gain" and now >= OBESE)
+
+
+def very_low(kg: float, height_cm: float) -> bool:
+    """Too thin for any target or exercise plan from an app."""
+    return bmi(kg, height_cm) < SEVERE_THINNESS
+
+
+def weight_note(kg: float, height_cm: float) -> str | None:
+    if bmi(kg, height_cm) >= UNDERWEIGHT:
+        return None
+    return "Your weight is in the underweight range (BMI below 18.5). Please talk to a doctor or dietitian about it."
+
+
+def fast_loss(before_kg: float, after_kg: float) -> bool:
+    return before_kg - after_kg >= before_kg * FAST_LOSS - 1e-6
 
 
 def goal_problem(goal: str, kg: float, goal_kg: float, height_cm: float) -> tuple[str, str] | None:

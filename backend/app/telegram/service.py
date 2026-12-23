@@ -14,8 +14,8 @@ from app.models import TelegramLink, User
 
 CODE_LASTS = timedelta(minutes=15)
 
-LINKED = ("Your Telegram is linked to Evexia. You will get exercise and food reminders, and a weekly report "
-          "that can include your weight. Send /stop at any time to turn this off.")
+# The same words for everyone, because some health answers hide food, weight or exercise.
+LINKED = "Your Telegram is linked to Evexia. The app settings show what we send you. Send /stop at any time to turn this off."
 STOPPED = "Messages are off. You can link Telegram again in the app settings."
 NO_CODE = "Hello. To link Telegram, open Evexia, go to Settings and choose Telegram."
 BAD_CODE = "This link no longer works. Please make a new one in the app settings."

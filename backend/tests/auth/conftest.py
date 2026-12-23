@@ -6,6 +6,7 @@ from app.auth.origin import OriginCheck
 from app.config import settings
 
 PASSWORD = "correct horse"
+TERMS = service.TERMS
 
 
 @pytest.fixture
@@ -31,7 +32,7 @@ def signup(db, browser):
     def new(email: str = "ana@example.com") -> tuple[TestClient, str]:
         c = browser()
         r = c.post("/api/auth/signup", json=dict(
-            email=email, password=PASSWORD, invite_code=service.create_invite(db), is_adult=True))
+            email=email, password=PASSWORD, invite_code=service.create_invite(db), is_adult=True, terms=TERMS))
         assert r.status_code == 201, r.text
         return c, r.json()["recovery_code"]
 

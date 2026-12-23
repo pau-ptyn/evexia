@@ -339,3 +339,64 @@ def test_a_new_day_does_not_bring_the_goal_back(api, answers, set_day):
     set_day(date(2026, 12, 8))
     api.post("/api/weigh-ins", json={"date": "2026-12-08", "kg": 48, "confirmed": True})
     assert api.get("/api/profile").json()["profile"]["goal"] == "maintain"
+
+
+# Very low weight
+
+
+@pytest.mark.parametrize("changes, note", [
+    (dict(goal="gain", current_kg=42, goal_kg=44), True),  # still under BMI 18.5 at the goal, which is allowed
+    (dict(goal="maintain", current_kg=42, goal_kg=42), True),
+    (dict(goal="gain", current_kg=47.4, goal_kg=50), False),
+])
+def test_underweight_gets_a_target_and_a_doctor_note(api, answers, changes, note):
+    body = put(api, answers(**changes)).json()
+    assert body["target"] and ("doctor" in (body["message"] or "")) == note
+
+
+def test_a_very_low_weight_gets_no_target_or_plan(api, answers, weeks_made):
+    body = put(api, answers(goal="gain", current_kg=40, goal_kg=50)).json()  # BMI 15.6
+    assert body["access"] == NONE | dict(food_log=True, weight=True)
+    assert body["target"] is None and "doctor" in body["message"] and not weeks_made
+
+
+def test_a_doctors_yes_does_not_lift_a_very_low_weight(api, answers):
+    body = put(api, answers(goal="gain", current_kg=40, goal_kg=50, other_condition=True, doctor_ok=True)).json()
+    assert body["target"] is None
+
+
+def test_losing_from_a_very_low_weight_is_still_refused(api, answers):
+    r = put(api, answers(current_kg=40, goal_kg=38))
+    assert (r.status_code, code(r)) == (422, "underweight")
+
+
+def test_the_target_and_plan_follow_the_weight(api, me, db, answers, weeks_made, set_day):
+    put(api, answers(goal="gain", current_kg=42, goal_kg=50))
+    monday = set_day(date(2026, 12, 7))
+    add_plan(db, me, monday)
+    weeks_made.clear()
+    api.post("/api/weigh-ins", json={"date": "2026-12-07", "kg": 40.5})  # BMI 15.8
+    assert api.get("/api/target").json()["target"] is None
+    assert not plan_dates(db, me)
+    set_day(date(2026, 12, 8))
+    api.post("/api/weigh-ins", json={"date": "2026-12-08", "kg": 41.5})
+    body = api.get("/api/target").json()
+    assert body["target"]["mode"] == "gain" and body["access"]["plan"]
+    assert weeks_made == [(me.id, monday, date(2026, 12, 8))]
+
+
+def test_a_very_low_weight_does_not_change_the_plan_after_an_eating_disorder(api, answers):
+    body = put(api, answers(eating_disorder=True, current_kg=40)).json()
+    assert body["access"] == NONE | dict(plan=True)
+    assert "eating" in body["message"]
+
+
+# Honest words
+
+
+def test_the_lowest_calories_are_not_called_steady(api, answers):
+    # (420+906.25-425-161) x 1.4 = 1036, so 1200 is 164 more
+    tiny = answers(goal="maintain", current_kg=42, goal_kg=42, height_cm=145, birth_date="1941-01-01", activity="sitting")
+    t = put(api, tiny).json()["target"]
+    assert t["kcal"] == 1200 and "steady" not in t["reason"]
+    assert f"{1200 - t['maintenance_kcal']} kcal" in t["reason"] and "1,200" in t["reason"]

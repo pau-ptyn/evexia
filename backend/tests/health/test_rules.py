@@ -24,12 +24,12 @@ def test_activity_multipliers(activity, times):
 
 
 @pytest.mark.parametrize("body, expected", [
-    # BMI 52.5/1.55^2 = 21.9: 1182.75x1.55 = 1833.26, less 300 = 1533.26
-    ((52.5, 155, 30, "female", "light"), (1533, 1433, 1633, 1833)),
+    # BMI 52.5/1.55^2 = 21.9: 1182.75x1.55 = 1833.26, less 300 = 1533.26. The range stops at the largest cut: 1466.61
+    ((52.5, 155, 30, "female", "light"), (1533, 1467, 1633, 1833)),
     # BMI 100/1.75^2 = 32.7: (1000+1093.75-150+5)x1.55 = 3020.56, less 500
-    ((100, 175, 30, "male", "light"), (2521, 2421, 2621, 3021)),
+    ((100, 175, 30, "male", "light"), (2521, 2521, 2621, 3021)),
     # BMI 78/1.6^2 = 30.5: (780+1000-150-161)x1.4 = 2056.6, 20% is 411.32, which is under 500
-    ((78, 160, 30, "female", "sitting"), (1645, 1545, 1745, 2057)),
+    ((78, 160, 30, "female", "sitting"), (1645, 1645, 1745, 2057)),
     # (500+937.5-300-161)x1.4 = 1367.1, less 20% = 1093.7, raised to 1200
     ((50, 150, 60, "female", "sitting"), (1200, 1200, 1300, 1367)),
     # (450+906.25-300-161)x1.4 = 1253.35, less 20% is under 1200; top is maintenance, not 1300
@@ -114,3 +114,16 @@ def test_goal_notes():
 ])
 def test_review_step(mode, before, after, step):
     assert rules.step(mode, before, after) == step
+
+
+def test_fast_loss_needs_five_percent():
+    assert rules.fast_loss(60, 57)
+    assert not rules.fast_loss(60, 57.1)
+    assert not rules.fast_loss(57, 60)
+
+
+def test_underweight_notes():
+    # At 160 cm, BMI 16 is 40.96 kg and BMI 18.5 is 47.36 kg
+    assert rules.very_low(40.9, 160) and not rules.very_low(41, 160)
+    assert "doctor" in rules.weight_note(41, 160)
+    assert rules.weight_note(47.4, 160) is None

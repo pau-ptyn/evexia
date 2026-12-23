@@ -90,9 +90,95 @@ def test_goal_reached_switches_to_maintenance(db, person, goal, goal_kg, last):
     assert not service.weekly_review(db, user, ON).changed
 
 
-def test_one_low_weigh_in_is_not_reaching_the_goal(db, person):
-    r = service.weekly_review(db, person(60, 55, n2=1), ON)
-    assert not r.changed and r.target.mode == "lose"
+@pytest.mark.parametrize("goal, goal_kg, last", [("lose", 58, 57.9), ("gain", 61, 61.1)])
+def test_the_latest_weight_past_the_goal_is_enough_when_there_are_few_weigh_ins(db, person, goal, goal_kg, last):
+    r = service.weekly_review(db, person(60, last, n2=1, goal=goal, goal_kg=goal_kg), ON)
+    assert r.changed and r.target.mode == "maintain" and "new goal" in r.reason
+
+
+def test_an_old_weight_past_the_goal_counts_too(db, person):
+    r = service.weekly_review(db, person(57.9, 0, n1=2, n2=0, goal_kg=58), ON)
+    assert r.changed and r.target.mode == "maintain"
+
+
+def test_the_average_decides_when_there_are_enough_weigh_ins(db, person):
+    user = person(60, 59, goal_kg=58.5)
+    weigh(db, user, ON - timedelta(days=1), 58.4, 1)
+    assert service.weekly_review(db, user, ON).target.mode == "lose"
+
+
+# Losing weight fast
+
+
+def set_kcal(db, user, kcal):
+    service.current_target(db, user, ON).kcal = kcal
+    db.commit()
+
+
+def test_a_fast_loss_says_to_see_a_doctor_and_raises_the_target(db, person):
+    user = person(60, 56, goal_kg=50)
+    r = service.weekly_review(db, user, ON)
+    assert r.changed and r.target.kcal == 1798 and r.trend_kg == -4
+    assert "doctor" in r.reason and "raised your target by 100 kcal" in r.reason
+    assert "doctor" in service.page_message(db, user)
+
+
+def test_a_fast_loss_never_lowers_the_target(db, person):
+    user = person(60, 56, goal_kg=50)
+    set_kcal(db, user, 1998)  # daily need at 56 kg is 1936
+    r = service.weekly_review(db, user, ON)
+    assert not r.changed and r.target.kcal == 1998 and "doctor" in r.reason
+
+
+def test_a_fast_loss_past_the_goal_ends_the_cut_without_lowering(db, person):
+    user = person(60, 56, goal_kg=57)
+    set_kcal(db, user, 1998)
+    r = service.weekly_review(db, user, ON)
+    assert (r.target.mode, r.target.kcal) == ("maintain", 1998)
+    assert r.target.kcal_low <= 1998 <= r.target.kcal_high and "doctor" in r.reason
+
+
+@pytest.mark.parametrize("n1, n2", [(4, 4), (1, 1)])
+def test_a_fast_loss_is_noticed_while_keeping_weight(db, person, n1, n2):
+    user = person(52, 49, n1=n1, n2=n2, goal="maintain", current_kg=52, goal_kg=52)
+    r = service.weekly_review(db, user, ON)
+    assert not r.changed and "doctor" in r.reason and "steady" not in r.reason
+
+
+def test_a_fast_loss_into_underweight_still_stops_the_plan(db, person):
+    user = person(60, 47)
+    r = service.weekly_review(db, user, ON)
+    assert r.changed and r.target.mode == "maintain" and "quick" in r.reason
+    assert "steady" not in r.reason + r.target.reason
+
+
+def test_a_slow_loss_or_an_old_one_is_not_fast(db, person):
+    assert "doctor" not in service.weekly_review(db, person(60, 57.1, goal_kg=50), ON).reason  # 4.8%
+    user = person(57, 57, goal_kg=50, current_kg=57)
+    weigh(db, user, ON - timedelta(days=43), 61, 1)
+    assert service.page_message(db, user) is None
+
+
+def test_too_fast_under_the_doctor_line_never_lowers_either(db, person):
+    user = person(60, 57.5, goal_kg=50)  # 4.2%; daily need is 1959
+    set_kcal(db, user, 1998)
+    r = service.weekly_review(db, user, ON)
+    assert not r.changed and r.target.kcal == 1998
+
+
+def test_a_larger_raise_says_its_real_size(db, person):
+    """The largest cut comes first, so a raise can be more than 100."""
+    user = person(100, 107, current_kg=100, goal_kg=80, height_cm=170, sex="male", activity="very_active")
+    set_kcal(db, user, 3335)  # need at 107 kg is 3975, and the largest cut is 500
+    r = service.weekly_review(db, user, ON)
+    assert r.target.kcal == 3475 and "raised your target by 140 kcal" in r.reason and "limit" in r.reason
+
+
+def test_a_very_low_weight_ends_the_target(db, person):
+    user = person(42, 40.5, current_kg=42, goal="gain", goal_kg=50)  # BMI 15.8
+    r = service.weekly_review(db, user, ON)
+    assert (r.changed, r.target) == (False, None) and "doctor" in r.reason
+    assert service.current_target(db, user, ON) is None
 
 
 def test_loss_stops_when_daily_need_falls_to_the_minimum(db, person):

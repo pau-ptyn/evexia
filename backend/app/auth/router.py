@@ -17,11 +17,22 @@ NewPassword = Annotated[str, Field(min_length=10, max_length=200)]
 Code = Annotated[str, Field(max_length=100)]
 
 
+def caller_address(request: Request) -> str:
+    """Every public request to Render passes through Cloudflare, which sets this header itself and refuses
+    a caller's own. X-Forwarded-For can be faked. For the website it is Vercel's address, shared by visitors."""
+    given = request.headers.get("cf-connecting-ip") if settings().is_live else None
+    return given or (request.client.host if request.client else "")
+
+
+Address = Annotated[str, Depends(caller_address)]
+
+
 class SignupIn(BaseModel):
     email: EmailStr
     password: NewPassword
     invite_code: Code
     is_adult: Literal[True]
+    terms: Literal[service.TERMS]  # the version the person read; an old page must be loaded again
 
 
 class LoginIn(BaseModel):
@@ -75,15 +86,15 @@ def signup(body: SignupIn, response: Response, db: Session = Depends(get_db)) ->
 
 
 @router.post("/login")
-def login(body: LoginIn, response: Response, db: Session = Depends(get_db)) -> dict:
-    user, token = service.login(db, body.email, body.password)
+def login(body: LoginIn, response: Response, address: Address, db: Session = Depends(get_db)) -> dict:
+    user, token = service.login(db, body.email, body.password, address)
     _set_cookie(response, user, token)
     return {"user": _user_out(user)}
 
 
 @router.post("/demo")
-def demo(response: Response, db: Session = Depends(get_db)) -> dict:
-    user, token = service.demo_login(db)
+def demo(response: Response, address: Address, db: Session = Depends(get_db)) -> dict:
+    user, token = service.demo_login(db, address)
     _set_cookie(response, user, token)
     return {"user": _user_out(user)}
 
@@ -96,8 +107,8 @@ def logout(request: Request, response: Response, db: Session = Depends(get_db)) 
 
 
 @router.post("/recover")
-def recover(body: RecoverIn, response: Response, db: Session = Depends(get_db)) -> dict:
-    user, token, code = service.recover(db, body.email, body.recovery_code, body.new_password)
+def recover(body: RecoverIn, response: Response, address: Address, db: Session = Depends(get_db)) -> dict:
+    user, token, code = service.recover(db, body.email, body.recovery_code, body.new_password, address)
     _set_cookie(response, user, token)
     return {"user": _user_out(user), "recovery_code": code}
 

@@ -13,7 +13,7 @@ router = APIRouter()
 def _target_page(db: Session, user: User) -> dict:
     profile = service.get_profile(db, user)
     return dict(target=service.current_target(db, user, clock.today()), access=service.access(profile),
-                message=service.message(profile))
+                message=service.page_message(db, user))
 
 
 def _profile_page(db: Session, user: User) -> dict:
