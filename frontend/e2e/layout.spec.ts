@@ -96,6 +96,8 @@ test('the exercise check, step settings and saved checks fit on phones and a wid
   await page.setViewportSize({ width: 360, height: 640 })
   await page.getByLabel('Plank', { exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Get ready' })).toBeInViewport({ ratio: 1 })
+  // The page slides down to it, so wait for the end of the slide.
+  await expect(page.getByRole('button', { name: 'Start' })).toBeInViewport({ ratio: 1 })
   await inView(page.getByRole('button', { name: 'Start' }))
   await choosePlank(page)
   await expect(page.getByText('The timer runs only while the camera sees you')).toBeVisible()
