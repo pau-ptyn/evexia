@@ -11,6 +11,7 @@ NEEDS = {
     "average_protein": ("food_log", "protein"),
     "workouts_done": ("plan",), "workouts_planned": ("plan",),
     "target_changed": ("calories",), "reason": ("calories",),
+    "doctor_note": ("weight",),
 }
 
 

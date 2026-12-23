@@ -32,6 +32,7 @@ class Access:
     weight: bool = False
     plan: bool = False
     protein: bool = False
+    activity: bool = False  # steps and exercise checks
 
 
 @dataclass(frozen=True)
@@ -53,12 +54,14 @@ def access(profile: Profile | None) -> Access:
     free = not (profile.eating_disorder or profile.pregnant_or_breastfeeding or waiting)
     # Weigh-ins stay open at a very low weight, so the target can come back. A doctor's yes does not lift this.
     very_low = free and rules.very_low(profile.start_kg, profile.height_cm)
+    plan = not (profile.pregnant_or_breastfeeding or waiting or very_low)
     return Access(
         calories=free and not very_low,
         weight=free,
         food_log=not profile.eating_disorder,
-        plan=not (profile.pregnant_or_breastfeeding or waiting or very_low),
+        plan=plan,
         protein=free and not very_low and not profile.kidney_disease,
+        activity=plan and not profile.eating_disorder,
     )
 
 
@@ -210,11 +213,9 @@ def add_weigh_in(db: Session, user: User, on: date, kg: float, confirmed: bool =
 
 
 def weekly_review(db: Session, user: User, on: date) -> Review:
-    """Saves everything or nothing, even if the caller goes on to use the same session."""
+    """Changes everything or nothing. The caller commits, so its report is saved together with the change."""
     with db.begin_nested():
-        review = _review(db, user, on)
-    db.commit()
-    return review
+        return _review(db, user, on)
 
 
 def _review(db: Session, user: User, on: date) -> Review:

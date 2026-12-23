@@ -1,6 +1,7 @@
 """Shared by the three jobs: who to visit, sending each message at most once, and private logs."""
 
 import logging
+import time
 import uuid
 from collections import Counter
 from collections.abc import Callable
@@ -8,6 +9,7 @@ from datetime import date
 
 from sqlalchemy import select, update
 from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
 from app import db as appdb
@@ -19,6 +21,8 @@ from app.telegram.service import unlink_chat
 logger = logging.getLogger("app.jobs")
 
 Send = Callable[[str, str], None]
+
+CONNECT_WAITS = (5, 15)  # seconds before the second and third try, because the database may be waking up
 
 
 def linked_users(db: Session) -> list[uuid.UUID]:
@@ -92,11 +96,20 @@ def log(name: str, counts: Counter) -> None:
     logger.info("%s: %s", name, ", ".join(f"{k} {n}" for k, n in sorted(counts.items())) or "nobody to visit")
 
 
+def _connect() -> Session:
+    for wait in CONNECT_WAITS:
+        try:
+            return appdb.session()
+        except OperationalError:
+            time.sleep(wait)
+    return appdb.session()
+
+
 def main(name: str, job: Callable[[Session, Send | None], Counter]) -> None:
     """Ends with an error when someone was missed, so GitHub shows it. Running again is safe."""
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     try:
-        with appdb.session() as db:
+        with _connect() as db:
             counts = job(db, client.send if settings().telegram_bot_token else None)
     except Exception as e:  # noqa: BLE001 - the full error can hold private values
         logger.error("%s: stopped by %s", name, type(e).__name__)

@@ -1,9 +1,11 @@
 import logging
+from collections import Counter
 from datetime import date
 from types import SimpleNamespace as NS
 
 import pytest
 from sqlalchemy import select
+from sqlalchemy.exc import OperationalError
 
 import app.exercise
 import app.health
@@ -177,18 +179,18 @@ BODY = {"average_kg": 58.4, "change_kg": 0.3, "average_kcal_low": 1850, "average
 
 
 def test_weekly_reviews_then_plans_then_reports(db, user, world, outbox, at, full_week):
-    at(2026, 12, 27, 18, 17)
+    at(2026, 12, 28, 0, 17)
     weekly.run(db, outbox)
     weekly.run(db, outbox)
-    assert [c for c in world.calls if c[0] in ("review", "week")] == [
-        ("review", SUNDAY), ("week", date(2026, 12, 28), None)]
+    week = ("week", date(2026, 12, 28), None)  # planning is safe to repeat, the review is not
+    assert [c for c in world.calls if c[0] in ("review", "week")] == [("review", SUNDAY), week, week]
     assert (report(db, user).monday, report(db, user).body) == (date(2026, 12, 21), BODY)
     assert outbox == [("100", ("Your week in Evexia\n\n"
+                              "Your weight is changing at a good pace, so your target stays the same.\n"
                               "Average weight: 58.4 kg. The week before: 58.1 kg.\n"
                               "Food: about 1,850 to 2,100 kcal and 90 g protein a day (estimate), "
                               "from 2 logged days.\n"
-                              "Exercise: 3 of 4 workouts done.\n"
-                              "Your weight is changing at a good pace, so your target stays the same.\n\n"
+                              "Exercise: 3 of 4 workouts done.\n\n"
                               "You can see more in the app."))]
 
 
@@ -201,11 +203,21 @@ def test_weekly_that_starts_on_monday_is_still_for_the_week_before(db, user, wor
 
 
 def test_weekly_rerun_on_monday_does_not_send_twice(db, user, world, outbox, at):
-    at(2026, 12, 27, 18, 17)
+    at(2026, 12, 28, 0, 17)
     weekly.run(db, outbox)
-    at(2026, 12, 28, 0, 40)
+    at(2026, 12, 28, 2, 17)
     weekly.run(db, outbox)
-    assert len(outbox) == 1 and len(world.calls) == 3
+    assert len(outbox) == 1 and [c[0] for c in world.calls].count("review") == 1
+
+
+def test_weekly_on_a_sunday_leaves_that_day_open(db, user, world, outbox, at):
+    at(2026, 12, 27, 8)
+    weekly.run(db, outbox)
+    assert ("review", date(2026, 12, 20)) in world.calls
+    at(2026, 12, 28, 0, 17)
+    weekly.run(db, outbox)
+    assert ("review", SUNDAY) in world.calls
+    assert runs(db) == [("weekly", date(2026, 12, 20), "sent"), ("weekly", SUNDAY, "sent")]
 
 
 def test_weekly_started_by_hand_midweek_plans_only_the_days_left(db, user, world, outbox, at):
@@ -216,7 +228,7 @@ def test_weekly_started_by_hand_midweek_plans_only_the_days_left(db, user, world
 
 def test_weekly_makes_a_report_without_telegram(db, make_user, world, at):
     person = make_user(goal="gain")
-    at(2026, 12, 27, 18, 17)
+    at(2026, 12, 28, 0, 17)
     weekly.run(db, None)
     assert report(db, person).body["workouts_done"] == 3
 
@@ -238,7 +250,7 @@ def test_weekly_skips_demo_and_people_who_joined_later(db, make_user, world, at)
 ])
 def test_weekly_leaves_out_what_access_does_not_allow(db, user, world, outbox, at, full_week, off, kept):
     world.restricted[user.id] = off
-    at(2026, 12, 27, 18, 17)
+    at(2026, 12, 28, 0, 17)
     weekly.run(db, outbox)
     assert set(report(db, user).body) == kept
     text = outbox[0][1]
@@ -249,7 +261,7 @@ def test_weekly_leaves_out_what_access_does_not_allow(db, user, world, outbox, a
 
 
 def test_a_new_restriction_also_hides_old_report_parts(db, user, world, outbox, at, full_week):
-    at(2026, 12, 27, 18, 17)
+    at(2026, 12, 28, 0, 17)
     weekly.run(db, None)
     world.restricted[user.id] = ("calories", "food_log", "weight", "protein")
     weekly.run(db, outbox)
@@ -260,12 +272,59 @@ def test_a_new_restriction_also_hides_old_report_parts(db, user, world, outbox, 
 def test_an_empty_week_has_no_guilt(db, user, world, outbox, at, monkeypatch):
     monkeypatch.setattr(app.exercise.service, "week_summary", lambda *_: NS(done=0, planned=4))
     world.restricted[user.id] = ("calories",)
-    at(2026, 12, 27, 18, 17)
+    at(2026, 12, 28, 0, 17)
     weekly.run(db, outbox)
     assert outbox[0][1] == "Your week in Evexia\n\nA new week is ready when you are.\n\nYou can see more in the app."
 
 
 # Command line
+
+
+@pytest.fixture
+def waits(monkeypatch):
+    seen = []
+    monkeypatch.setattr(runner.time, "sleep", seen.append)
+    return seen
+
+
+def sleeping_database(monkeypatch, db, failures):
+    """The first `failures` connections fail, like a database that is still waking up."""
+    tries = []
+
+    def session():
+        tries.append(1)
+        if len(tries) <= failures:
+            raise OperationalError("private", {}, Exception("password"))
+        return db
+
+    monkeypatch.setattr("app.db.session", session)
+    return tries
+
+
+def test_main_waits_for_a_database_that_wakes_up(monkeypatch, db, waits):
+    tries = sleeping_database(monkeypatch, db, 2)
+    runner.main("morning", lambda *_: Counter(sent=1))
+    assert len(tries) == 3 and len(waits) == 2
+
+
+def test_main_gives_up_after_three_connections(monkeypatch, db, waits, caplog):
+    tries = sleeping_database(monkeypatch, db, 9)
+    with pytest.raises(SystemExit):
+        runner.main("morning", lambda *_: Counter())
+    assert len(tries) == 3 and "OperationalError" in caplog.text and "password" not in caplog.text
+
+
+def test_a_database_error_inside_the_job_does_not_start_it_again(monkeypatch, db, waits):
+    sleeping_database(monkeypatch, db, 0)
+    calls = []
+
+    def job(*_):
+        calls.append(1)
+        raise OperationalError("private", {}, Exception())
+
+    with pytest.raises(SystemExit):
+        runner.main("morning", job)
+    assert len(calls) == 1 and waits == []
 
 
 def test_main_hides_error_details(monkeypatch, caplog):
@@ -281,7 +340,6 @@ def test_main_hides_error_details(monkeypatch, caplog):
 
 
 def test_main_fails_when_someone_was_missed(monkeypatch, db):
-    from collections import Counter
     monkeypatch.setattr("app.db.session", lambda: db)
     runner.main("morning", lambda *_: Counter(sent=2, skipped=1))
     with pytest.raises(SystemExit):
@@ -294,7 +352,7 @@ def test_a_restriction_saved_during_the_review_counts(db, user, world, outbox, a
         return NS(changed=False, reason="private", target=None, trend_kg=None)
 
     monkeypatch.setattr(app.health.service, "weekly_review", review)
-    at(2026, 12, 27, 18, 17)
+    at(2026, 12, 28, 0, 17)
     weekly.run(db, outbox)
     assert outbox == [] and report(db, user).body == {}
     assert not any(c[0] == "week" for c in world.calls)

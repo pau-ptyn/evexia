@@ -6,6 +6,7 @@ on:
     - cron: "17 23 * * *" # morning, 07:17 in Manila
     - cron: "17 12 * * *" # night, 20:17 in Manila
     - cron: "17 16 * * 0" # weekly, Monday 00:17 in Manila, so all of Sunday counts
+    - cron: "17 18 * * 0" # weekly again, 02:17, in case the first run was skipped or failed. Nobody gets it twice
   workflow_dispatch:
     inputs:
       job:

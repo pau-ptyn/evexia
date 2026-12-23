@@ -8,8 +8,8 @@ from sqlalchemy import select
 
 from app.exercise import seed
 from app.exercise import service as exercise
-from app.jobs import morning, night, weekly
-from app.models import Meal, MealItem, PlanWeek, Report, Target, WeighIn
+from app.jobs import morning, night, report, weekly
+from app.models import Meal, MealItem, PlanDay, PlanWeek, Report, Target, WeighIn
 
 MONDAY = date(2026, 12, 21)
 
@@ -47,10 +47,10 @@ def test_weekly(db, user, outbox, at):
 def test_restricted_user_gets_nothing_about_food_or_weight(db, make_user, link, user, outbox, at):
     user.profile.eating_disorder = True
     db.commit()
-    at(2026, 12, 27, 18, 17)
+    at(2026, 12, 28, 0, 17)
     assert weekly.run(db, outbox) == {"sent": 1}
     assert set(db.scalar(select(Report.body))) == {"workouts_done", "workouts_planned"}
-    at(2026, 12, 27, 20, 17)
+    at(2026, 12, 28, 20, 17)
     assert night.run(db, outbox) == {"skipped": 1}
 
 
@@ -90,3 +90,60 @@ def test_late_weekly_job_keeps_a_goal_set_after_midnight(db, user, outbox, at):
     assert user.profile.goal == "gain"
     assert db.scalars(select(Target).where(Target.user_id == user.id)).all()[-1].reason
     assert len(db.scalars(select(Target).where(Target.user_id == user.id)).all()) == 2
+
+
+def two_weeks(db, user, before, after):
+    """A target from 1 December, and a weigh-in every day of the last two weeks."""
+    db.add(Target(user_id=user.id, starts_on=date(2026, 12, 1), mode="gain", kcal=2500, kcal_low=2400,
+                  kcal_high=2600, maintenance_kcal=2200, reason="First target."))
+    db.add_all([WeighIn(user_id=user.id, date=MONDAY + timedelta(days=d), kg=before if d < 0 else after)
+                for d in range(-7, 7)])
+    db.commit()
+
+
+@pytest.mark.parametrize("module, name", [(exercise, "ensure_week"), (report, "build")])
+@pytest.mark.parametrize("at_goal, words", [(False, "raised your target by 100 kcal"), (True, "reached your goal")])
+def test_a_rerun_after_a_failure_still_tells_what_changed(
+        db, user, outbox, at, monkeypatch, module, name, at_goal, words):
+    kg = user.profile.goal_kg if at_goal else 58
+    two_weeks(db, user, kg, kg)
+    at(2026, 12, 28, 0, 17)
+
+    def fail(*_, **__):
+        raise RuntimeError
+
+    with monkeypatch.context() as m:
+        m.setattr(module, name, fail)
+        assert weekly.run(db, outbox) == {"error RuntimeError": 1}
+    assert outbox == []
+    at(2026, 12, 28, 2, 17)
+    assert weekly.run(db, outbox) == {"sent": 1}
+    body = db.scalar(select(Report.body))
+    assert body["target_changed"] and words in body["reason"] and words in outbox[0][1]
+    assert len(db.scalars(select(Target)).all()) == 2  # changed once
+    assert len(db.scalars(select(PlanDay)).all()) == 7
+
+
+def test_a_fast_loss_is_the_first_thing_said(db, user, outbox, at):
+    two_weeks(db, user, 62, 57)
+    at(2026, 12, 28, 0, 17)
+    weekly.run(db, outbox)
+    assert outbox[0][1].splitlines()[2].startswith("Your recent weigh-ins show a quick drop in weight. Please talk to a doctor")
+
+
+@pytest.mark.parametrize("already", [True, False])
+def test_a_very_low_weight_says_to_see_a_doctor(db, user, outbox, at, already):
+    """`already`: the app has seen this weight before the job. If not, the review notices it."""
+    kg = 15.5 * (user.profile.height_cm / 100) ** 2
+    two_weeks(db, user, kg, kg)
+    if already:
+        user.profile.start_kg = kg
+        db.commit()
+    at(2026, 12, 28, 0, 17)
+    weekly.run(db, outbox)
+    text = outbox[0][1]
+    assert text.splitlines()[2].startswith("Your weight is very low for your height. Please talk to a doctor")
+    assert "kcal" not in text
+    assert not {"reason", "target_changed"} & db.scalar(select(Report.body)).keys()
+    user.profile.eating_disorder = True  # answered later, so the old report must hide it too
+    assert "doctor_note" not in exercise.reports(db, user)[0]["body"]

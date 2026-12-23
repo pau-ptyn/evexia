@@ -106,7 +106,7 @@ class World:
 def world(monkeypatch):
     w = World()
     fakes = {
-        app.health: NS(access=w.access, weekly_review=w.weekly_review),
+        app.health: NS(access=w.access, weekly_review=w.weekly_review, message=lambda profile: None),
         app.meals: NS(day_total=w.day_total, logged_days=w.logged_days),
         app.exercise: NS(ensure_week=w.ensure_week, day=w.plan_day, week_summary=w.week_summary),
     }

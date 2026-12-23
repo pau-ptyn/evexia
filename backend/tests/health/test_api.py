@@ -52,7 +52,8 @@ def test_first_save_makes_weigh_in_target_and_week(api, me, answers, weeks_made,
     assert {k: body["target"][k] for k in ("mode", "kcal", "kcal_low", "kcal_high", "maintenance_kcal", "protein_g")} \
         == dict(mode="lose", kcal=1698, kcal_low=1598, kcal_high=1798, maintenance_kcal=1998, protein_g=96)
     assert body["target"]["starts_on"] == "2026-12-06"
-    assert body["access"] == dict(calories=True, food_log=True, weight=True, plan=True, protein=True)
+    assert body["access"] == dict(calories=True, food_log=True, weight=True, plan=True, protein=True,
+                                  activity=True)
     assert body["profile"] == answers()
     assert api.get("/api/profile").json() == body
     assert api.get("/api/target").json() == {k: body[k] for k in ("target", "access", "message")}
@@ -106,7 +107,7 @@ def test_demo_user_cannot_save(make_user, sign_in, answers):
 # Safety rows
 
 
-NONE = dict(calories=False, food_log=False, weight=False, plan=False, protein=False)
+NONE = dict(calories=False, food_log=False, weight=False, plan=False, protein=False, activity=False)
 
 
 @pytest.mark.parametrize("changes, allowed", [
@@ -114,8 +115,8 @@ NONE = dict(calories=False, food_log=False, weight=False, plan=False, protein=Fa
     (dict(pregnant_or_breastfeeding=True), {"food_log"}),
     (dict(other_condition=True), {"food_log"}),
     (dict(kidney_disease=True), {"food_log"}),
-    (dict(other_condition=True, doctor_ok=True), {"calories", "food_log", "weight", "plan", "protein"}),
-    (dict(kidney_disease=True, doctor_ok=True), {"calories", "food_log", "weight", "plan"}),
+    (dict(other_condition=True, doctor_ok=True), {"calories", "food_log", "weight", "plan", "protein", "activity"}),
+    (dict(kidney_disease=True, doctor_ok=True), {"calories", "food_log", "weight", "plan", "activity"}),
     # A doctor's yes to a condition does not lift the other rules
     (dict(eating_disorder=True, doctor_ok=True), {"plan"}),
     (dict(pregnant_or_breastfeeding=True, doctor_ok=True), {"food_log"}),

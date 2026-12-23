@@ -9,7 +9,8 @@ def morning(day) -> str:
 
 
 def weekly(body: dict) -> str | None:
-    lines = []
+    # First, because these can ask the person to see a doctor.
+    lines = [body[k] for k in ("doctor_note", "reason") if body.get(k)]
     if "average_kg" in body:
         line = f"Average weight: {body['average_kg']:.1f} kg."
         if "change_kg" in body:
@@ -26,8 +27,6 @@ def weekly(body: dict) -> str | None:
         lines.append(f"Exercise: {body['workouts_done']} of {body['workouts_planned']} workouts done.")
     elif "workouts_done" in body:
         lines.append("A new week is ready when you are.")
-    if body.get("reason"):
-        lines.append(body["reason"])
     if not lines:
         return None
     return "\n".join(["Your week in Evexia", "", *lines, "", "You can see more in the app."])

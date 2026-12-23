@@ -38,6 +38,7 @@ class AccessOut(BaseModel, from_attributes=True):
     weight: bool
     plan: bool
     protein: bool
+    activity: bool
 
 
 class TargetOut(BaseModel, from_attributes=True):

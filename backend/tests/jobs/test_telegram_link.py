@@ -54,6 +54,15 @@ def test_link_works_once(sign_in, make_user, say, db):
     assert db.get(TelegramLink, user.id).chat_id == "100"
 
 
+def test_a_repeated_start_does_not_sound_like_a_failure(sign_in, make_user, say):
+    """A double tap, or Telegram sending the same message again after a slow answer."""
+    c = sign_in(make_user())
+    code, _ = new_code(c)
+    say(f"/start {code}")
+    assert "already linked" in say(f"/start {code}")
+    assert status(c)["linked"]
+
+
 def test_the_welcome_promises_nothing_that_health_answers_can_hide(sign_in, make_user, say):
     code, _ = new_code(sign_in(make_user()))
     answer = say(f"/start {code}").lower()

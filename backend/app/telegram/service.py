@@ -19,6 +19,8 @@ LINKED = "Your Telegram is linked to Evexia. The app settings show what we send 
 STOPPED = "Messages are off. You can link Telegram again in the app settings."
 NO_CODE = "Hello. To link Telegram, open Evexia, go to Settings and choose Telegram."
 BAD_CODE = "This link no longer works. Please make a new one in the app settings."
+ALREADY = ("This chat is already linked to Evexia. To link another account, send /stop first, "
+           "then make a new link in the app settings.")
 CHAT_TAKEN = "This chat is already linked to another account. Send /stop first, then open the link again."
 
 
@@ -85,7 +87,9 @@ def _link_chat(db: Session, chat_id: str, code: str) -> str:
         TelegramLink.code_hash == _hash(code), TelegramLink.code_expires_at > clock.now()
     ).with_for_update().execution_options(populate_existing=True))
     if link is None:
-        return BAD_CODE
+        # A double tap, or Telegram sending the same message again, comes here after the code was used.
+        linked = db.scalar(select(TelegramLink.user_id).where(TelegramLink.chat_id == chat_id))
+        return ALREADY if linked else BAD_CODE
     link.chat_id, link.linked_at = chat_id, clock.now()
     link.code_hash = link.code_expires_at = None
     try:
