@@ -130,7 +130,7 @@ def test_a_failure_leaves_nothing_half_done(db, person, monkeypatch):
     def fail(*_, **__):
         raise RuntimeError
 
-    monkeypatch.setattr(service, "_set_target", fail)
+    monkeypatch.setattr(service, "set_target", fail)
     with pytest.raises(RuntimeError):
         service.weekly_review(db, user, ON)
     db.commit()  # what a job does next, for another user

@@ -146,7 +146,7 @@ def save_profile(db: Session, user: User, data: ProfileIn) -> Profile:
     if not allowed.calories:
         _end_targets(db, user)
     elif new_weight or before != _target_inputs(profile) or current_target(db, user, today) is None:
-        _set_target(db, user, profile, today, profile.goal, data.current_kg)
+        set_target(db, user, profile, today, profile.goal, data.current_kg)
     db.commit()  # before planning, so a planning error cannot undo a new restriction
 
     if allowed.plan:
@@ -218,13 +218,13 @@ def _review(db: Session, user: User, on: date) -> Review:
     move = rules.step(target.mode, before_kg, after_kg)
     plan = _plan(profile, on, target.mode, after_kg, target.kcal + move)
     if plan.mode != target.mode:  # daily need is now at or below the minimum
-        target = _set_target(db, user, profile, on, target.mode, after_kg)
+        target = set_target(db, user, profile, on, target.mode, after_kg)
         return Review(True, target.reason, target, trend)
     if move == 0:
         return Review(False, "Your weight is changing at a good pace, so your target stays the same.", target, trend)
     if plan.kcal == target.kcal:
         return Review(False, "Your target is already at its safe limit, so it stays the same.", target, trend)
-    target = _set_target(db, user, profile, on, target.mode, after_kg, plan.kcal,
+    target = set_target(db, user, profile, on, target.mode, after_kg, plan.kcal,
                          _change_reason(target.mode, move, plan.kcal - target.kcal))
     return Review(True, target.reason, target, trend)
 
@@ -296,10 +296,10 @@ def _stop_if_unsafe(db: Session, user: User, profile: Profile, target: Target, o
 
 def _maintain(db: Session, user: User, profile: Profile, on: date, kg: float, reason: str) -> Target:
     profile.goal = "maintain"
-    return _set_target(db, user, profile, on, "maintain", kg, reason=reason)
+    return set_target(db, user, profile, on, "maintain", kg, reason=reason)
 
 
-def _set_target(db: Session, user: User, profile: Profile, on: date, mode: str, kg: float,
+def set_target(db: Session, user: User, profile: Profile, on: date, mode: str, kg: float,
                 kcal: float | None = None, reason: str | None = None) -> Target:
     """Start a target on this day, replacing one that started the same day."""
     plan = _plan(profile, on, mode, kg, kcal)

@@ -60,3 +60,10 @@ jobs:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
         run: python -m "app.jobs.$JOB"
+      - name: Refresh the sample account
+        if: steps.check.outputs.ready == 'true' && env.JOB == 'morning' && !cancelled()
+        working-directory: backend
+        env:
+          APP_ENV: live
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: python -m app.demo
