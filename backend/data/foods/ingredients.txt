@@ -155,7 +155,11 @@ luncheon meat | 172951 | Luncheon meat, pork with ham, minced, canned, includes 
 cantaloupe | 2709226 | Cantaloupe, raw
 avocado | 2709223 | Avocado, raw
 ground chicken | 171116 | Chicken, ground, raw
-pork intestine | 168266 | Pork, fresh, variety meats and by-products, chitterlings, raw
+pork intestine cooked | 167856 | Pork, fresh, variety meats and by-products, chitterlings, cooked, simmered
+chicken roasted | 171450 | Chicken, broilers or fryers, meat and skin, cooked, roasted
+chicken leg roasted | 2705984 | Chicken leg, drumstick and thigh, baked or broiled, skin eaten
+pork shoulder broiled | 167851 | Pork, fresh, shoulder, blade, boston (steaks), separable lean and fat, cooked, broiled
+pork leg roasted | 168223 | Pork, fresh, leg (ham), whole, separable lean and fat, cooked, roasted
 beef tongue | 170196 | Beef, variety meats and by-products, tongue, raw
 mussel raw | 174216 | Mollusks, mussel, blue, raw
 mango | 2709242 | Mango, raw

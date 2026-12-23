@@ -50,3 +50,19 @@ def test_slugs_names_and_aliases_are_not_shared():
             owners.setdefault(key(name), set()).add(f["slug"])
     assert {k: v for k, v in owners.items() if len(v) > 1} == {}
     assert "" not in owners
+
+
+@pytest.mark.parametrize("slug,meats", [
+    ("chicken-inasal", ["2705984"]), ("chicken-barbecue", ["171450"]), ("chicken-sisig", ["171450"]),
+    ("pork-barbecue", ["167851", "2705901"]), ("isaw", ["167856"]), ("lechon-baboy", ["2705901", "168223"]),
+])
+def test_grilled_dishes_stay_close_to_their_cooked_meat(slug, meats):
+    """Fat drips off on the grill, so these start from USDA cooked meat and only add what stays on it."""
+    food = next(f for f in FOODS if f["slug"] == slug)
+    used = [i for i in food["recipe"]["ingredients"] if i["usda_id"] in meats]
+    assert {i["usda_id"] for i in used} == set(meats)
+    meat = sum(i["grams"] * i["kcal"] for i in used) / sum(i["grams"] for i in used)
+    assert food["kcal"] == pytest.approx(meat, rel=0.2)
+    raw = [i["name"] for i in food["recipe"]["ingredients"]
+           if i["name"].startswith(("Chicken", "Pork", "Beef")) and i["name"].endswith("raw")]
+    assert raw == []

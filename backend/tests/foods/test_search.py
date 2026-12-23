@@ -62,6 +62,7 @@ def test_typing_mistakes_and_extra_words(foods, query, slug):
     "chicken", "manok", "baboy", "isda", "adobo", "soup", "gulay", "sinigang na kambing",
     "adobong kangaroo", "chicken curry pizza", "mystery meat", "beef stew with coconut", "gata",
     "lechon", "fried lumpia", "tilapia (pan-seared)", "fried chicken (pork adobo)", "chocolate rice adobo", "fried", "pork with rice and egg", "sausage",
+    "coffee", "kape",
 ])
 def test_unclear_names_ask(foods, query):
     m = service.match(foods, query, [])

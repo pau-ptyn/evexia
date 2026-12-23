@@ -32,7 +32,8 @@ ABOUT = (
     "Filipino dishes are our own recipes, not measured and not from a published table. Ingredients are edible "
     "parts in grams: no bone, shell or peel. A dish has the summed nutrition of its raw ingredients divided by "
     "our assumed cooked weight, because cooking mostly removes water. Cooked weight includes the sauce or broth. "
-    "Fat that melts out stays in the dish unless the note says otherwise. Fried dishes list only the oil we "
+    "Fat that melts out stays in the dish, except in grilled and roasted dishes, which start from USDA cooked "
+    "meat because the fat drips off. Fried dishes list only the oil we "
     "assume is absorbed. Salt and spices are left out because they add almost no calories."
 )
 
