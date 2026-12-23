@@ -1,5 +1,4 @@
 from alembic import context
-
 from app import db
 from app.models import Base
 
