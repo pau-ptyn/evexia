@@ -144,3 +144,19 @@ def test_check_when_other_names_differ_by_over_20_percent(me, reader, other, che
 @pytest.mark.parametrize("photo", [True, False])
 def test_check_mixed_dish_only_from_a_photo(me, reader, photo):
     assert read(me, ReadFood("adobo", [], 1, 2, 3), reader=reader, photo=photo)["check"] is photo
+
+
+def test_typed_grams_are_not_widened(me, reader):
+    i = read(me, ReadFood("rice", [], 150, 150, 150), reader=reader, photo=False)
+    assert (i["grams_low"], i["grams_high"]) == (150, 150)
+    assert i["item"]["kcal"] == [135, 165]  # only the food's own 10% spread is left
+
+
+def test_typed_names_are_trusted_more(me, reader, table):
+    """A typed name is only doubted when the other food differs by over half."""
+    i = read(me, ReadFood("rice", ["fried rice"], 1, 2, 3), reader=reader, photo=False)
+    assert i["check"] is True  # 160 against 100
+    table["fried rice"].kcal = 140
+    i = read(me, ReadFood("rice", ["fried rice"], 1, 2, 3), reader=reader, photo=False)
+    assert i["check"] is False
+    assert read(me, ReadFood("rice", ["fried rice"], 1, 2, 3), reader=reader)["check"] is True

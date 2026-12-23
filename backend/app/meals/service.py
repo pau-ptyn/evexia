@@ -71,7 +71,7 @@ def _read(db: Session, user: User, ask, from_photo: bool) -> dict:
 
 
 def _read_item(db: Session, f: ReadFood, from_photo: bool) -> tuple[dict, "foods.Nutrition | None"]:
-    widen = settings().grams_widen
+    widen = settings().grams_widen if from_photo else 0  # what the user typed is not a guess
     low, high = f.grams_low * (1 - widen), f.grams_high * (1 + widen)
     m = foods.match(db, f.name, f.other_names)
     reason = _check_reason(db, m, f, from_photo)
@@ -86,9 +86,11 @@ def _read_item(db: Session, f: ReadFood, from_photo: bool) -> tuple[dict, "foods
 def _check_reason(db: Session, m: "foods.Match", f: ReadFood, from_photo: bool) -> str | None:
     if m.food is None or m.weak:
         return CHOOSE
+    # People know what they typed, so only a big difference is worth asking about.
+    allowed = (0.2 if from_photo else 0.5) * m.food.kcal
     for name in f.other_names:
         other = foods.match(db, name, [])
-        if other.food and not other.weak and abs(other.food.kcal - m.food.kcal) > 0.2 * m.food.kcal:
+        if other.food and not other.weak and abs(other.food.kcal - m.food.kcal) > allowed:
             return NAMES_DIFFER
     return MIXED if from_photo and m.food.mixed else None
 
