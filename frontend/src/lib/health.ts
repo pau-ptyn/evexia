@@ -23,7 +23,7 @@ export const NOT_ASKED = {
   level: 'beginner',
 } as const satisfies Partial<Profile>
 
-export const NO_ACCESS: Access = { calories: false, food_log: false, weight: false, plan: false, protein: false }
+export const NO_ACCESS: Access = { calories: false, food_log: false, weight: false, plan: false, protein: false, activity: false }
 
 export const WARNING = [
   'Evexia gives estimates for healthy adults 18 and older. It is not medical advice. Do not use it to lose weight if you are pregnant, breastfeeding, or have or had an eating disorder.',

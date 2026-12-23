@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { Day } from '../api/types'
 import { useMarkDone, useMoveDay, useProfile, useSaveProfile } from '../api/queries'
 import { Figure, PaintButton } from '../art'
@@ -7,8 +7,32 @@ import { amountText, stateText, titleWithTime } from '../lib/days'
 import { useWide } from './hooks'
 import { ErrorNote } from './Problem'
 
+interface WorkoutProps {
+  day: Day
+  /** The other days, to find rest days to move to. */
+  week: Day[]
+  /** Name the date in the heading. */
+  dated?: boolean
+}
+
 /** One day of the plan, with everything that can be done to it. Works on every cloth. */
-export function Workout({ day, week, dated }: { day: Day; /** The other days, to find rest days to move to. */ week: Day[]; /** Name the date in the heading. */ dated?: boolean }) {
+export function Workout(props: WorkoutProps) {
+  const box = useRef<HTMLDivElement>(null)
+  const [movedTo, setMovedTo] = useState('')
+  // The day is a rest day now, and the button that was pressed is gone.
+  const onMoved = (date: string) => {
+    setMovedTo(date)
+    box.current?.querySelector('h2')?.focus()
+  }
+  return (
+    <div ref={box}>
+      <DayPlan {...props} onMoved={onMoved} />
+      <p role="status" className="moved">{movedTo && props.day.state === 'rest' ? `Moved to ${longDate(movedTo)}` : ''}</p>
+    </div>
+  )
+}
+
+function DayPlan({ day, week, dated, onMoved }: WorkoutProps & { onMoved: (date: string) => void }) {
   const now = today()
   const wide = useWide()
   const [open, setOpen] = useState(false)
@@ -27,7 +51,7 @@ export function Workout({ day, week, dated }: { day: Day; /** The other days, to
   if (day.state === 'rest') {
     return (
       <section className="workout">
-        <h2>{dated ? heading : 'Rest day'}</h2>
+        <h2 tabIndex={-1}>{dated ? heading : 'Rest day'}</h2>
         <p className="soft">{isToday ? 'Nothing to do today. Rest is part of the plan.' : 'Rest day'}</p>
       </section>
     )
@@ -43,7 +67,7 @@ export function Workout({ day, week, dated }: { day: Day; /** The other days, to
   }
   return (
     <section className="workout">
-      <h2>{heading}</h2>
+      <h2 tabIndex={-1}>{heading}</h2>
       {dated && <p className="soft">{titleWithTime(day)}{isToday ? '' : `, ${stateText(day)}`}</p>}
       <div className="workout-body">
         {folds ? (
@@ -61,7 +85,7 @@ export function Workout({ day, week, dated }: { day: Day; /** The other days, to
         <ol>
           {day.items.map((item, i) => (
             <li key={i}>
-              <span className="how-figure"><Figure pose={item.pose} narrow size={72} mode={dated ? 'painted' : 'outline'} /></span>
+              <span className="how-figure"><Figure pose={item.pose} exercise={item.exercise} narrow size={72} mode={dated ? 'painted' : 'outline'} /></span>
               <div>
                 <h3>{item.name}</h3>
                 {item.steps.map((step) => <p key={step}>{step}</p>)}
@@ -70,7 +94,7 @@ export function Workout({ day, week, dated }: { day: Day; /** The other days, to
           ))}
         </ol>
       </details>
-      {(day.state === 'today' || day.state === 'upcoming') && <MoveDay key={day.date} day={day} week={week} />}
+      {(day.state === 'today' || day.state === 'upcoming') && <MoveDay key={day.date} day={day} week={week} onMoved={onMoved} />}
       </div>
       </>}
     </section>
@@ -104,7 +128,7 @@ function MarkDone({ day, main }: { day: Day; /** The main button of the page, as
   )
 }
 
-function MoveDay({ day, week }: { day: Day; week: Day[] }) {
+function MoveDay({ day, week, onMoved }: { day: Day; week: Day[]; onMoved: (date: string) => void }) {
   const [open, setOpen] = useState(false)
   const move = useMoveDay(day.date)
   const now = today()
@@ -117,7 +141,7 @@ function MoveDay({ day, week }: { day: Day; week: Day[] }) {
       {open && (
         <div role="group" aria-label="Choose a rest day" className="move-days">
           {free.map((d) => (
-            <PaintButton key={d.date} variant="outline" busy={move.isPending} onClick={() => move.mutate(d.date, { onSuccess: () => setOpen(false) })}>
+            <PaintButton key={d.date} variant="outline" busy={move.isPending} onClick={() => move.mutateAsync(d.date).then(() => onMoved(d.date), () => {})}>
               {shortDay(d.date)} {Number(d.date.slice(8))}
             </PaintButton>
           ))}

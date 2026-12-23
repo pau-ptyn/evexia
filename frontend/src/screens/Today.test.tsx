@@ -1,6 +1,7 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { ALL, Failure, food, mealItem, month, NOTHING, open, page, PROFILE, serve, TARGET, USER } from '../test/server'
+import { addFood, startMeal } from '../lib/draft'
 
 const WEDNESDAY = '2026-12-23'
 beforeEach(() => {
@@ -27,7 +28,7 @@ describe('Today', () => {
   test('losing: a zone to stay in, with no praise for less', async () => {
     serve({ 'GET /meals': meals, 'GET /profile': page({ profile: { ...PROFILE, goal: 'lose', goal_kg: 50 }, target: { ...TARGET, mode: 'lose', kcal: 1800, kcal_low: 1700, kcal_high: 1900 } }) })
     open('/')
-    expect(await screen.findByText('Aim to stay around 1,700 to 1,900 kcal')).toBeInTheDocument()
+    expect(await screen.findByText('Aim for 1,700 to 1,900 kcal')).toBeInTheDocument()
     expect(document.body).not.toHaveTextContent(/great|well done|left/i)
   })
 
@@ -61,7 +62,8 @@ describe('Today', () => {
     await user.click(screen.getByRole('button', { name: 'Move to another day' }))
     expect(within(screen.getByRole('group', { name: 'Choose a rest day' })).getAllByRole('button').map((b) => b.textContent)).toEqual(['Sat 26', 'Sun 27'])
     await user.click(screen.getByRole('button', { name: 'Sat 26' }))
-    expect(await screen.findByRole('heading', { name: 'Rest day' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Rest day' })).toHaveFocus()
+    expect(screen.getByText('Moved to Saturday 26 December')).toHaveAttribute('role', 'status')
     expect(api.sent(`POST /plan/${WEDNESDAY}/move`)).toEqual([{ to: '2026-12-26' }])
   })
 
@@ -119,6 +121,47 @@ describe('Today', () => {
     await waitFor(() => expect(api.sent('DELETE /meals/m1')).toHaveLength(1))
   })
 
+  test('the focus stays on the page after a meal is removed', async () => {
+    const two = { ...meals, meals: [...meals.meals, { ...meals.meals[0], id: 'm2', items: [{ ...saved, name: 'Fried egg' }] }] }
+    const api = serve({ 'GET /meals': two })
+    const user = open('/')
+    const remove = async (name: string, left: object) => {
+      await user.click(await screen.findByRole('button', { name: `Remove ${name}` }))
+      api.set('GET /meals', left)
+      await user.click(screen.getByRole('button', { name: 'Remove meal' }))
+    }
+    await user.click(await screen.findByText('2 meals today'))
+    await remove('Fried egg', meals)
+    await waitFor(() => expect(screen.getByText('1 meal today')).toHaveFocus())
+    await remove('White rice', { ...meals, meals: [] })
+    expect(await screen.findByText(/No food added today/)).toBeInTheDocument()
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveFocus())
+  })
+
+  test('a meal that is not saved yet can be opened again, and only then is there a link', async () => {
+    serve()
+    const user = open('/')
+    await screen.findByRole('heading', { level: 1 })
+    const link = () => screen.queryByRole('link', { name: 'Continue checking your meal' })
+    expect(link()).not.toBeInTheDocument()
+    act(() => startMeal('search'))
+    expect(link()).not.toBeInTheDocument()
+    act(() => addFood(food(1, 'White rice')))
+    await user.click(link()!)
+    expect(await screen.findByRole('heading', { name: 'White rice' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Back' }))
+    expect(await screen.findByRole('link', { name: 'Continue checking your meal' })).toBeInTheDocument()
+  })
+
+  test('an unsaved meal is not named to someone without a food log', async () => {
+    startMeal('search')
+    addFood(food(1, 'White rice'))
+    serve({ 'GET /profile': page({ access: { ...NOTHING, plan: true }, target: null }) })
+    open('/')
+    await screen.findByRole('heading', { level: 1 })
+    expect(screen.queryByRole('link', { name: /checking your meal/ })).not.toBeInTheDocument()
+  })
+
   test('the sample account gets a calm note, not an error', async () => {
     serve({ 'GET /auth/me': { user: { ...USER, is_demo: true } }, [`POST /plan/${WEDNESDAY}/done`]: new Failure(403, 'demo_read_only', 'This is a sample account, so changes are not saved.') })
     const user = open('/')
@@ -137,6 +180,8 @@ describe('Today', () => {
     const api = serve({ 'GET /profile': new Failure(400, 'odd', 'This did not work.') })
     const user = open('/')
     expect(await screen.findByRole('alert')).toHaveTextContent('This did not work.')
+    expect(screen.getByRole('heading', { name: 'This page did not load' })).toHaveFocus()
+    expect(document.title).toBe('This page did not load | Evexia')
     api.set('GET /profile', page({ access: ALL }))
     await user.click(screen.getByRole('button', { name: 'Try again' }))
     expect(await screen.findByRole('heading', { name: 'Wednesday 23 December' })).toBeInTheDocument()

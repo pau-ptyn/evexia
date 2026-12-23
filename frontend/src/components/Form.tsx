@@ -87,7 +87,7 @@ export function PasswordField({ label = 'Password', ...rest }: Omit<ComponentPro
   return (
     <div className="password">
       <PaintField {...rest} label={label} type={shown ? 'text' : 'password'} autoCapitalize="none" spellCheck={false} />
-      <button type="button" className="password-look" aria-pressed={shown} aria-label={`Show ${label.toLowerCase()}`} onClick={() => setShown(!shown)}>
+      <button type="button" className="password-look" aria-label={`${shown ? 'Hide' : 'Show'} ${label.toLowerCase()}`} onClick={() => setShown(!shown)}>
         {shown ? 'Hide' : 'Show'}
       </button>
     </div>

@@ -9,6 +9,8 @@ import { ErrorNote } from '../../components/Problem'
 import { passwordProblem, type Errors } from '../../lib/formErrors'
 import { saveFile } from '../../lib/native'
 import { useShowRecovery } from '../../lib/recovery'
+import { saveSteps, stepsPlace, stopAndClear } from '../../lib/steps'
+import { DeleteSteps } from './StepSettings'
 
 export function PasswordSettings() {
   const [password, setPassword] = useState('')
@@ -53,14 +55,20 @@ interface YourDataProps {
   heading?: 'h2' | 'h3'
   /** The health answers hide calories, but the file has everything. */
   caloriesHidden?: boolean
+  /** The Steps section is hidden, so the steps saved before can be deleted here. */
+  stepsHidden?: boolean
 }
 
-export function YourData({ user, heading: Heading = 'h2', caloriesHidden }: YourDataProps) {
+export function YourData({ user, heading: Heading = 'h2', caloriesHidden, stepsHidden }: YourDataProps) {
   const client = useQueryClient()
   const download = useDownload()
   const logOut = useMutation({
-    mutationFn: () => post('/auth/logout'),
-    onSuccess: () => {
+    mutationFn: async () => {
+      await saveSteps(user.id, user.steps_deleted_at ?? null).catch(() => {}) // the steps of the last few minutes
+      await post('/auth/logout')
+    },
+    onSuccess: async () => {
+      if (!user.is_demo) await stopAndClear() // the phone can hold the numbers of a real person
       forget(client, 'logged_out')
     },
   })
@@ -82,6 +90,7 @@ export function YourData({ user, heading: Heading = 'h2', caloriesHidden }: Your
         <div className="form-buttons"><PaintButton variant="outline" busy={logOut.isPending} busyLabel="Logging out" onClick={() => logOut.mutate()}>Log out</PaintButton></div>
         <ErrorNote error={logOut.error} />
       </div>
+      {stepsHidden && !user.is_demo && <div className="data-part"><DeleteSteps heading={Heading} /></div>}
       <DeleteAccount isDemo={user.is_demo} heading={Heading} />
     </>
   )
@@ -94,7 +103,8 @@ function DeleteAccount({ isDemo, heading: Heading }: { isDemo: boolean; heading:
   const client = useQueryClient()
   const remove = useMutation({
     mutationFn: () => api('/auth/me', { method: 'DELETE', body: { password } }),
-    onSuccess: () => {
+    onSuccess: async () => {
+      await stopAndClear()
       forget(client, 'deleted')
     },
   })
@@ -110,8 +120,10 @@ function DeleteAccount({ isDemo, heading: Heading }: { isDemo: boolean; heading:
         </>
       ) : (
         <PaintPanel tone="check" role="group" aria-label="Delete your account?">
-          <p><b>Delete your account and all your meals, weights and plans? This cannot be undone.</b></p>
+          <p><b>Delete your account and all your meals, weights, plans, steps and camera checks? This cannot be undone.</b></p>
           <p>Download your data first if you want to keep it.</p>
+          {/* Such a phone stops by itself only when the app is opened again. */}
+          {stepsPlace() === 'website' && <p>If your phone counts steps, turn that off in the app first.</p>}
           <Form
             fields={['password']} check={(): Errors => (password ? {} : { password: 'Enter your password to delete the account.' })}
             onSend={() => remove.mutate()} error={remove.error} busy={remove.isPending} button="Delete for good" busyLabel="Deleting"

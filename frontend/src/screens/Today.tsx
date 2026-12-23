@@ -3,13 +3,16 @@ import { Link, useLocation, useNavigate } from 'react-router'
 import { useDays, useMe, useMeals, useProfile } from '../api/queries'
 import type { Access, Nutrition, Profile, Target } from '../api/types'
 import { CameraDrawing, Frieze, LeafMeter, PaintButton, PaintPanel, Sea, WaveMeter, Wordmark } from '../art'
+import { ChecksToday } from '../components/ChecksToday'
 import { MealsToday } from '../components/MealsToday'
 import { ErrorNote, NotReady } from '../components/Problem'
 import { SettingsLink } from '../components/Shell'
+import { StepsToday } from '../components/StepsToday'
 import { Title } from '../components/Title'
 import { Workout } from '../components/Workout'
 import { addDays, longDate, today, weekOf } from '../lib/dates'
 import { friezeDay } from '../lib/days'
+import { useDrafts } from '../lib/draft'
 import { count, gramsText, kg, tens } from '../lib/numbers'
 
 const MODE = { gain: 'Gaining', lose: 'Losing', maintain: 'Keeping steady' }
@@ -24,6 +27,7 @@ export function Today() {
   const navigate = useNavigate()
   const { state } = useLocation()
   const [saved] = useState<string | undefined>(state?.saved)
+  const { meal: draft } = useDrafts()
   const me = useMe()
   const profile = useProfile()
   const access = profile.data?.access
@@ -50,11 +54,18 @@ export function Today() {
       {me.data?.is_demo && (
         <PaintPanel className="note inset"><p>This is a sample account. Look around as you like. Changes are not saved.</p></PaintPanel>
       )}
+      {access.food_log && Boolean(draft?.items.length) && (
+        <PaintPanel className="note inset"><p>One meal is not saved yet.</p><p><Link to="/check" className="note-link">Continue checking your meal</Link></p></PaintPanel>
+      )}
       {access.plan && <Frieze variant="today" days={plan.days.map((d) => friezeDay(d, date, 'no plan'))} className="today-frieze" />}
       <div className="columns">
-        {access.plan && day && <Workout day={day} week={week.days} />}
+        <div className="moving">
+          {access.plan && day && <Workout day={day} week={week.days} />}
+          {me.data && <ChecksToday user={me.data} access={access} />}
+          {me.data && <StepsToday user={me.data} access={access} />}
+        </div>
         {message && (
-          <PaintPanel className="note"><p>{message}</p>{!access.weight && <p><Link to="/settings/health">See my health answers</Link></p>}</PaintPanel>
+          <PaintPanel className="note"><p>{message}</p>{!access.weight && <p><Link to="/settings/health" className="note-link">See my health answers</Link></p>}</PaintPanel>
         )}
         {access.food_log && (
           <section className="eaten" aria-label="Food today">

@@ -26,6 +26,9 @@ describe('signed out', () => {
     const user = open('/calendar')
     await user.type(await screen.findByLabelText('Email'), 'ana@example.com')
     await user.type(screen.getByLabelText('Password'), 'wrong')
+    await user.click(screen.getByRole('button', { name: 'Show password' }))
+    expect(screen.getByLabelText('Password')).toHaveAttribute('type', 'text')
+    expect(screen.getByRole('button', { name: 'Hide password' })).not.toHaveAttribute('aria-pressed')
     await user.click(screen.getByRole('button', { name: 'Log in' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('The email or password is wrong.')
     expect(screen.getByLabelText('Email')).toHaveValue('ana@example.com')
@@ -77,8 +80,17 @@ describe('waiting', () => {
 
 test('an unknown address says so', async () => {
   serve()
-  open('/nothing')
+  const user = open('/nothing')
   expect(await screen.findByRole('heading', { name: 'This page does not exist' })).toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Go to Today' }))
+  expect(screen.getByTestId('where').textContent).toBe('/')
+})
+
+test('an unknown address leads signed-out people to the start page', async () => {
+  serve({ 'GET /auth/me': signedOut })
+  const user = open('/nothing')
+  await user.click(await screen.findByRole('button', { name: 'Go to the start page' }))
+  expect(await screen.findByRole('button', { name: 'Get started' })).toBeInTheDocument()
 })
 
 test('About hides calorie facts from people who should not see calories', async () => {
@@ -86,4 +98,13 @@ test('About hides calorie facts from people who should not see calories', async 
   open('/about')
   expect(await screen.findByRole('heading', { name: 'Exercise' })).toBeInTheDocument()
   expect(document.body).not.toHaveTextContent('kcal')
+  expect(document.body).toHaveTextContent('Stop if something hurts')
+  expect(screen.queryByRole('heading', { name: 'Steps and the camera check' })).not.toBeInTheDocument()
+})
+
+test('About explains steps and the camera check to people who can use them', async () => {
+  serve()
+  open('/about')
+  expect(await screen.findByRole('heading', { name: 'Steps and the camera check' })).toBeInTheDocument()
+  expect(document.body).toHaveTextContent('Evexia sets no step goal')
 })

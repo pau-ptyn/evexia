@@ -3,6 +3,7 @@
     python e2e/backend.py serve    start with an empty database on port 8010
     python e2e/backend.py invite   print a new sign up code
     python e2e/backend.py history EMAIL   give a user four weeks of made-up exercise, weigh-ins, meals and a report
+    python e2e/backend.py oldterms EMAIL   make a user one who agreed only to older terms
     python e2e/backend.py sample   fill the read-only sample account
 
 It runs from the backend folder. Nothing here is used outside tests.
@@ -30,14 +31,22 @@ from app import clock  # noqa: E402
 from app import db as appdb  # noqa: E402
 from app.config import settings  # noqa: E402
 
-os.environ["DATABASE_URL"] = appdb.local_url(DATABASE)
+
+
+def address(database: str) -> str:
+    """The local Postgres, or the throwaway one that GitHub starts (E2E_POSTGRES_URL, without a database name)."""
+    outside = os.environ.get("E2E_POSTGRES_URL")
+    return appdb.normalise(f"{outside}/{database}") if outside else appdb.local_url(database)
+
+
+os.environ["DATABASE_URL"] = address(DATABASE)
 settings.cache_clear()
 _began = datetime.now(UTC)
 clock.now = lambda: START + (datetime.now(UTC) - _began)
 
 
 def new_database() -> None:
-    admin = appdb.make_engine(appdb.local_url()).execution_options(isolation_level="AUTOCOMMIT")
+    admin = appdb.make_engine(address("postgres")).execution_options(isolation_level="AUTOCOMMIT")
     with admin.connect() as c:
         c.execute(text(f"DROP DATABASE IF EXISTS {DATABASE} WITH (FORCE)"))
         c.execute(text(f"CREATE DATABASE {DATABASE}"))
@@ -148,6 +157,11 @@ def main() -> None:
             from app.models import User
 
             history(s, s.scalar(select(User).where(User.email == sys.argv[2])))
+        elif what == "oldterms":
+            from app.models import User
+
+            s.scalar(select(User).where(User.email == sys.argv[2])).terms_version = "2026-01-01"
+            s.commit()
         elif what == "sample":
             sample(s)
 

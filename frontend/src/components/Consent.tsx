@@ -1,5 +1,6 @@
 import { PaintButton } from '../art'
 import { CONSENT_FACTS, useConsent } from '../lib/consent'
+import { focusTitle } from './hooks'
 import { ErrorNote } from './Problem'
 
 /** Asked once, before the first photo or typed meal. */
@@ -12,7 +13,7 @@ export function ConsentQuestion({ onByHand }: { onByHand: () => void }) {
       <p className="soft">You can change this at any time in Settings.</p>
       <ErrorNote error={consent.error} />
       <div className="form-buttons">
-        <PaintButton busy={consent.isPending} onClick={() => consent.mutate(true)}>Yes, I agree</PaintButton>
+        <PaintButton busy={consent.isPending} onClick={() => consent.mutateAsync(true).then(focusTitle, () => {})}>Yes, I agree</PaintButton>
         <PaintButton variant="outline" onClick={onByHand}>No, choose food by hand</PaintButton>
       </div>
     </div>

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useSaveProfile } from '../../api/queries'
 import type { Access, Profile, ProfilePage } from '../../api/types'
 import { PaintPanel } from '../../art'
@@ -10,15 +10,21 @@ import { BODY_FIELDS, bodyAnswers, bodyErrors, bodyFrom, EXERCISE_FIELDS, exerci
 import { asksForWeight } from '../../lib/health'
 import { targetText } from '../../lib/numbers'
 
-function Saved({ page }: { page: ProfilePage | undefined }) {
-  if (!page) return null
-  const { target, access, message } = page
+/** Always on the page, because screen readers only say what is added to a status they already know. */
+function Saved({ children }: { children: ReactNode }) {
+  return <div role="status">{children && <PaintPanel className="note"><p><b>Saved</b></p>{children}</PaintPanel>}</div>
+}
+
+function SavedPage({ page }: { page: ProfilePage | undefined }) {
   return (
-    <PaintPanel role="status" className="note">
-      <p><b>Saved</b></p>
-      {access.calories && target && <p>Your target: {targetText(target).toLowerCase()} a day. {target.reason}</p>}
-      {message && <p>{message}</p>}
-    </PaintPanel>
+    <Saved>
+      {page && (
+        <>
+          {page.access.calories && page.target && <p>Your daily target: {targetText(page.target).toLowerCase()} a day. {page.target.reason}</p>}
+          {page.message && <p>{page.message}</p>}
+        </>
+      )}
+    </Saved>
   )
 }
 
@@ -30,7 +36,7 @@ export function GoalSettings({ profile }: { profile: Profile }) {
       <Form fields={BODY_FIELDS} check={() => bodyErrors(draft)} onSend={() => save.mutate({ ...profile, ...bodyAnswers(draft) })} error={save.error} busy={save.isPending} button="Save changes">
         {(errors) => <BodyFields value={draft} errors={errors} keepsSteady={profile.goal === 'maintain'} onChange={(next) => { save.reset(); setDraft(next) }} />}
       </Form>
-      <Saved page={save.data} />
+      <SavedPage page={save.data} />
     </>
   )
 }
@@ -44,7 +50,7 @@ export function ExerciseSettings({ profile }: { profile: Profile }) {
       <Form fields={EXERCISE_FIELDS} check={() => exerciseErrors(draft)} onSend={() => save.mutate({ ...profile, ...(draft as ExerciseAnswers) })} error={save.error} busy={save.isPending} button="Save changes">
         {(errors) => <ExerciseFields value={draft} errors={errors} onChange={(next) => { save.reset(); setDraft(next) }} />}
       </Form>
-      {save.data && <PaintPanel role="status" className="note"><p><b>Saved</b></p><p>Your plan is updated from today.</p></PaintPanel>}
+      <Saved>{save.data && <p>Your plan is updated from today.</p>}</Saved>
     </>
   )
 }
@@ -76,7 +82,7 @@ export function HealthSettings({ profile, access }: { profile: Profile; access: 
           </>
         )}
       </Form>
-      <Saved page={save.data} />
+      <SavedPage page={save.data} />
     </>
   )
 }

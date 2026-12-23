@@ -1,0 +1,14 @@
+.steps { display: grid; gap: 6px; align-content: start; justify-items: start; }
+.steps > .art-meter-row, .steps > .art-steps, .steps > .note { width: 100%; }
+/* The same size as the words above the food meters. */
+.steps h2 { font-size: inherit; font-weight: inherit; }
+.steps .art-button-quiet { padding-inline: 0; }
+.steps p a { display: inline-flex; align-items: center; min-height: 44px; }
+.steps-how { padding-left: 1.2rem; margin-top: 6px; }
+.steps-how li + li { margin-top: 4px; }
+/* The page already has its own edges here. */
+.steps-terms .narrow, .steps-terms .reading { padding-inline: 0; }
+.steps-delete { padding-top: 16px; border-top: 1px solid var(--plaster-dark); }
+.data-part > .steps-delete { padding-top: 0; border-top: 0; }
+.steps-delete > [role='status']:empty { margin: 0; }
+.steps-delete > * + *, .steps-delete p + p { margin-top: 8px; }

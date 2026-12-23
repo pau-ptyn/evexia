@@ -8,15 +8,15 @@ import type { Access, Day, Food, MealItem, Profile, ProfilePage, Target, User } 
 import { Pages } from '../App'
 import { addDays, monthOf, today, weekday } from '../lib/dates'
 
-export const USER: User = { id: 'u1', email: 'ana@example.com', is_demo: false, has_profile: true, ai_consent: true }
-export const ALL: Access = { calories: true, food_log: true, weight: true, plan: true, protein: true }
+export const USER: User = { id: 'u1', email: 'ana@example.com', is_demo: false, has_profile: true, ai_consent: true, terms_ok: true }
+export const ALL: Access = { calories: true, food_log: true, weight: true, plan: true, protein: true, activity: true }
 export const PROFILE: Profile = {
   goal: 'gain', current_kg: 58, goal_kg: 64, height_cm: 170, birth_date: '1998-01-01', sex: 'male', activity: 'light', place: 'home', days_per_week: 4,
   level: 'beginner', pregnant_or_breastfeeding: false, eating_disorder: false, kidney_disease: false, other_condition: false, doctor_ok: false,
 }
 export const TARGET: Target = { starts_on: '2026-12-01', mode: 'gain', kcal: 2637, kcal_low: 2537, kcal_high: 2737, maintenance_kcal: 2337, protein_g: 93, reason: 'This is about 300 kcal a day above what we estimate keeps your weight steady.' }
 export const page = (part: Partial<ProfilePage> = {}): ProfilePage => ({ profile: PROFILE, access: ALL, target: TARGET, message: null, ...part })
-export const NOTHING: Access = { calories: false, food_log: false, weight: false, plan: false, protein: false }
+export const NOTHING: Access = { calories: false, food_log: false, weight: false, plan: false, protein: false, activity: false }
 
 export const food = (id: number, name: string, kcal = 130): Food => ({ id, name, source_label: 'USDA', kcal_100g: kcal, portions: [{ label: '1 cup', grams: 158 }] })
 export const mealItem = (f: Food, low: number, high: number): MealItem => ({
@@ -48,6 +48,9 @@ export class Failure {
 }
 export interface Call { method: string; path: string; body: any }
 
+/** A week without steps or exercise checks. */
+const quietWeek = (monday: string) => ({ days: Array.from({ length: 7 }, (_, n) => ({ date: addDays(monday, n), steps: null, checks: [] })) })
+
 /** Answers requests from a table such as { 'GET /profile': page() }. A function gets the sent body. */
 export function serve(answers: Record<string, Answer> = {}) {
   const table: Record<string, Answer> = {
@@ -66,7 +69,7 @@ export function serve(answers: Record<string, Answer> = {}) {
     const key = `${init.method ?? 'GET'} ${url.pathname.replace('/api', '')}`
     const body = typeof init.body === 'string' ? JSON.parse(init.body) : init.body
     calls.push({ method: init.method ?? 'GET', path: url.pathname.replace('/api', ''), body })
-    let answer = table[key]
+    let answer = table[key] ?? (key.startsWith('GET /activity/week/') ? quietWeek(key.slice(-10)) : undefined)
     if (typeof answer === 'function') answer = await answer(body as never, url)
     if (answer === 'offline') throw new TypeError('Failed to fetch')
     if (answer instanceof Failure) return new Response(JSON.stringify(answer.body), { status: answer.status })

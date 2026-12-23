@@ -59,7 +59,7 @@ export function WeightChart({ data, goal }: { data: WeighInPage; goal: number | 
           {goal && (
             <>
               <path d={`M${PAD.left},${y(goal)}H${width - PAD.right}`} stroke={PALETTE.inkSoft} strokeWidth={1.5} strokeDasharray="6 4" />
-              <text x={width - PAD.right} y={y(goal) + (goal === high ? 15 : -6)} textAnchor="end">{goalText}</text>
+              <text x={width - PAD.right} y={y(goal) + (goal === high ? 15 : -6)} textAnchor="end" stroke={PALETTE.plaster} strokeWidth={4} strokeLinejoin="round" paintOrder="stroke">{goalText}</text>
             </>
           )}
           {items.map((i) => <circle key={i.date} cx={x(at(i.date))} cy={y(i.kg)} r={3} fill={PALETTE.sky} stroke={PALETTE.seaL} />)}

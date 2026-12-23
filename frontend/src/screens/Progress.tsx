@@ -26,7 +26,7 @@ export function Progress() {
         {access.plan && <Week week={progress.data.week} />}
         {access.calories && target && (
           <section>
-            <h2>Your target</h2>
+            <h2>Your daily target</h2>
             <p>{targetText(target)} a day.</p>
             <p className="soft">{target.reason}</p>
           </section>

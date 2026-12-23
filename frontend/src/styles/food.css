@@ -14,7 +14,7 @@
 
 /* Check your meal */
 .check-list { padding: 6px 8px 0; }
-.items { list-style: none; padding: 0; }
+.items { container-type: inline-size; list-style: none; padding: 0; }
 .item { position: relative; isolation: isolate; display: grid; grid-template-columns: 48px minmax(0, 1fr) 96px; gap: 0 12px; align-items: start; padding: 10px 12px 2px; }
 .item > .art-patch { z-index: -1; }
 .item > svg { margin-top: 2px; }
@@ -42,6 +42,11 @@
 .check-buttons .art-button { flex: 1 1 130px; min-height: 60px; font-size: 1rem; }
 .check-buttons .art-button-main { flex-grow: 1.6; }
 .sea-error { margin-top: 12px; color: #ffd98a; font-weight: 700; }
+/* Large text: the grams get their own row. */
+@container (max-width: 16rem) {
+  .item { grid-template-columns: 48px minmax(0, 1fr); }
+  .item-grams { grid-column: 1 / -1; margin-top: 6px; }
+}
 .disclaimer { margin-top: 22px; text-align: center; }
 .check-sea { padding-top: 36px; }
 .check-page .check-note { margin: 10px 0 16px; color: var(--ink-soft); }

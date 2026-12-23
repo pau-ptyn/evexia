@@ -8,11 +8,11 @@
 
 :root {
   --edge: 20px;
-  --nav: 82px;
+  --nav: calc(62px + 1.25rem);
   --rail: 148px;
 }
 h1 { font-size: 1.5rem; }
-h1:focus, li:focus { outline: none; }
+h1:focus, h2:focus, li:focus { outline: none; }
 h2 { font-size: 1.1875rem; }
 h3 { font-size: 1.0625rem; }
 .soft { color: var(--ink-soft); }
@@ -69,7 +69,13 @@ details.reading[open] { padding-bottom: 12px; }
 /* Today */
 .columns { display: grid; gap: 22px; padding: 16px var(--edge) 0; }
 .columns > * { min-width: 0; }
+.moving { display: grid; gap: 22px; align-content: start; }
+.moving > * { min-width: 0; }
+.moving:empty { display: none; }
 .columns > .note { align-self: start; }
+.note-link { display: inline-flex; align-items: center; min-height: 44px; }
+.moved { margin-top: 6px; font-weight: 600; }
+.moved:empty { margin: 0; }
 .done-word:empty { display: none; }
 .eaten { display: grid; gap: 14px; align-content: start; }
 .workout-body { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; margin-top: 10px; flex-wrap: wrap; }
@@ -106,7 +112,7 @@ details.reading[open] { padding-bottom: 12px; }
 }
 
 /* Phones: the main action of the page stays in view above the navigation. Very low screens, such as a phone on its side, scroll instead. */
-@media (max-width: 899px) and (min-height: 560px) {
+@media (max-width: 899px) and (min-height: 35em) {
   html:has(.camera-sea) { scroll-padding-bottom: 210px; }
   html:has(.check-sea) { scroll-padding-bottom: 170px; }
   .page .camera-sea, .page .check-sea { position: sticky; z-index: 4; bottom: 0; flex: none; margin-top: auto; }

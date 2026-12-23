@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { answer, begin, PASSWORD, saveCode } from './helpers.ts'
+import { answer, backend, begin, PASSWORD, saveChecks, saveCode, visit } from './helpers.ts'
 
 async function workout(page: Page) {
   await page.getByRole('button', { name: 'Mark as done' }).click()
@@ -9,7 +9,7 @@ async function workout(page: Page) {
 test('gain: sign up, photo meal, finished workout', async ({ page }) => {
   await begin(page, 'gain')
   await expect(page.getByText(/^About 2,\d{3} kcal$/)).toBeVisible()
-  await page.getByRole('button', { name: 'Go to today' }).click()
+  await page.getByRole('button', { name: 'Go to Today' }).click()
   await expect(page.getByText('Gaining: 58.0 kg now, 64 kg goal')).toBeVisible()
 
   await page.getByRole('button', { name: 'Take a food photo' }).click()
@@ -37,9 +37,9 @@ test('gain: sign up, photo meal, finished workout', async ({ page }) => {
 
 test('lose: sign up, typed meal, finished workout', async ({ page }) => {
   await begin(page, 'lose')
-  await expect(page.getByText(/^Around [\d,]+ to [\d,]+ kcal$/)).toBeVisible()
-  await page.getByRole('button', { name: 'Go to today' }).click()
-  await expect(page.getByText(/^Aim to stay around/)).toBeVisible()
+  await expect(page.getByText(/^[\d,]+ to [\d,]+ kcal$/)).toBeVisible()
+  await page.getByRole('button', { name: 'Go to Today' }).click()
+  await expect(page.getByText(/^Aim for [\d,]+ to [\d,]+ kcal/)).toBeVisible()
 
   await page.getByRole('link', { name: 'Type it instead' }).click()
   await page.getByRole('button', { name: 'Yes, I agree' }).click()
@@ -56,14 +56,14 @@ test('lose: sign up, typed meal, finished workout', async ({ page }) => {
 test('settings: change goal, change password, delete account', async ({ page }) => {
   const NEXT = 'another long password'
   const email = await begin(page, 'gain')
-  await page.getByRole('button', { name: 'Go to today' }).click()
+  await page.getByRole('button', { name: 'Go to Today' }).click()
 
   await page.getByRole('link', { name: 'Settings' }).click()
   await page.getByRole('link', { name: /Goal and body/ }).click()
   await answer(page, /goal/, 'Lose weight')
   await page.getByLabel('Goal weight').fill('55')
   await page.getByRole('button', { name: 'Save changes' }).click()
-  await expect(page.getByText(/around [\d,]+ to [\d,]+ kcal a day/)).toBeVisible()
+  await expect(page.getByText(/Your daily target: [\d,]+ to [\d,]+ kcal a day/)).toBeVisible()
   await page.goto('/')
   await expect(page.getByText('Losing: 58.0 kg now, 55 kg goal')).toBeVisible()
 
@@ -94,4 +94,27 @@ test('settings: change goal, change password, delete account', async ({ page }) 
   await expect(page.getByText('Your account and all its data are deleted.')).toBeVisible()
   await logIn(NEXT)
   await expect(page.getByRole('alert')).toBeVisible()
+})
+
+test('somebody with older terms agrees before the camera check, and is not asked again', async ({ page }) => {
+  const email = await begin(page, 'gain')
+  await saveChecks(page)
+  backend('oldterms', email)
+  await visit(page, '/check-exercise')
+  const question = page.getByRole('heading', { name: 'The terms have changed' })
+  await expect(question).toBeVisible()
+  await expect(page.getByLabel('Plank', { exact: true })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Not now' }).click()
+  await expect(page).toHaveURL(/\/$/)
+  await expect(page.getByText('12 squats')).toBeVisible() // what was saved before is still there
+
+  await visit(page, '/check-exercise')
+  await page.getByRole('button', { name: 'Agree' }).click()
+  await expect(page.getByText('Please tick this box, or choose Not now.')).toBeVisible()
+  await page.getByLabel('I agree to the terms and the privacy notice').check({ force: true })
+  await page.getByRole('button', { name: 'Agree' }).click()
+  await expect(page.getByLabel('Plank', { exact: true })).toBeAttached()
+  await expect(question).toHaveCount(0)
+  await visit(page, '/check-exercise')
+  await expect(page.getByLabel('Plank', { exact: true })).toBeAttached()
 })

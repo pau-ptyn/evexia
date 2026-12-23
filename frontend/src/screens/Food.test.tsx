@@ -36,6 +36,7 @@ describe('permission', () => {
     expect(screen.queryByRole('button', { name: 'Open the camera' })).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Yes, I agree' }))
     expect(await screen.findByRole('button', { name: 'Open the camera' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Food photo' })).toHaveFocus()
     expect(api.sent('POST /auth/ai-consent')).toEqual([{ agree: true }])
   })
   test('saying no leads to search', async () => {
@@ -56,6 +57,22 @@ describe('photo', () => {
     expect(screen.getByTestId('album')).not.toHaveAttribute('capture')
     expect(screen.getByTestId('album')).toHaveAttribute('accept', 'image/*')
   })
+  test('says what to do when the app gets no photo, because Android does not say why', async () => {
+    vi.stubGlobal('Capacitor', { isNativePlatform: () => true, Plugins: {} })
+    serve()
+    const user = open('/photo')
+    fireEvent(await screen.findByTestId('camera'), new Event('cancel', { bubbles: true }))
+    expect(screen.getByText(/If the camera did not open, allow it/)).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Open the camera' }))
+    expect(screen.queryByText(/did not open/)).not.toBeInTheDocument()
+    vi.unstubAllGlobals()
+  })
+  test('says nothing about Android on the website', async () => {
+    serve()
+    open('/photo')
+    fireEvent(await screen.findByTestId('camera'), new Event('cancel', { bubbles: true }))
+    expect(screen.queryByText(/did not open/)).not.toBeInTheDocument()
+  })
   test('is sent with the hint, and a failure keeps both', async () => {
     URL.createObjectURL = () => 'blob:x'
     URL.revokeObjectURL = () => {}
@@ -65,6 +82,7 @@ describe('photo', () => {
     await user.type(screen.getByLabelText(/What is it/), 'adobo')
     await user.click(screen.getByRole('button', { name: 'Read this photo' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('busy')
+    expect(screen.getByRole('heading', { name: 'Food photo' })).toHaveFocus()
     expect(screen.getByLabelText(/What is it/)).toHaveValue('adobo')
     expect(api.sent('POST /meals/read-photo')[0].get('hint')).toBe('adobo')
     api.set('POST /meals/read-photo', read)
@@ -141,7 +159,65 @@ describe('typed meal', () => {
   })
 })
 
+describe('an answer that comes after the person left', () => {
+  const late = async (path: string, key: string) => {
+    let finish: (answer: unknown) => void = () => {}
+    const api = serve({ [key]: () => new Promise((done) => (finish = done)), 'GET /foods': { items: [PORK] }, 'POST /meals/preview': preview })
+    const user = open(path)
+    const answer = async () => {
+      finish(read)
+      await new Promise((done) => setTimeout(done, 50))
+    }
+    return { api, user, answer }
+  }
+
+  test('typed: does not replace the meal chosen by hand', async () => {
+    const { user, answer } = await late('/type', 'POST /meals/read-text')
+    await user.type(await screen.findByLabelText('What did you eat?'), 'rice')
+    await user.click(screen.getByRole('button', { name: 'Read my meal' }))
+    await user.click(screen.getByRole('button', { name: 'Search for a food instead' }))
+    await user.type(await screen.findByLabelText('Search for a food to add'), 'pork')
+    await user.click(await screen.findByRole('button', { name: /Pork adobo/ }))
+    await answer()
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(['Pork adobo'])
+  })
+
+  test('photo: does not open the meal after Back', async () => {
+    URL.createObjectURL = () => 'blob:x'
+    URL.revokeObjectURL = () => {}
+    const { api, user, answer } = await late('/photo', 'POST /meals/read-photo')
+    await user.upload(await screen.findByTestId('album'), new File(['x'], 'meal.heic', { type: 'image/heic' }))
+    await user.click(screen.getByRole('button', { name: 'Read this photo' }))
+    await waitFor(() => expect(api.sent('POST /meals/read-photo')).toHaveLength(1))
+    await user.click(screen.getByRole('button', { name: 'Back' }))
+    await waitFor(() => expect(screen.getByTestId('where').textContent).toBe('/'))
+    await answer()
+    expect(screen.getByTestId('where').textContent).toBe('/')
+    expect(JSON.parse(sessionStorage.getItem('evexia-draft') ?? '{}').meal ?? null).toBeNull()
+  })
+})
+
 describe('check your meal', () => {
+  test('the empty cloth is not shown while the first food is searched', async () => {
+    serve({ 'GET /foods': { items: [RICE] }, 'POST /meals/preview': preview })
+    const user = open('/type')
+    await user.click(await screen.findByRole('button', { name: 'Search for a food instead' }))
+    await user.type(await screen.findByLabelText('Search for a food to add'), 'rice')
+    expect(document.querySelector('.check-sea')).not.toBeInTheDocument()
+    await user.click(await screen.findByRole('button', { name: /White rice/ }))
+    expect(document.querySelector('.check-sea')).toBeInTheDocument()
+  })
+
+  test('portions with the same name are all shown, without a warning', async () => {
+    const warn = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const twice = { ...RICE, portions: [{ label: '1 piece', grams: 40 }, { label: '1 piece', grams: 60 }] }
+    const { user } = await typed({ 'POST /meals/read-text': { ...read, items: [{ ...read.items[0], item: mealItem(twice, 100, 200) }] } })
+    await user.click(screen.getByRole('button', { name: 'Change White rice' }))
+    expect(screen.getAllByRole('button', { name: /^1 piece/ })).toHaveLength(2)
+    expect(warn).not.toHaveBeenCalled()
+    warn.mockRestore()
+  })
+
   test('sends the range for an untouched item, and an exact number once typed', async () => {
     const { api, user } = await typed()
     expect(screen.getByText('330 to 660 kcal')).toBeInTheDocument()
@@ -234,6 +310,7 @@ describe('check your meal', () => {
   test('a food we do not know must be chosen or removed', async () => {
     const unknown = { ...read.items[0], read_name: 'blorp', item: null, check: true, check_reason: 'Choose the food', choices: [] }
     const { api, user } = await typed({ 'POST /meals/read-text': { ...read, items: [read.items[0], unknown] } })
+    expect(screen.getByLabelText('Search for the food')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Save meal' }))
     expect(screen.getByRole('alert')).toHaveTextContent('Choose the food for "blorp", or remove it.')
     expect(api.sent('POST /meals')).toHaveLength(0)

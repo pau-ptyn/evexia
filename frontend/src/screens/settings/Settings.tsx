@@ -8,11 +8,13 @@ import { Chosen } from '../../components/Form'
 import { NotReady } from '../../components/Problem'
 import { Title } from '../../components/Title'
 import { NO_ACCESS } from '../../lib/health'
+import { useStepsLine } from '../../lib/steps'
 import { gramsText } from '../../lib/numbers'
 import { NotFound } from '../NotFound'
 import { PasswordSettings, YourData } from './AccountSettings'
 import { ExerciseSettings, GoalSettings, HealthSettings } from './ProfileSettings'
 import { PhotoSettings, TelegramSettings } from './SharingSettings'
+import { StepSettings } from './StepSettings'
 
 interface Section {
   path: string
@@ -29,15 +31,16 @@ function goalText(p: Profile) {
 }
 
 /** Sections that do not fit the health answers are left out completely. */
-function sectionsFor(user: User, profile: Profile | null, access: Access, telegram: string, wide: boolean): Section[] {
+function sectionsFor(user: User, profile: Profile | null, access: Access, telegram: string, steps: string, wide: boolean): Section[] {
   const list: Section[] = []
   if (profile && access.weight) list.push({ path: 'goal', name: 'Goal and body', now: goalText(profile), page: <GoalSettings profile={profile} /> })
   if (profile && access.plan) list.push({ path: 'exercise', name: 'Exercise', now: `${PLACE[profile.place]}, ${profile.days_per_week} days a week`, page: <ExerciseSettings profile={profile} /> })
+  if (access.activity) list.push({ path: 'steps', name: 'Steps', now: steps, page: <StepSettings user={user} /> })
   if (profile) list.push({ path: 'health', name: 'Health answers', now: 'What Evexia may show you', page: <HealthSettings profile={profile} access={access} /> })
   list.push({ path: 'telegram', name: 'Telegram', now: telegram, page: <TelegramSettings access={access} /> })
   if (access.food_log) list.push({ path: 'photos', name: 'Photo and text permission', now: user.ai_consent ? 'On' : 'Off', page: <PhotoSettings user={user} /> })
   list.push({ path: 'password', name: 'Password', now: 'Change it and get a new recovery code', page: <PasswordSettings /> })
-  list.push({ path: 'data', name: 'Your data', now: 'Download, log out or delete', page: <YourData user={user} heading={wide ? 'h3' : 'h2'} caloriesHidden={Boolean(profile) && !access.calories} /> })
+  list.push({ path: 'data', name: 'Your data', now: 'Download, log out or delete', page: <YourData user={user} heading={wide ? 'h3' : 'h2'} caloriesHidden={Boolean(profile) && !access.calories} stepsHidden={!access.activity} /> })
   return list
 }
 
@@ -48,13 +51,14 @@ export function Settings() {
   const me = useMe()
   const page = useProfile()
   const telegram = useTelegram()
+  const steps = useStepsLine()
   if (!me.data || !page.data) return <NotReady of={[page]} />
   const { profile } = page.data
   const access = profile ? page.data.access : NO_ACCESS
   const linked = !telegram.data ? 'Reminders and a weekly report' : !telegram.data.available ? 'Not set up yet' : telegram.data.linked ? 'Linked' : 'Not linked'
-  const sections = sectionsFor(me.data, profile, access, linked, wide)
+  const sections = sectionsFor(me.data, profile, access, linked, steps, wide)
   const open = sections.find((s) => s.path === section) ?? (wide && !section ? sections[0] : undefined)
-  if (section && !open) return section === 'goal' || section === 'exercise' || section === 'photos' ? <NotForYou message={page.data.message} /> : <NotFound />
+  if (section && !open) return section === 'goal' || section === 'exercise' || section === 'steps' || section === 'photos' ? <NotForYou message={page.data.message} /> : <NotFound />
   const both = wide || !section
   return (
     <div className="page settings">

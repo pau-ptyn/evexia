@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, test, vi } from 'vitest'
 import { editStart } from '../lib/start'
-import { TERMS } from '../lib/terms'
+import { TERMS, versionText } from '../lib/terms'
 import { Failure, NOTHING, open, page, serve, USER, type Answer } from '../test/server'
 
 type U = ReturnType<typeof open>
@@ -92,7 +92,7 @@ describe('start, in order', () => {
     expect(await screen.findByText('Step 1 of 4')).toBeInTheDocument()
     await goal(user)
     expect(screen.getByText('Step 2 of 4')).toBeInTheDocument()
-    expect(screen.getByText('Your answers stay on this phone until you make an account.')).toBeInTheDocument()
+    expect(screen.getByText('Your answers stay on this device until you make an account.')).toBeInTheDocument()
     await health(user)
     await body(user)
     expect(screen.getByText('Step 4 of 4')).toBeInTheDocument()
@@ -233,7 +233,7 @@ describe('terms', () => {
     const user = open('/start')
     await choices(user)
     await title('Terms and privacy')
-    expect(screen.getByText('Version 23 December 2026')).toBeInTheDocument()
+    expect(screen.getByText(versionText)).toBeInTheDocument()
     expect(screen.getByLabelText('I am 18 or older')).not.toBeChecked()
     await user.click(screen.getByLabelText('I am 18 or older'))
     await press(user, 'Continue')

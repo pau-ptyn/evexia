@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { cleanup, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, test, vi } from 'vitest'
 import { Failure, NOTHING, open, page, PROFILE, serve, TARGET, USER } from '../../test/server'
 
@@ -10,7 +10,7 @@ describe('Settings', () => {
     open('/settings')
     const nav = await screen.findByRole('navigation', { name: 'Settings' })
     expect(within(nav).getAllByRole('link').map((l) => l.querySelector('b')!.textContent)).toEqual([
-      'Goal and body', 'Exercise', 'Health answers', 'Telegram', 'Photo and text permission', 'Password', 'Your data', 'About the estimates', 'Terms and privacy',
+      'Goal and body', 'Exercise', 'Steps', 'Health answers', 'Telegram', 'Photo and text permission', 'Password', 'Your data', 'About the estimates', 'Terms and privacy',
     ])
   })
 
@@ -29,7 +29,7 @@ describe('Settings', () => {
     await user.clear(screen.getByLabelText('Goal weight'))
     await user.type(screen.getByLabelText('Goal weight'), '54')
     await user.click(screen.getByRole('button', { name: 'Save changes' }))
-    expect(await screen.findByText(/around 1,800 to 2,000 kcal a day/)).toBeInTheDocument()
+    expect(await screen.findByText(/Your daily target: 1,800 to 2,000 kcal a day/)).toBeInTheDocument()
     expect(api.sent('PUT /profile')).toEqual([{ ...PROFILE, goal: 'lose', goal_kg: 54 }])
   })
 
@@ -92,10 +92,14 @@ describe('Settings', () => {
     expect(await screen.findByText(/weekly report, just after midnight on Monday, with food, exercise, your average weight/)).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Link Telegram' }))
     expect(await screen.findByRole('link', { name: /Open Telegram/ })).toHaveAttribute('href', 'https://t.me/x?start=1')
+    expect(screen.getByRole('link', { name: /Open Telegram/ })).toHaveFocus()
     api.set('GET /telegram', { linked: true, available: true })
     await user.click(screen.getByRole('button', { name: 'I pressed Start' }))
-    await user.click(await screen.findByRole('button', { name: 'Unlink Telegram' }))
+    const unlink = await screen.findByRole('button', { name: 'Unlink Telegram' })
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveFocus())
+    await user.click(unlink)
     expect(await screen.findByRole('button', { name: 'Link Telegram' })).toBeInTheDocument()
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveFocus())
   })
 
   test('Telegram that is not set up has nothing to press', async () => {
@@ -153,6 +157,58 @@ describe('Settings', () => {
     await waitFor(() => expect(share).toHaveBeenCalledOnce())
     expect(await screen.findByRole('button', { name: 'Download my data' })).toBeEnabled()
     expect(screen.queryByText('Downloaded')).not.toBeInTheDocument()
+  })
+
+  test('hidden steps can still be deleted', async () => {
+    const api = serve({ 'GET /profile': page({ access: { ...NOTHING, plan: true }, target: null }) })
+    const user = open('/settings/data')
+    await user.click(await screen.findByRole('button', { name: 'Delete my steps' }))
+    await user.click(screen.getByRole('button', { name: 'Delete for good' }))
+    expect(await screen.findByText('Deleted')).toBeInTheDocument()
+    expect(api.sent('DELETE /activity/steps')).toHaveLength(1)
+  })
+
+  test('"Your data" has no second place to delete steps, and none for the sample account', async () => {
+    const api = serve()
+    open('/settings/data')
+    expect(await screen.findByRole('button', { name: 'Delete my account' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Delete my steps' })).not.toBeInTheDocument()
+    cleanup()
+    api.set('GET /auth/me', { user: { ...USER, is_demo: true } })
+    api.set('GET /profile', page({ access: { ...NOTHING, plan: true }, target: null }))
+    open('/settings/data')
+    expect(await screen.findByText('The sample account cannot be deleted.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Delete my steps' })).not.toBeInTheDocument()
+  })
+
+  function phone() {
+    const Steps = {
+      status: async () => ({ supported: true, allowed: true, on: false }), days: async () => ({ days: [] }), stop: async () => {}, clear: vi.fn(async () => {}),
+      addListener: () => ({ remove: async () => {} }),
+    }
+    vi.stubGlobal('Capacitor', { isNativePlatform: () => true, Plugins: { Steps, App: { addListener: () => ({ remove: async () => {} }) } } })
+    return Steps
+  }
+
+  test.each([true, false])('the question before deleting the account names everything (app: %s)', async (inApp) => {
+    if (inApp) phone()
+    serve()
+    const user = open('/settings/data')
+    await user.click(await screen.findByRole('button', { name: 'Delete my account' }))
+    expect(screen.getByText('Delete your account and all your meals, weights, plans, steps and camera checks? This cannot be undone.')).toBeInTheDocument()
+    expect(screen.queryAllByText('If your phone counts steps, turn that off in the app first.')).toHaveLength(inApp ? 0 : 1)
+  })
+
+  test.each([true, false])('log out clears the phone, but not after the sample account (sample: %s)', async (is_demo) => {
+    localStorage.setItem('evexia-steps-owner', is_demo ? 'real' : USER.id)
+    const Steps = phone()
+    serve({ 'GET /auth/me': { user: { ...USER, is_demo } } })
+    const user = open('/settings/data')
+    await user.click(await screen.findByRole('button', { name: 'Log out' }))
+    expect(await screen.findByRole('button', { name: 'Try the sample account' })).toBeInTheDocument()
+    expect(Steps.clear).toHaveBeenCalledTimes(is_demo ? 0 : 1)
+    expect(localStorage.getItem('evexia-steps-owner')).toBe(is_demo ? 'real' : null)
+    localStorage.clear()
   })
 
   test('log out returns to the start page', async () => {

@@ -8,6 +8,10 @@ export interface User {
   is_demo: boolean
   has_profile: boolean
   ai_consent: boolean
+  /** False when the terms changed after this person agreed. */
+  terms_ok: boolean
+  /** When this person last deleted all their steps. Empty: never. Send it back as it is, it is compared exactly. */
+  steps_deleted_at?: string | null
 }
 
 export interface UserAndCode {
@@ -41,6 +45,8 @@ export interface Access {
   weight: boolean
   plan: boolean
   protein: boolean
+  /** Steps and the exercise check. */
+  activity: boolean
 }
 
 export interface Target {
@@ -131,6 +137,8 @@ export interface SavedMeal {
 }
 
 export interface PlanItem {
+  /** Id of the exercise. */
+  exercise?: string
   name: string
   sets: number | null
   reps: number | null

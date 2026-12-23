@@ -6,9 +6,11 @@ import { useMe, useProfile } from '../api/queries'
 import type { ReadResult } from '../api/types'
 import { CameraDrawing, LoadingScreen, PaintButton, PaintField, PaintPanel, PlateDrawing } from '../art'
 import { ConsentQuestion } from '../components/Consent'
+import { focusTitle } from '../components/hooks'
 import { ErrorNote, NotReady } from '../components/Problem'
 import { Title } from '../components/Title'
 import { setText, startMeal, useDrafts } from '../lib/draft'
+import { isApp } from '../lib/native'
 import { shrink } from '../lib/photo'
 
 const MAX_HINT = 100
@@ -48,6 +50,21 @@ function PhotoForm({ byHand }: { byHand: () => void }) {
   const [photoNumber, setPhotoNumber] = useState(0)
   const [opening, setOpening] = useState(false)
   const [failed, setFailed] = useState(false)
+  /** The camera gave no photo. In the app this also happens, without a word, when Android does not allow the camera. */
+  const [noPhoto, setNoPhoto] = useState(false)
+  const cameraInput = useCallback((input: HTMLInputElement) => {
+    camera.current = input
+    const onCancel = () => setNoPhoto(isApp())
+    input.addEventListener('cancel', onCancel) // React has no onCancel for inputs
+    return () => {
+      camera.current = null
+      input.removeEventListener('cancel', onCancel)
+    }
+  }, [])
+  const openCamera = () => {
+    setNoPhoto(false)
+    camera.current?.click()
+  }
   /** The number of the newest choice. A slower, older one is ignored. */
   const latest = useRef(0)
   const [hint, setHint] = useState('')
@@ -59,11 +76,17 @@ function PhotoForm({ byHand }: { byHand: () => void }) {
       if (hint.trim()) form.append('hint', hint.trim())
       return api<ReadResult>('/meals/read-photo', { method: 'POST', body: form })
     },
-    onSuccess: (result) => {
-      startMeal('photo', result.items)
-      navigate('/check', { replace: true })
-    },
   })
+  const send = (photo: File) => {
+    focusTitle() // the whole form makes room for the waiting picture
+    read.mutate(photo, {
+      // Given here and not above, so an answer that comes after the person left does nothing.
+      onSuccess: (result) => {
+        startMeal('photo', result.items)
+        navigate('/check', { replace: true })
+      },
+    })
+  }
   const choose = async (e: ChangeEvent<HTMLInputElement>) => {
     const input = e.target
     const chosen = input.files?.[0]
@@ -72,6 +95,7 @@ function PhotoForm({ byHand }: { byHand: () => void }) {
     read.reset()
     setOpening(true)
     setFailed(false)
+    setNoPhoto(false)
     // Android lends the photo only for a short time, so the preview and the upload use a copy.
     const copy = await chosen.arrayBuffer().then((bytes) => new File([bytes], chosen.name, { type: chosen.type, lastModified: chosen.lastModified }), () => null)
     if (mine !== latest.current) return
@@ -84,26 +108,27 @@ function PhotoForm({ byHand }: { byHand: () => void }) {
   if (read.isPending) return <LoadingScreen className="in-page" message="Reading your photo. This can take up to 30 seconds." />
   return (
     <div className="photo-columns">
-      {file ? <Preview key={photoNumber} file={file} /> : <PlateDrawing foods={[]} label="Drawing of an empty plate" />}
+      {file ? <Preview key={photoNumber} file={file} /> : <PlateDrawing foods={[]} label="" />}
       <div className="narrow stack">
-        <input ref={camera} type="file" accept="image/*" capture="environment" hidden data-testid="camera" onChange={choose} />
+        <input ref={cameraInput} type="file" accept="image/*" capture="environment" hidden data-testid="camera" onChange={choose} />
         <input ref={album} type="file" accept="image/*" hidden data-testid="album" onChange={choose} />
         <p role="status" className="photo-status">{opening && !file ? 'Opening your photo' : ''}</p>
+        {noPhoto && <p role="alert"><b>No photo was taken.</b> If the camera did not open, allow it in your phone's settings: Apps, Evexia, Permissions. You can also choose a photo.</p>}
         {failed && <p role="alert"><b>We could not open this photo. Please choose it again.</b></p>}
         {file ? (
           <>
             <PaintField label="What is it? (you can skip this)" help="A dish name helps, such as chicken adobo." maxLength={MAX_HINT} value={hint} onChange={(e) => setHint(e.target.value)} />
             <ErrorNote error={read.error} />
-            <PaintButton size="big" full busy={opening} busyLabel="Opening your photo" onClick={() => read.mutate(file)}>Read this photo</PaintButton>
+            <PaintButton size="big" full busy={opening} busyLabel="Opening your photo" onClick={() => send(file)}>Read this photo</PaintButton>
             <div className="form-buttons">
-              <PaintButton variant="outline" onClick={() => camera.current?.click()}>Take another</PaintButton>
+              <PaintButton variant="outline" onClick={openCamera}>Take another</PaintButton>
               <PaintButton variant="outline" onClick={() => album.current?.click()}>Choose another</PaintButton>
             </div>
           </>
         ) : (
           <>
             <p>Take the photo from above, with the whole plate in it.</p>
-            <PaintButton size="big" full drawing={<CameraDrawing />} onClick={() => camera.current?.click()}>Open the camera</PaintButton>
+            <PaintButton size="big" full drawing={<CameraDrawing />} onClick={openCamera}>Open the camera</PaintButton>
             <PaintButton variant="outline" full onClick={() => album.current?.click()}>Choose a photo</PaintButton>
           </>
         )}
@@ -132,20 +157,22 @@ function TypeForm({ byHand }: { byHand: () => void }) {
   const navigate = useNavigate()
   const { text } = useDrafts()
   const [empty, setEmpty] = useState(false)
-  const read = useMutation({
-    mutationFn: (words: string) => post<ReadResult>('/meals/read-text', { text: words }),
-    onSuccess: (result) => {
-      startMeal('text', result.items)
-      navigate('/check')
-    },
-  })
+  const read = useMutation({ mutationFn: (words: string) => post<ReadResult>('/meals/read-text', { text: words }) })
+  const send = (words: string) =>
+    read.mutate(words, {
+      // Given here and not above, so an answer that comes after the person left does nothing.
+      onSuccess: (result) => {
+        startMeal('text', result.items)
+        navigate('/check')
+      },
+    })
   return (
     <form
       className="narrow stack"
       onSubmit={(e) => {
         e.preventDefault()
         setEmpty(!text.trim())
-        if (text.trim() && !read.isPending) read.mutate(text.trim())
+        if (text.trim() && !read.isPending) send(text.trim())
       }}
     >
       <PaintField

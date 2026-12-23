@@ -3,6 +3,7 @@ import type { UseQueryResult } from '@tanstack/react-query'
 import { ApiError, isSignedOut } from '../api/client'
 import { Figure, LoadingScreen, PaintButton, PaintPanel } from '../art'
 import { useSlow } from './hooks'
+import { Title } from './Title'
 
 const SOMETHING = 'Something went wrong. Please try again.'
 const textOf = (e: unknown) => (e instanceof ApiError ? e.message : SOMETHING)
@@ -32,9 +33,9 @@ export function NotReady({ of }: { of: Query[] }) {
   return (
     <div className="center-page">
       <Figure pose="rest" mode="outline" size={150} />
-      <div role="alert">
-        <h1>This page did not load</h1>
-        <p>{textOf(failed.error)}</p>
+      <div>
+        <Title>This page did not load</Title>
+        <p role="alert">{textOf(failed.error)}</p>
       </div>
       <PaintButton onClick={() => of.forEach((q) => q.error && q.refetch())}>Try again</PaintButton>
     </div>

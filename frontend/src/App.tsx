@@ -7,11 +7,13 @@ import { Opening } from './components/Opening'
 import { NotReady } from './components/Problem'
 import { RecoveryGate } from './components/Recovery'
 import { Shell } from './components/Shell'
+import { useStepSync } from './lib/steps'
 import { About } from './screens/About'
 import { Forgot, LogIn, Reset, SignUp, Welcome } from './screens/Account'
 import { FoodPhoto, TypeMeal } from './screens/AddFood'
 import { Calendar } from './screens/Calendar'
 import { CheckMeal } from './screens/CheckMeal'
+import { CheckReps } from './screens/CheckReps'
 import { NotFound } from './screens/NotFound'
 import { Progress } from './screens/Progress'
 import { Settings } from './screens/settings/Settings'
@@ -25,6 +27,7 @@ function SignedIn({ needsSetup }: { needsSetup?: boolean }) {
   const me = useMe()
   const client = useQueryClient()
   const { pathname } = useLocation()
+  useStepSync()
   if (me.data === undefined) return <Wall><NotReady of={[me]} /></Wall>
   const left = client.getQueryData<Left>(['left'])
   if (me.data === null && left) return left === 'deleted' ? <Navigate to="/login" replace state={{ gone: true }} /> : <Navigate to="/welcome" replace />
@@ -81,6 +84,7 @@ export function Pages() {
             <Route path="/photo" element={<FoodPhoto />} />
             <Route path="/type" element={<TypeMeal />} />
             <Route path="/check" element={<CheckMeal />} />
+            <Route path="/check-exercise" element={<CheckReps />} />
           </Route>
         </Route>
         <Route path="/terms" element={<Terms />} />

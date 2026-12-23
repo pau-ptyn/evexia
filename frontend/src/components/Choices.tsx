@@ -93,7 +93,7 @@ export function Choices({ user, onDone, error = null, onMove }: ChoicesProps) {
       {step === 'health' && (
         <>
           <Title note={note}>Your health</Title>
-          {!user && <p>Your answers stay on this phone until you make an account.</p>}
+          {!user && <p>Your answers stay on this device until you make an account.</p>}
           <details className="reading"><summary>Who Evexia is for</summary>{WARNING.map((t) => <p key={t}>{t}</p>)}</details>
           <Form key={step} {...form}>{(errors) => <HealthFields value={start.health} onChange={(health) => editStart({ health })} errors={errors} />}</Form>
         </>

@@ -124,7 +124,7 @@ function Check({ meal, access, onLeave }: { meal: MealDraft; access: Access; onL
         )}
       </div>
       <p className="disclaimer check-note">Estimate only, not medical advice.</p>
-      <Sea className="page-sea check-sea">
+      {(items.length > 0 || !adding) && <Sea className="page-sea check-sea">
         {items.length > 0 && (
           <dl className="total" aria-live="polite">
             {access.calories && <div><dt>Total</dt><dd className="total-kcal">{complete ? kcalText(total('kcal')) : waiting}</dd></div>}
@@ -137,7 +137,7 @@ function Check({ meal, access, onLeave }: { meal: MealDraft; access: Access; onL
           {items.length > 0 && <PaintButton busy={save.isPending} busyLabel="Saving" onClick={press}>Save meal</PaintButton>}
           {!adding && <PaintButton autoFocus={closed} variant="outline" onClick={() => setAdding(true)}>Add a food</PaintButton>}
         </div>
-      </Sea>
+      </Sea>}
     </div>
   )
 }
@@ -190,8 +190,8 @@ function Item({ item, numbers, access }: { item: DraftItem; numbers: MealItem | 
         <div className="item-open">
           {item.food && item.food.portions.length > 0 && (
             <div className="portions" role="group" aria-label="Common amounts">
-              {item.food.portions.map((p) => (
-                <PaintButton key={p.label} variant="outline" onClick={() => editItem(item.key, { typed: String(p.grams) })}>{p.label}, {gramsText(p.grams)} g</PaintButton>
+              {item.food.portions.map((p, n) => (
+                <PaintButton key={n /* two portions can have the same name */} variant="outline" onClick={() => editItem(item.key, { typed: String(p.grams) })}>{p.label}, {gramsText(p.grams)} g</PaintButton>
               ))}
             </div>
           )}
@@ -205,7 +205,7 @@ function Item({ item, numbers, access }: { item: DraftItem; numbers: MealItem | 
             </>
           )}
           <FoodSearch
-            showCalories={access.calories} label="Search for another food"
+            showCalories={access.calories} label={item.food ? 'Search for another food' : 'Search for the food'}
             onChoose={(food) => settle(() => chooseFood(item.key, food))}
           />
         </div>

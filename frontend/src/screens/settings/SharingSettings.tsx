@@ -3,6 +3,7 @@ import { api, post } from '../../api/client'
 import { useTelegram } from '../../api/queries'
 import type { Access, TelegramStatus, User } from '../../api/types'
 import { PaintButton } from '../../art'
+import { focusTitle } from '../../components/hooks'
 import { ErrorNote } from '../../components/Problem'
 import { CONSENT_FACTS, useConsent } from '../../lib/consent'
 
@@ -21,6 +22,9 @@ export function PhotoSettings({ user }: { user: User }) {
   )
 }
 
+/** The link takes the place of the button that was pressed. */
+const takeFocus = (link: HTMLAnchorElement | null) => link?.focus()
+
 export function TelegramSettings({ access }: { access: Access }) {
   const client = useQueryClient()
   const status = useTelegram()
@@ -30,6 +34,7 @@ export function TelegramSettings({ access }: { access: Access }) {
     onSuccess: () => {
       link.reset()
       client.setQueryData<TelegramStatus>(['telegram'], (s) => s && { ...s, linked: false })
+      focusTitle()
     },
   })
   if (status.error && !status.data) {
@@ -58,9 +63,9 @@ export function TelegramSettings({ access }: { access: Access }) {
         <div className="form-buttons"><PaintButton variant="outline" busy={unlink.isPending} onClick={() => unlink.mutate()}>Unlink Telegram</PaintButton></div>
       ) : link.data ? (
         <>
-          <p><a href={link.data.url} target="_blank" rel="noreferrer" className="big-link">Open Telegram and press Start</a></p>
+          <p><a ref={takeFocus} href={link.data.url} target="_blank" rel="noreferrer" className="big-link">Open Telegram and press Start</a></p>
           <p className="soft">This link works once, for 15 minutes.</p>
-          <div className="form-buttons"><PaintButton variant="outline" busy={status.isFetching} busyLabel="Checking" onClick={() => status.refetch()}>I pressed Start</PaintButton></div>
+          <div className="form-buttons"><PaintButton variant="outline" busy={status.isFetching} busyLabel="Checking" onClick={() => status.refetch().then((s) => s.data?.linked && focusTitle())}>I pressed Start</PaintButton></div>
         </>
       ) : (
         <div className="form-buttons"><PaintButton busy={link.isPending} onClick={() => link.mutate()}>Link Telegram</PaintButton></div>

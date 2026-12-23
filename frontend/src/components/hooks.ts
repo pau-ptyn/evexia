@@ -61,6 +61,9 @@ export const useWide = () =>
     () => window.matchMedia?.(WIDE).matches ?? false,
   )
 
+/** For when the button that had the focus goes away. Without this, the next Tab would start at the top of the page. */
+export const focusTitle = () => document.querySelector('h1')?.focus()
+
 /** Moves focus to the first wrong field each time `errors` changes. Put the ref on the form. */
 export function useFocusFirstError(errors: object | null | undefined) {
   const form = useRef<HTMLFormElement>(null)

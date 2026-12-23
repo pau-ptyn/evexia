@@ -2,6 +2,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest'
 import type { ReadItem } from '../api/types'
 import { food, mealItem } from '../test/server'
 import { answerHealth, bodyErrors, healthAnswers, healthErrors, NO_ANSWERS, NO_BODY } from './answers'
+import { CONSENT_FACTS } from './consent'
 import { addMonths, today, weekday, weekOf, weekTitle } from './dates'
 import { amountOf, editItem, startMeal, toRequest, useDrafts, uuid } from './draft'
 import { foodKind } from './foodKind'
@@ -9,7 +10,7 @@ import { asksForExercise, asksForWeight } from './health'
 import { kcalText, rangeText, readNumber, targetText } from './numbers'
 import { fit, shrink } from './photo'
 import { clearStart, editStart, firstMissing, loadStart } from './start'
-import { TERMS, TERMS_TEXT, versionText } from './terms'
+import { MEDIAPIPE_NOTE, MEDIAPIPE_SENDS_USAGE, TERMS, TERMS_TEXT, versionText } from './terms'
 import { renderHook } from '@testing-library/react'
 
 afterEach(() => vi.unstubAllGlobals())
@@ -33,6 +34,9 @@ describe('numbers', () => {
   test('reads what people type', () => {
     expect(['58', ' 58.5 ', '58,5', '.5', '', '5g', '-3', '1e3'].map(readNumber)).toEqual([58, 58.5, 58.5, 0.5, null, null, null, null])
   })
+  test('a comma before three digits is for thousands', () => {
+    expect(['1,500', '1,234,567.5', '1500', '58,55', '0,500', '1,50,000'].map(readNumber)).toEqual([1500, 1234567.5, 1500, 58.55, 0.5, null])
+  })
   test('ranges with the same ends are one number', () => {
     expect(rangeText([1240, 1380])).toBe('1,240 to 1,380')
     expect(rangeText([46.2, 45.8])).toBe('46')
@@ -40,7 +44,7 @@ describe('numbers', () => {
   })
   test('targets are rounded to tens', () => {
     const t = { kcal: 1204, kcal_low: 1200, kcal_high: 1304 }
-    expect(targetText({ ...t, mode: 'lose' } as never)).toBe('Around 1,200 to 1,300 kcal')
+    expect(targetText({ ...t, mode: 'lose' } as never)).toBe('1,200 to 1,300 kcal')
     expect(targetText({ ...t, kcal: 2637, mode: 'gain' } as never)).toBe('About 2,640 kcal')
   })
 })
@@ -132,8 +136,27 @@ test('answers of a new person load again from this tab, and broken ones are igno
 test('the terms stay short and say their version', () => {
   const words = TERMS_TEXT.flatMap((s) => [s.title, ...s.text]).join(' ').split(/\s+/).length
   expect(words).toBeGreaterThanOrEqual(350)
-  expect(TERMS_TEXT.flatMap((s) => s.text).join(' ')).toContain('scrambled form of your internet address for a short time')
-  expect(words).toBeLessThanOrEqual(450)
-  expect(TERMS).toBe('2026-12-23')
-  expect(versionText).toBe('Version 23 December 2026')
+  expect(words).toBeLessThanOrEqual(800)
+  expect(TERMS).toBe('2026-12-23.3')
+  expect(versionText).toBe('Version 3, 23 December 2026')
+})
+
+test('the terms say what steps and the camera save, and what MediaPipe sends', () => {
+  const text = TERMS_TEXT.flatMap((s) => s.text).join(' ')
+  expect(text).toContain('We save one total for each day in your account.')
+  expect(text).toContain('We never save or send the video or pictures.')
+  expect(text).toContain('Only when you press Save')
+  expect(text.includes(MEDIAPIPE_NOTE)).toBe(MEDIAPIPE_SENDS_USAGE)
+  expect(MEDIAPIPE_NOTE).toContain('Evexia blocks this')
+})
+
+test('the terms and the Google question name everything that is sent and stored', () => {
+  const text = TERMS_TEXT.flatMap((s) => s.text).join(' ')
+  for (const part of [
+    'the dish names and meals you type', 'Our server does not store your photos.', 'health and exercise answers', 'how many times a day we read food for you',
+    'which messages we sent you', 'average weight, calories, protein and workouts', 'scrambled form of your email and internet address',
+    'up to 30 days', 'until you delete it or your account', 'Delete my steps',
+  ]) expect(text).toContain(part)
+  expect(CONSENT_FACTS[0]).toBe('Your photos, the dish name you add and the food text you type go to Google. Its free Gemini service names the foods.')
+  expect(CONSENT_FACTS.at(-1)).toBe('We do not add your name, email, weight or health answers. Our server does not keep your photos.')
 })

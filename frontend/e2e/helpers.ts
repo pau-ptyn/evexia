@@ -93,3 +93,31 @@ export async function choose(page: Page, goal: 'gain' | 'lose') {
   await bodyStep(page, goal)
   await exerciseStep(page)
 }
+
+/** A plank and squats of today, saved by the real API for the person who is logged in on this page. */
+export async function saveChecks(page: Page) {
+  const codes = await page.evaluate(async () => {
+    const codes: number[] = []
+    for (const check of [{ exercise: 'plank', reps: null, seconds: 75 }, { exercise: 'squat', reps: 12, seconds: 48 }]) {
+      const body = JSON.stringify({ client_id: crypto.randomUUID(), ...check })
+      codes.push((await fetch('/api/activity/checks', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body })).status)
+    }
+    return codes
+  })
+  expect(codes).toEqual([201, 201])
+}
+
+/** Opens a page and waits until its data and drawings are there. */
+export async function visit(page: Page, path: string) {
+  await page.goto(path)
+  await page.locator('h1').first().waitFor()
+  await page.locator('.opening').waitFor({ state: 'detached' })
+  await page.waitForLoadState('networkidle')
+}
+
+/** The exercise check with Plank chosen. The camera stays closed: that needs the Start button. */
+export async function choosePlank(page: Page) {
+  await visit(page, '/check-exercise')
+  await page.getByLabel('Plank', { exact: true }).check({ force: true })
+  await expect(page.getByRole('button', { name: 'Start' })).toBeVisible()
+}

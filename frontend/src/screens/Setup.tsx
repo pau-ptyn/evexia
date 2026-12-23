@@ -58,7 +58,7 @@ export function Setup() {
   return (
     <Outside art={<Figure pose="rest" size={300} />}>
       <Title>Your plan is not saved yet</Title>
-      <p>Your account is ready, and your answers are still on this phone.</p>
+      <p>Your account is ready, and your answers are still on this device.</p>
       <ErrorNote error={error} />
       <div className="form-buttons">
         <PaintButton onClick={send}>Try again</PaintButton>
@@ -102,7 +102,7 @@ export function Ready() {
         {access.weight && !access.calories && <li>You can still add your weight on the Progress page.</li>}
         <li>You can change your answers at any time in Settings.</li>
       </ul>
-      <div className="form-buttons"><PaintButton onClick={() => navigate('/', { replace: true })}>Go to today</PaintButton></div>
+      <div className="form-buttons"><PaintButton onClick={() => navigate('/', { replace: true })}>Go to Today</PaintButton></div>
     </Outside>
   )
 }

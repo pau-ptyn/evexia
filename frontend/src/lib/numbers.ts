@@ -14,14 +14,15 @@ export function rangeText([low, high]: Range, step = 1) {
   return a === b ? a : `${a} to ${b}`
 }
 /** One way to say a daily target: a number to reach, or a range to stay in. */
-export const targetText = (t: Target) => (t.mode === 'gain' ? `About ${count(tens(t.kcal))} kcal` : `Around ${rangeText([t.kcal_low, t.kcal_high], 10)} kcal`)
+export const targetText = (t: Target) => (t.mode === 'gain' ? `About ${count(tens(t.kcal))} kcal` : `${rangeText([t.kcal_low, t.kcal_high], 10)} kcal`)
 export const kcalText = (range: Range) => `${rangeText(range, 10)} kcal`
 export const gramsText = (n: number) => oneDigit.format(n)
 
 export const addRanges = (all: Range[]): Range => all.reduce<Range>((sum, r) => [sum[0] + r[0], sum[1] + r[1]], [0, 0])
 
-/** Reads "58", "58.5" or "58,5". Anything else is null. */
+/** Reads "58", "58.5", "58,5" or "1,500". Anything else is null. */
 export function readNumber(text: string): number | null {
-  const clean = text.trim().replace(',', '.')
+  const typed = text.trim()
+  const clean = /^[1-9]\d{0,2}(,\d{3})+(\.\d+)?$/.test(typed) ? typed.replaceAll(',', '') : typed.replace(',', '.')
   return /^\d+(\.\d+)?$/.test(clean) || /^\.\d+$/.test(clean) ? Number(clean) : null
 }
