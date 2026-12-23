@@ -46,6 +46,14 @@ def test_build(usda, tmp_path):
     assert (fry["kcal"], fry["mixed"], fry["source"]) == (50, True, "recipe")
 
 
+def test_repeated_labels_and_drinks_with_ice_are_left_out():
+    row = dict(measure_unit_id="9999", amount="", modifier="1")
+    rows = [("1 fl oz (with ice)", 23), ("1 fl oz (no ice)", 31), ("1 fl oz (NFS)", 30), ("1 cup", 248)]
+    theirs = [build._portion(row | dict(portion_description=d, gram_weight=g), {}) for d, g in rows]
+    assert theirs[0] is None
+    assert build._different(theirs, {"1 cup"}) == [{"label": "1 fl oz", "grams": 31}]
+
+
 def test_wrong_id_stops_the_build(usda, tmp_path):
     with pytest.raises(SystemExit, match="Food 2"):
         build.build(usda, write(tmp_path / "l", "1 | Food 2 | Rice | | |\n"))

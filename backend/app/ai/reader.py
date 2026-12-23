@@ -14,7 +14,8 @@ from app.config import settings
 
 log = logging.getLogger(__name__)
 
-MAX_FOODS, MAX_OTHERS, MAX_NAME, MAX_GRAMS = 12, 3, 80, 3000
+# At most 30 foods of 5,000 g can be saved, and the range of a photo is widened by a quarter.
+MAX_FOODS, MAX_OTHERS, MAX_NAME, MAX_GRAMS = 30, 3, 80, 4000
 MAX_HINT, MAX_TEXT = 100, 500
 
 RULES = """You list the foods in one meal for a food diary used in the Philippines.

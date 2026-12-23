@@ -12,6 +12,21 @@
 "f09": [{"name": "Paklay", "other_names": ["Dinuguan", "Sinampalukang Manok", "Paksiw na Pata"], "grams_low": 150.0, "grams_likely": 250.0, "grams_high": 350.0}],
 "f10": [{"name": "ginisang dilis", "other_names": ["fried dilis", "dilis with tomato and garlic", "crispy anchovies"], "grams_low": 60.0, "grams_likely": 90.0, "grams_high": 130.0}],
 "f11": [{"name": "Pancit Canton", "other_names": ["Chow Mein", "Fried Noodles", "Yakisoba"], "grams_low": 150.0, "grams_likely": 250.0, "grams_high": 350.0}],
-"f12": [{"name": "Pork Sisig", "other_names": ["Crispy Pata", "Lechon Kawali"], "grams_low": 150.0, "grams_likely": 250.0, "grams_high": 400.0}]
+"f12": [{"name": "Pork Sisig", "other_names": ["Crispy Pata", "Lechon Kawali"], "grams_low": 150.0, "grams_likely": 250.0, "grams_high": 400.0}],
+"f03": [{"name": "kanin", "other_names": [], "grams_low": 100.0, "grams_likely": 150.0, "grams_high": 200.0}, {"name": "chicken curry", "other_names": ["beef curry", "pork curry"], "grams_low": 150.0, "grams_likely": 200.0, "grams_high": 250.0}, {"name": "water", "other_names": ["tea"], "grams_low": 200.0, "grams_likely": 250.0, "grams_high": 300.0}],
+"f06": [{"name": "tocino", "other_names": ["longganisa", "tapa"], "grams_low": 60.0, "grams_likely": 80.0, "grams_high": 100.0}, {"name": "kanin", "other_names": ["sinangag"], "grams_low": 120.0, "grams_likely": 150.0, "grams_high": 200.0}, {"name": "fried egg", "other_names": ["sunny side up egg"], "grams_low": 45.0, "grams_likely": 55.0, "grams_high": 65.0}, {"name": "atchara", "other_names": ["pickled papaya"], "grams_low": 15.0, "grams_likely": 25.0, "grams_high": 40.0}],
+"f13": [{"name": "Halo-halo", "other_names": ["Mais con hielo", "Saba con hielo"], "grams_low": 250.0, "grams_likely": 350.0, "grams_high": 450.0}],
+"f14": [{"name": "halo-halo", "other_names": ["mais con hielo", "saba con hielo", "shaved ice dessert"], "grams_low": 250.0, "grams_likely": 350.0, "grams_high": 450.0}],
+"f15": [{"name": "champorado", "other_names": ["puto and champorado", "arroz caldo", "lugaw"], "grams_low": 200.0, "grams_likely": 280.0, "grams_high": 350.0}],
+"f16": [{"name": "lumpia shanghai", "other_names": ["turon", "lumpiang gulay", "lumpiang ubod"], "grams_low": 30.0, "grams_likely": 45.0, "grams_high": 60.0}],
+"f17": [{"name": "puto", "other_names": ["muffin", "cupcake"], "grams_low": 400.0, "grams_likely": 600.0, "grams_high": 800.0}],
+"f18": [{"name": "Maja Blanca", "other_names": ["Sapin-Sapin", "Kutsinta", "Pichi-Pichi"], "grams_low": 40.0, "grams_likely": 60.0, "grams_high": 80.0}],
+"f19": [{"name": "Laing", "other_names": ["Pinangat na gabi", "Ginataang langka"], "grams_low": 100.0, "grams_likely": 150.0, "grams_high": 250.0}],
+"f20": [{"name": "chicken inasal", "other_names": ["grilled chicken", "barbecue chicken"], "grams_low": 150.0, "grams_likely": 200.0, "grams_high": 250.0}, {"name": "kanin", "other_names": ["plain rice", "white rice"], "grams_low": 150.0, "grams_likely": 200.0, "grams_high": 250.0}],
+"f21": [{"name": "Sinigang na Isda", "other_names": ["Paksiw na Isda", "Pinangat na Isda", "Fish Tinola"], "grams_low": 250.0, "grams_likely": 350.0, "grams_high": 450.0}],
+"f22": [{"name": "bangsilog", "other_names": ["tapsilog", "longsilog"], "grams_low": 250.0, "grams_likely": 320.0, "grams_high": 400.0}],
+"f23": [{"name": "lumpiang shanghai", "other_names": ["spring rolls", "egg rolls"], "grams_low": 200.0, "grams_likely": 350.0, "grams_high": 500.0}, {"name": "sweet and sour sauce", "other_names": ["banana ketchup", "sweet chili sauce"], "grams_low": 30.0, "grams_likely": 60.0, "grams_high": 100.0}, {"name": "green salad", "other_names": ["mushroom salad", "lettuce salad"], "grams_low": 100.0, "grams_likely": 200.0, "grams_high": 350.0}],
+"f24": [{"name": "Sisig", "other_names": ["Dinakdakan", "Binagoongan", "Lechon paksiw"], "grams_low": 120.0, "grams_likely": 180.0, "grams_high": 250.0}],
+"f25": [{"name": "Arroz Caldo", "other_names": ["Lugaw", "Goto"], "grams_low": 250.0, "grams_likely": 350.0, "grams_high": 450.0}, {"name": "Tokwa't Baboy", "other_names": ["Fried Tofu", "Tokwa"], "grams_low": 80.0, "grams_likely": 120.0, "grams_high": 160.0}, {"name": "Lumpiang Shanghai", "other_names": ["Fried Spring Roll", "Lumpiang Gulay"], "grams_low": 60.0, "grams_likely": 90.0, "grams_high": 130.0}]
 }
 }

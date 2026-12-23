@@ -1,3 +1,4 @@
+from collections import Counter
 from collections.abc import Iterable
 from datetime import date
 from uuid import UUID
@@ -8,10 +9,11 @@ from sqlalchemy.orm import Session, selectinload
 
 from app import clock
 from app.ai import photo
-from app.ai.reader import Reader, ReaderBusy, ReaderLimit, ReadFood
+from app.ai.reader import MAX_GRAMS, Reader, ReaderBusy, ReaderLimit, ReadFood
 from app.config import settings
 from app.errors import ApiError
 from app.foods import service as foods
+from app.foods.amounts import Amount, portion
 from app.health import service as health
 from app.meals import quota
 from app.models import Food, Meal, MealItem, User
@@ -19,7 +21,12 @@ from app.models import Food, Meal, MealItem, User
 NUTRIENTS = ("kcal", "protein", "carbs", "fat")
 CHOOSE = "Choose the food"
 NAMES_DIFFER = "It could be another food with different calories"
+AMOUNT = "Please check the grams"
+TWICE = "This food is already in the list"
+IN_SILOG = "A silog already has rice and egg"
 MIXED = "Sauces and mixed dishes are hard to judge from a photo"
+MAX_TYPED = 5000  # the most grams that can be saved
+IN_A_SILOG = ("white-rice", "sinangag", "fried-egg")
 
 
 def check_access(user: User) -> None:
@@ -37,14 +44,14 @@ def check_consent(user: User) -> None:
 
 def read_photo(db: Session, user: User, reader: Reader, data: bytes, hint: str | None) -> dict:
     jpeg = photo.clean(data)
-    return _read(db, user, lambda: reader.read_photo(jpeg, hint), from_photo=True)
+    return _read(db, user, lambda: reader.read_photo(jpeg, hint), typed=None)
 
 
 def read_text(db: Session, user: User, reader: Reader, text: str) -> dict:
-    return _read(db, user, lambda: reader.read_text(text), from_photo=False)
+    return _read(db, user, lambda: reader.read_text(text), typed=text)
 
 
-def _read(db: Session, user: User, ask, from_photo: bool) -> dict:
+def _read(db: Session, user: User, ask, typed: str | None) -> dict:
     day = clock.today()
     left = quota.take(db, user.id, day)
     try:
@@ -59,25 +66,66 @@ def _read(db: Session, user: User, ask, from_photo: bool) -> dict:
         raise ApiError(503, "reader_busy", "Food reading is busy right now. "
                                            "Try again in a minute, or search for your food.") from None
     if not found:
-        where = "in this photo" if from_photo else "in what you typed"
+        where = "in this photo" if typed is None else "in what you typed"
         raise ApiError(422, "no_food", f"We could not find any food {where}. Try again, or search for your food.")
-    items, parts = [], []
-    for f in found:
-        item, nutrition = _read_item(db, f, from_photo)
-        items.append(item)
-        if nutrition:
-            parts.append(nutrition)
-    return {"items": items, "total": nutrition_out(add(parts)), "scans_left": left}
+    items = read_items(db, found, typed)
+    return {"items": [i for i, _ in items], "total": nutrition_out(add(n for _, n in items if n)), "scans_left": left}
 
 
-def _read_item(db: Session, f: ReadFood, from_photo: bool) -> tuple[dict, "foods.Nutrition | None"]:
-    widen = settings().grams_widen if from_photo else 0  # what the user typed is not a guess
-    low, high = f.grams_low * (1 - widen), f.grams_high * (1 + widen)
-    m = foods.match(db, f.name, f.other_names)
-    reason = _check_reason(db, m, f, from_photo)
+def read_items(db: Session, found: list[ReadFood], typed: str | None) -> list[tuple[dict, "foods.Nutrition | None"]]:
+    """The lines of "Check your meal". `typed` is the user's own text, or None for a photo."""
+    matches = [foods.match(db, f.name, f.other_names) for f in found]
+    sure = Counter(m.food.id for m in matches if m.food and not m.weak)
+    amounts = foods.typed_amounts(db, typed) if typed else {}
+    silog = any(m.food and m.food.slug.endswith("silog") for m in matches)
+    out, seen = [], set()
+    for f, m in zip(found, matches, strict=True):
+        reason = _check_reason(db, m, f, typed is None)
+        if typed is None:
+            widen = settings().grams_widen
+            grams, clear = (f.grams_low * (1 - widen), f.grams_likely, f.grams_high * (1 + widen)), True
+        else:
+            mine = amounts.get(m.food.id, []) if m.food and not m.weak else []
+            # Only when each amount surely belongs to one line.
+            grams, clear = _typed_grams(m.food, mine[0], f) if len(mine) == sure[m.food.id] == 1 else (_ai(f), True)
+        # The reader cuts huge amounts and makes zero 1 gram.
+        if not clear or (grams == _ai(f) and (f.grams_high >= MAX_GRAMS or f.grams_high <= 1)):
+            reason = reason if reason == CHOOSE else AMOUNT
+        if m.food:
+            if m.food.id in seen:
+                reason = reason or TWICE
+            elif silog and m.food.slug in IN_A_SILOG:
+                reason = reason or IN_SILOG
+            seen.add(m.food.id)
+        out.append(_line(f, m, grams, reason))
+    return out
+
+
+def _ai(f: ReadFood) -> tuple[float, float, float]:
+    return f.grams_low, f.grams_likely, f.grams_high
+
+
+def _typed_grams(food: Food, a: Amount, f: ReadFood) -> tuple[tuple[float, float, float], bool]:
+    """Low, likely and high grams, and whether they are clear. A typed weight always wins, then our own portion."""
+    if a.grams is not None:
+        return ((a.grams,) * 3, True) if a.grams <= MAX_TYPED else (_ai(f), False)
+    grams, span = portion(a, food.portions, [food.name, *food.aliases])
+    if grams is None:
+        # Our labels do not say which size is meant. The AI is only doubted far outside all of them.
+        return _ai(f), span is None or (f.grams_high >= span[0] / 1.5 and f.grams_low <= span[1] * 1.5)
+    if not grams / 3 <= f.grams_likely <= grams * 3 or grams * f.grams_high / f.grams_likely > MAX_TYPED:
+        return _ai(f), False
+    # As wide as the AI's own range, but no cup or piece is exact.
+    low, high = min(0.9, f.grams_low / f.grams_likely), max(1.1, f.grams_high / f.grams_likely)
+    return (grams * low, grams, grams * high), True
+
+
+def _line(f: ReadFood, m: "foods.Match", grams: tuple[float, float, float],
+          reason: str | None) -> tuple[dict, "foods.Nutrition | None"]:
+    low, likely, high = grams
     n = foods.nutrition(m.food, low, high) if m.food else None
     return {
-        "read_name": f.name, "grams_low": round(low, 1), "grams_likely": round(f.grams_likely, 1),
+        "read_name": f.name, "grams_low": round(low, 1), "grams_likely": round(likely, 1),
         "grams_high": round(high, 1), "item": item_out(m.food, low, high, n) if n else None,
         "check": reason is not None, "check_reason": reason, "choices": [food_out(c) for c in m.choices],
     }, n
@@ -89,8 +137,8 @@ def _check_reason(db: Session, m: "foods.Match", f: ReadFood, from_photo: bool) 
     # People know what they typed, so only a big difference is worth asking about.
     allowed = (0.2 if from_photo else 0.5) * m.food.kcal
     for name in f.other_names:
-        other = foods.match(db, name, [])
-        if other.food and not other.weak and abs(other.food.kcal - m.food.kcal) > allowed:
+        other = foods.known(db, name)
+        if other and abs(other.kcal - m.food.kcal) > allowed:
             return NAMES_DIFFER
     return MIXED if from_photo and m.food.mixed else None
 

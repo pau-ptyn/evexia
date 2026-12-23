@@ -5,6 +5,8 @@ import pytest
 
 from app import clock
 from app.ai.reader import ReadFood
+from app.foods import amounts
+from app.foods.text import plain
 from app.meals import router, service
 from app.models import Food
 
@@ -80,8 +82,19 @@ def allowed(monkeypatch):
 
 @pytest.fixture
 def reader(app, monkeypatch, matches, allowed):
+    def known(db, name):
+        m = matches.get(name)
+        return m.food if m and not m.weak else None
+
+    def typed_amounts(db, text):
+        def food_id(name):
+            food = known(db, plain(name))
+            return food and food.id
+
+        return amounts.find(text, food_id)
+
     monkeypatch.setattr(service, "foods", SimpleNamespace(
-        match=lambda db, name, others: matches.get(name, Match()), nutrition=nutrition, Nutrition=Nutrition))
+        match=lambda db, name, others: matches.get(name, Match()), known=known, typed_amounts=typed_amounts, nutrition=nutrition, Nutrition=Nutrition))
     stub = StubReader()
     app.dependency_overrides[router.get_reader] = lambda: stub
     return stub

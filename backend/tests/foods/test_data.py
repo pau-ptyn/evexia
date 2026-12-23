@@ -42,6 +42,16 @@ def test_values_make_sense(f):
     assert all(p["label"] and 0 < p["grams"] < 3000 for p in f["portions"])
 
 
+@pytest.mark.parametrize("f", FOODS, ids=lambda f: f["slug"])
+def test_portions_are_clear(f):
+    labels = [p["label"] for p in f["portions"]]
+    assert len(labels) == len(set(labels))
+    # The first one is filled in when the food is chosen by hand.
+    first = f["portions"][0]
+    assert "fl oz" not in first["label"] and "large/king" not in first["label"] and "sharing" not in first["label"]
+    assert first["grams"] * f["kcal"] / 100 <= 830
+
+
 def test_slugs_names_and_aliases_are_not_shared():
     assert max(Counter(f["slug"] for f in FOODS).values()) == 1
     owners = {}

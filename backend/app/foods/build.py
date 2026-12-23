@@ -72,12 +72,22 @@ def _portion(r: dict, units: dict) -> dict | None:
     # In FNDDS the modifier is only a code number.
     detail = "" if r["modifier"].isdigit() else r["modifier"]
     parts = [amount, "" if unit == "undetermined" else unit, r["portion_description"], detail]
-    label = re.sub(r"\s*\(.*?\)|, NFS", "", " ".join(p for p in parts if p)).strip()
+    full = " ".join(p for p in parts if p)
+    label = re.sub(r"\s*\(.*?\)|, NFS", "", full).strip()
     grams = float(r["gram_weight"] or 0)
-    useless = USELESS.search(label)
+    useless = USELESS.search(label) or "(with ice)" in full
     if not grams or grams > 1500 or useless or len(label) > 40:
         return None
     return {"label": label, "grams": _tidy(grams)}
+
+
+def _different(theirs: list[dict | None], known: set[str]) -> list[dict]:
+    """USDA portions with a label of their own. Two bottles of different sizes would both be "1 bottle"."""
+    out = {}
+    for p in theirs:
+        if p and p["label"] not in known:
+            out.setdefault(p["label"], p)
+    return list(out.values())
 
 
 def _tidy(x: float) -> float | int:
@@ -117,8 +127,7 @@ def build(folder: Path, lists: Path = DATA) -> dict:
     for fdc_id, usda_name, name, aliases, portions, mixed in foods:
         got = check(fdc_id, usda_name)
         ours = _portions(portions)
-        known = {p["label"] for p in ours}
-        theirs = [p for p in got["portions"] if p and p["label"] not in known]
+        theirs = _different(got["portions"], {p["label"] for p in ours})
         out.append({
             "slug": slug(name), "name": name, "source": "usda", "source_id": fdc_id, "source_label": "USDA",
             "usda_name": usda_name, **dict(zip(VALUES, got["values"], strict=True)), "mixed": mixed == "mixed",

@@ -4,6 +4,7 @@
 168878 | Rice, white, long-grain, regular, enriched, cooked | White rice | kanin, steamed white rice, steamed rice, boiled rice, plain rice, puting kanin, sinaing, bahaw | 1 cup=158; 1/2 cup=79 | 
 169704 | Rice, brown, long-grain, cooked (Includes foods for USDA's Food Distribution Program) | Brown rice | red rice, unpolished rice, pulang bigas | 1 cup=202 | 
 169711 | Rice, white, glutinous, unenriched, cooked | Sticky rice | malagkit, glutinous rice, malagkit na kanin |  | 
+168877 | Rice, white, long-grain, regular, raw, enriched | White rice, uncooked | bigas, raw rice, uncooked rice, dry rice, hilaw na bigas, raw white rice | 1 cup=185 | 
 2708952 | Rice, fried, NFS | Fried rice, restaurant style | yang chow, yang chow fried rice, yangchow, chinese fried rice, chao fan |  | mixed
 2708953 | Rice, fried, with chicken | Chicken fried rice |  |  | mixed
 2708956 | Rice, fried, with shrimp | Shrimp fried rice |  |  | mixed
@@ -24,7 +25,7 @@
 2708798 | Lo mein, NFS | Lo mein | chow mein, stir fried noodles |  | mixed
 2709153 | Ramen bowl, NFS | Ramen bowl | japanese ramen, ramen, tonkotsu ramen | 1 bowl=500 | mixed
 2709152 | Soup, ramen noodles, water added | Instant noodles with soup | lucky me, instant mami, instant noodles, instant ramen, cup noodles, lucky me beef, lucky me chicken, maggi, nissin cup noodles | 1 pack, cooked with soup=400 | mixed
-171177 | Soup, ramen noodle, any flavor, dry | Instant noodles, dry | dry instant noodles, uncooked instant noodles | 1 pack=55 | 
+171177 | Soup, ramen noodle, any flavor, dry | Instant noodles, dry | dry instant noodles, uncooked instant noodles | 1 pack=55; 1/2 pack=28; 1 large pack=81; 2 packs=110 | 
 2708957 | Dukboki or Tteokbokki, Korean | Tteokbokki | topokki, korean rice cakes, spicy rice cakes |  | mixed
 2708950 | Bibimbap, Korean | Bibimbap |  |  | mixed
 2708961 | Sushi roll, California | California maki | california roll, sushi roll, maki, kani maki |  | mixed
@@ -77,7 +78,7 @@
 2706432 | Chicken or turkey with mushroom sauce | Chicken with mushroom sauce | chicken mushroom |  | mixed
 2706441 | Chicken or turkey cordon bleu | Chicken cordon bleu | cordon bleu |  | mixed
 2706444 | Sesame chicken | Sesame chicken |  |  | mixed
-167676 | Restaurant, Chinese, kung pao chicken | Kung pao chicken |  |  | mixed
+167676 | Restaurant, Chinese, kung pao chicken | Kung pao chicken |  | 1 serving=150 | mixed
 2706799 | Chicken or turkey salad, made with mayonnaise | Chicken salad with mayonnaise | chicken salad, chicken spread |  | mixed
 2706139 | Duck, roasted, skin eaten | Roasted duck | duck, pato, itik, peking duck, roast duck |  | 
 2706111 | Turkey, dark meat, roasted, skin not eaten | Roasted turkey | turkey, pabo, roast turkey |  | 
@@ -295,15 +296,15 @@
 172688 | Bread, whole-wheat, commercially prepared | Whole wheat bread | wheat bread, brown bread, whole grain bread | 1 slice=32 | 
 2707655 | Roll, white, hard | Hard roll | crusty roll |  | 
 2707644 | Bread, raisin | Raisin bread | cinnamon raisin bread |  | 
-2707657 | Roll, white, hamburger bun | Burger bun | hamburger bun |  | 
+2707657 | Roll, white, hamburger bun | Burger bun | hamburger bun | 1 hamburger bun=52 | 
 2707656 | Roll, white, hot dog bun | Hot dog bun | hotdog bun |  | 
 2707610 | Bread, French or Vienna | French bread | baguette |  | 
 2707627 | Garlic bread, from fast food / restaurant | Garlic bread |  |  | 
 2707659 | Roll, egg bread | Sweet egg bread | brioche | 1 piece=45 | 
 2707678 | Croissant | Croissant |  |  | 
-2707684 | Bagel | Bagel |  |  | 
+2707684 | Bagel | Bagel |  | 1 regular=105 | 
 2707616 | Bread, pita | Pita bread | pita |  | 
-2707824 | Tortilla, flour | Flour tortilla | tortilla, tortilla wrap |  | 
+2707824 | Tortilla, flour | Flour tortilla | tortilla, tortilla wrap | 1 medium=45 | 
 2707667 | Roll, sweet, cinnamon bun, no frosting | Cinnamon roll | cinnamon bun |  | 
 2708048 | Pastry, made with bean or lotus seed paste filling, baked | Hopia | hopiang munggo, hopiang baboy, hopia munggo, bean paste pastry | 1 piece=35 | 
 2708304 | Pancakes, plain | Pancakes | pancake, hotcake, hotcakes, hot cake, maya pancake | 1 medium=40 | 
@@ -323,12 +324,12 @@
 2707003 | Chicken fillet sandwich, fried, from fast food | Chicken sandwich | chicken burger, chicken fillet sandwich, mcchicken, crispy chicken sandwich |  | 
 2707020 | Fish sandwich, fried, from fast food | Fish sandwich | fish burger, filet o fish, fish fillet sandwich |  | 
 2706964 | Ham sandwich on white | Ham sandwich |  |  | mixed
-2706965 | Ham sandwich on white, with cheese | Ham and cheese sandwich | ham cheese sandwich |  | mixed
+2706965 | Ham sandwich on white, with cheese | Ham and cheese sandwich | ham cheese sandwich | 1 regular=135 | mixed
 2705794 | Cheese sandwich, NFS | Cheese sandwich | grilled cheese sandwich, grilled cheese, pandesal with cheese |  | 
-2707034 | Tuna salad sandwich on white | Tuna sandwich | tuna salad sandwich |  | mixed
-2706990 | Chicken salad sandwich on white | Chicken salad sandwich | chicken mayo sandwich |  | mixed
+2707034 | Tuna salad sandwich on white | Tuna sandwich | tuna salad sandwich | 1 regular=180 | mixed
+2706990 | Chicken salad sandwich on white | Chicken salad sandwich | chicken mayo sandwich | 1 regular=180 | mixed
 2707055 | Spam sandwich | Spam sandwich |  |  | 
-2707549 | Peanut butter sandwich, NFS | Peanut butter sandwich |  |  | 
+2707549 | Peanut butter sandwich, NFS | Peanut butter sandwich |  | 1 sandwich=92 | 
 2706979 | Bacon, lettuce, tomato sandwich on white | BLT sandwich | bacon lettuce tomato sandwich, clubhouse sandwich, club sandwich |  | mixed
 2707064 | Hot dog sandwich, meat and poultry, on white bun | Hot dog sandwich | hotdog sandwich, jolly hotdog |  | 
 2707044 | Corn dog | Corn dog | corndog, cheese corndog |  | 
@@ -357,7 +358,7 @@
 2705388 | Milk, fat free (skim) | Skim milk | nonfat milk, non fat milk, fat free milk | 1 glass=244 | 
 2705397 | Milk, dry, reconstituted, whole | Powdered milk with water | bear brand, birch tree, nido, powdered milk drink, alaska powdered milk | 1 glass=244 | 
 170876 | Milk, dry, whole, with added vitamin D | Powdered milk, dry | milk powder, powdered milk | 1 tablespoon=8 | 
-171276 | Milk, canned, evaporated, with added vitamin D and without added vitamin A | Evaporated milk | evap, evap milk, gatas evaporada, alaska evap |  | 
+171276 | Milk, canned, evaporated, with added vitamin D and without added vitamin A | Evaporated milk | evap, evap milk, gatas evaporada, alaska evap | 1 tablespoon=16 | 
 171275 | Milk, canned, condensed, sweetened | Condensed milk | condensada, sweetened condensed milk, alaska condensada, condense milk | 1 tablespoon=19 | 
 170879 | Milk, chocolate, fluid, commercial, whole, with added vitamin A and vitamin D | Chocolate milk | chuckie, choco milk, chocolate drink, chocolait | 1 small pack=250 | 
 2705405 | Soy milk, unsweetened | Unsweetened soy milk | soy milk unsweetened |  | 
@@ -371,7 +372,7 @@
 2705728 | Cheese, Parmesan, dry grated | Parmesan cheese | parmesan | 1 tablespoon=5 | 
 2705773 | Cheese spread, American or Cheddar cheese base | Cheese spread | cheez whiz, cheese whiz, cheezwhiz | 1 tablespoon=16 | 
 2705760 | Cream cheese, regular, plain | Cream cheese |  |  | 
-2705597 | Cream, heavy | All-purpose cream | nestle cream, heavy cream, cream |  | 
+2705597 | Cream, heavy | All-purpose cream | nestle cream, heavy cream, cream | 1 tablespoon=15 | 
 2710155 | Butter, stick | Butter | mantikilya | 1 teaspoon=5 | 
 172346 | Margarine, regular, 80% fat, composite, stick, with salt | Margarine | star margarine, dari creme | 1 teaspoon=5 | 
 
@@ -402,10 +403,10 @@
 2710583 | Fruit flavored drink, powdered, reconstituted | Powdered juice drink | tang, powdered juice, eight o clock, juice drink | 1 glass=240 | 
 2710570 | Lemonade, fruit juice drink | Lemonade | lemon juice drink | 1 glass=240 | 
 2707572 | Coconut water, unsweetened | Buko juice | coconut water, fresh buko juice, sabaw ng buko | 1 glass=240 | 
-2705514 | Fruit smoothie, with whole fruit and dairy | Fruit smoothie | smoothie, mango shake, fruit shake, fruit smoothie with milk |  | 
-2705509 | Milk shake, fast food, flavors other than chocolate | Vanilla milkshake | milkshake, shake, strawberry shake |  | 
-2705508 | Milk shake, fast food, chocolate | Chocolate milkshake | chocolate shake |  | 
-2710606 | Sugar cane beverage | Sugar cane juice | sugarcane juice, katas ng tubo |  | 
+2705514 | Fruit smoothie, with whole fruit and dairy | Fruit smoothie | smoothie, mango shake, fruit shake, fruit smoothie with milk | 1 glass=216 | 
+2705509 | Milk shake, fast food, flavors other than chocolate | Vanilla milkshake | milkshake, shake, strawberry shake | 1 small=405 | 
+2705508 | Milk shake, fast food, chocolate | Chocolate milkshake | chocolate shake | 1 small=405 | 
+2710606 | Sugar cane beverage | Sugar cane juice | sugarcane juice, katas ng tubo | 1 glass=248 | 
 2710616 | Beer | Beer | san miguel, san mig, red horse, pale pilsen, serbesa, san miguel beer | 1 bottle=330; 1 can=330 | 
 2710617 | Beer, light | Light beer | san mig light, sml | 1 bottle=330 | 
 2710688 | Wine, red | Red wine | wine | 1 glass=150 | 
@@ -424,7 +425,7 @@
 2705632 | Ice cream, chocolate | Chocolate ice cream |  | 1 scoop=66 | 
 2705650 | Ice cream cone, soft serve, vanilla | Soft serve ice cream cone | sundae cone, vanilla cone, ice cream cone |  | 
 2705661 | Ice cream sundae, hot fudge topping | Hot fudge sundae | chocolate sundae, sundae, ice cream sundae |  | 
-2710320 | Popsicle | Ice pop | popsicle, ice candy, ice drop |  | 
+2710320 | Popsicle | Ice pop | popsicle, ice candy, ice drop | 1 stick=50 | 
 2705677 | Sherbet, all flavors | Sherbet |  |  | 
 2710310 | Gelatin dessert | Gelatin dessert | gulaman, jelly dessert, gelatin, jello |  | 
 2705682 | Custard | Custard |  |  | 
@@ -433,7 +434,7 @@
 2707882 | Cake, pound | Pound cake | butter cake |  | 
 172697 | Cake, chocolate, prepared from recipe without frosting | Chocolate cake | choco cake, birthday cake |  | 
 2707853 | Cake or cupcake, NFS | Cake with icing | cake, cupcake, cup cake |  | 
-2707841 | Muffin, plain | Muffin | plain muffin |  | 
+2707841 | Muffin, plain | Muffin | plain muffin | 1 small=70 | 
 2707833 | Muffin, chocolate | Chocolate muffin |  |  | 
 172713 | Cookies, brownies, commercially prepared | Brownie | brownies |  | 
 2708072 | Doughnut, yeast type | Doughnut | donut, glazed donut, donuts, mister donut, krispy kreme |  | 
@@ -449,7 +450,7 @@
 2708167 | Crackers, saltine | Saltine crackers | crackers, skyflakes, sky flakes, saltines | 1 pack=25 | 
 2708146 | Crackers, butter, plain | Butter crackers | ritz crackers, ritz |  | 
 2708171 | Crackers, sandwich | Sandwich crackers | cracker sandwich, rebisco, hansel, fita sandwich | 1 pack=30 | 
-2708133 | Graham crackers | Graham crackers | graham, graham cracker |  | 
+2708133 | Graham crackers | Graham crackers | graham, graham cracker | 1 large piece=15 | 
 2709422 | Potato chips, plain | Potato chips | lays, pringles, piattos, chips, v-cut | 1 small bag=40 | 
 2708202 | Tortilla chips, plain | Tortilla chips | doritos, corn tortilla chips |  | 
 2708200 | Cheese flavored corn snacks | Cheese snacks | cheese curls, chiz curls, cheetos, cheese puffs, junk food, chichirya, cheese ring | 1 small bag=30 | 
@@ -458,7 +459,7 @@
 2708195 | Corn nuts | Fried corn kernels | cornick, boy bawang, cornik, corn nuts | 1 small bag=30 | 
 2708221 | Popcorn, popped in oil, no butter added | Popcorn |  | 1 cup=11 | 
 2710328 | Chocolate candy | Milk chocolate | chocolate, tsokolate bar, chocolate bar, cadbury | 1 small bar=30 | 
-2710336 | Dark chocolate candy | Dark chocolate |  |  | 
+2710336 | Dark chocolate candy | Dark chocolate |  | 1 regular bar=45 | 
 169589 | Candies, MARS SNACKFOOD US, SNICKERS Bar | Snickers bar | snickers | 1 bar=52 | 
 167992 | Candies, KIT KAT Wafer Bar | Kit Kat bar | kitkat, kit kat | 1 bar=42 | 
 169583 | Candies, MARS SNACKFOOD US, M&M's Milk Chocolate Candies | M&M's | m and ms |  | 
@@ -466,7 +467,7 @@
 2710359 | Candy, gummy | Gummy candy | gummies, gummy bears |  | 
 2710353 | Candy, marshmallow | Marshmallows | marshmallow, mallows |  | 
 2710354 | Candy, caramel | Caramel candy | caramel | 1 piece=10 | 
-2710357 | Candy, peanut brittle | Peanut brittle |  |  | 
+2710357 | Candy, peanut brittle | Peanut brittle |  | 1 piece=10 | 
 2710301 | Jam | Fruit jam | jam, strawberry jam, palaman jam | 1 tablespoon=20 | 
 2710289 | Chocolate hazelnut spread | Chocolate hazelnut spread | nutella | 1 tablespoon=19 | 
 2710281 | Honey | Honey | pulot | 1 tablespoon=21 | 
@@ -490,7 +491,7 @@
 2710180 | Vegetable oil, NFS | Cooking oil | mantika, oil, vegetable oil | 1 tablespoon=14; 1 teaspoon=5 | 
 2710182 | Coconut oil | Coconut oil |  | 1 tablespoon=14 | 
 2710186 | Olive oil | Olive oil |  | 1 tablespoon=14 | 
-2707568 | Coconut milk, used in cooking | Coconut milk | gata, gata ng niyog |  | 
+2707568 | Coconut milk, used in cooking | Coconut milk | gata, gata ng niyog | 1/4 cup=60 | 
 2705606 | Coffee creamer, powder | Coffee creamer | coffeemate, coffee mate, creamer | 1 teaspoon=2 | 
 169233 | Gourd, white-flowered (calabash), cooked, boiled, drained, without salt | Bottle gourd, cooked | upo, bottle gourd, white gourd |  | 
 168415 | Gourd, dishcloth (towelgourd), cooked, boiled, drained, without salt | Sponge gourd, cooked | patola, sponge gourd, luffa |  | 
@@ -513,9 +514,9 @@
 171176 | Soup, tomato, canned, prepared with equal volume water, commercial | Tomato soup |  |  | 
 171190 | Soup, beef and vegetables, canned, ready-to-serve | Beef and vegetable soup | vegetable beef soup, beef vegetable soup |  | mixed
 2707307 | Egg sandwich on white bread | Egg sandwich | fried egg sandwich, itlog sandwich, pandesal with egg |  | mixed
-2707280 | Egg salad sandwich on white | Egg salad sandwich | egg mayo sandwich, egg spread sandwich |  | mixed
+2707280 | Egg salad sandwich on white | Egg salad sandwich | egg mayo sandwich, egg spread sandwich | 1 regular=180 | mixed
 2706467 | Meatballs, NS as to type of meat, with sauce | Meatballs with sauce | meatballs, meatball |  | mixed
-2710410 | Coffee, Cafe Mocha | Cafe mocha | mocha, coffee mocha, mocha latte |  | 
+2710410 | Coffee, Cafe Mocha | Cafe mocha | mocha, coffee mocha, mocha latte | 1 cup=248 | 
 2710419 | Frozen mocha coffee drink, with whipped cream | Frappe | mocha frappe, frappuccino, coffee frappe, java chip | 1 medium=400 | 
 2705614 | Sour cream, regular | Sour cream |  |  | 
 
@@ -546,7 +547,7 @@
 2706179 | Chorizo | Chorizo | chorizo de bilbao, chorizo de cebu, spanish chorizo |  | 
 2706382 | Beef stroganoff | Beef stroganoff |  |  | mixed
 2706962 | Gyro sandwich | Gyro or shawarma wrap | shawarma, beef shawarma, gyro, shawarma wrap, pita shawarma, chicken shawarma | 1 wrap=200 | mixed
-170187 | Nuts, walnuts, english | Walnuts | walnut |  | 
+170187 | Nuts, walnuts, english | Walnuts | walnut | 1 handful=30 | 
 2707581 | Pumpkin seeds, unsalted | Pumpkin seeds | kalabasa seeds |  | 
 170554 | Seeds, chia seeds, dried | Chia seeds, dry | chia seeds, chia |  | 
 2709249 | Peach, raw | Peach | peaches |  | 

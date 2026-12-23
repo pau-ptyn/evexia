@@ -11,8 +11,8 @@ from sqlalchemy import Text, cast, func, select
 from sqlalchemy.dialects.postgresql import aggregate_order_by
 from sqlalchemy.orm import Session
 
-from app.foods import embed
-from app.foods.text import key, known_words, plain, raw_words, same, words
+from app.foods import amounts, embed
+from app.foods.text import key, known_words, no_amount, plain, raw_words, same, words
 from app.models import Food
 
 SPREAD = {"usda": 0.05, "recipe": 0.20}
@@ -30,6 +30,13 @@ UNCLEAR = {key(x) for x in (
     "tilapia", "bangus", "hito", "galunggong", "shrimp", "squid", "eggplant", "tuna", "pork chop", "chicken wings",
     "chicken thigh", "drumstick", "tofu", "pasta", "shake", "pie", "liver", "peas", "sausage", "coffee", "kape",
 )}
+
+# How a food is cooked says little about what it is: ginisang dilis (anchovies) is not pancit guisado.
+METHODS = frozenset(same(w) for w in (
+    "fried", "grilled", "sauteed", "steamed", "boiled", "baked", "roasted", "roast", "toasted", "crispy", "smoked"))
+
+# "Fried chicken with rice" is two foods, not chicken fried rice, so word order counts in these names.
+JOINED = re.compile(r"\b(?:with|and|at|w)\b")
 
 
 @dataclass
@@ -102,9 +109,22 @@ class Index:
         return words(" ".join(w if typing and w == begins else self.fix(w) for w in raw_words(text)))
 
     def sure(self, text: str) -> int | None:
-        if (hit := self.exact.get(plain(text))) is not None:
-            return hit
-        return self.keys.get(key(text)) if words(text) else None
+        for name in (plain(text), no_amount(text)):
+            if (hit := self.exact.get(re.sub(r"\bw\b", "with", name))) is not None:
+                return hit
+        return self.keys.get(key(text)) if words(text) and not JOINED.search(plain(text)) else None
+
+    def readable(self, text: str) -> bool:
+        """Has a word, or is a short name we know, such as C2."""
+        return bool(re.search(r"[a-z]{2}", plain(text))) or plain(text) in self.exact
+
+    def hits(self, name: str) -> dict[str, int]:
+        """The foods we surely know for each version of a name."""
+        return {v: hit for v in _versions(name) if self.readable(v) and (hit := self.sure(v)) is not None}
+
+    def known(self, name: str) -> int | None:
+        """The one food this name surely means."""
+        return _one(self.hits(name))
 
     def scores(self, query: frozenset[str], begins: str = "") -> dict[int, float]:
         """How well each food fits, 0 to 1: shared words, counted more when the word is rare.
@@ -129,6 +149,15 @@ class Index:
             if score > out.get(food_id, 0):
                 out[food_id] = min(score, 1.0)
         return out
+
+    def alike(self, text: str) -> dict[int, float]:
+        """Scores for a name the AI read. Sharing only the way of cooking is not enough when it also names a food."""
+        query = self.read(text)
+        scores = self.scores(query)
+        if food := query - METHODS:
+            fits = self.scores(food)
+            return {i: s for i, s in scores.items() if i in fits}
+        return scores
 
     def ranked(self, scores: dict[int, float], lowest: float = FOUND) -> list[int]:
         good = [i for i, s in scores.items() if s >= lowest]
@@ -155,21 +184,22 @@ def _load(db: Session, ids: list[int]) -> list[Food]:
     return [found[i] for i in ids if i in found]
 
 
-def _readable(text: str) -> bool:
-    return bool(re.search(r"[a-z]{2}", plain(text)))
+def _one(hits: dict[str, int]) -> int | None:
+    if len(set(hits.values())) != 1 or any(key(v) in UNCLEAR for v in hits):
+        return None
+    return next(iter(hits.values()))
 
 
 def _versions(name: str) -> list[str]:
     """"Liempo (grilled pork belly)" may be known by the whole, the outside or the inside."""
-    return [v for v in (name, re.sub(r"\(.*?\)", " ", name), " ".join(re.findall(r"\((.*?)\)", name)))
-            if _readable(v)]
+    return [v for v in (name, re.sub(r"\(.*?\)", " ", name), " ".join(re.findall(r"\((.*?)\)", name)))]
 
 
 def search(db: Session, q: str, limit: int = 20) -> list[Food]:
     """What the user types by hand. Text only, so nothing is sent to anyone."""
-    if not _readable(q):
-        return []
     ix = _index(db)
+    if not ix.readable(q):
+        return []
     typed = plain(q).split()
     if len(typed) > 1 and len(typed[-1]) == 1:
         typed.pop()  # one letter says nothing yet
@@ -180,6 +210,17 @@ def search(db: Session, q: str, limit: int = 20) -> list[Food]:
     return _load(db, ix.ranked(scores)[:limit])
 
 
+def known(db: Session, name: str) -> Food | None:
+    """The food for a name that surely means one food. Never asks the embedding service."""
+    food_id = _index(db).known(name)
+    return None if food_id is None else db.get(Food, food_id)
+
+
+def typed_amounts(db: Session, text: str) -> dict[int, list[amounts.Amount]]:
+    """The clear amounts in what the user typed, for each food id."""
+    return amounts.find(text, _index(db).known)
+
+
 def match(db: Session, name: str, others: list[str]) -> Match:
     """Find the food for a name the AI read. `weak` means the user must choose or confirm.
 
@@ -187,29 +228,31 @@ def match(db: Session, name: str, others: list[str]) -> Match:
     or an embedding only suggests.
     """
     ix = _index(db)
-    names = _versions(name)
-    hits = {v: h for v in names if (h := ix.sure(v)) is not None}
+    names = [v for v in _versions(name) if ix.readable(v)]
+    hits = ix.hits(name)
     sure = next(iter(hits.values()), None)
     picks: list[int] = [] if sure is None else [sure]
     scores: dict[int, float] = {}
     if names:
-        scores = ix.scores(ix.read(names[0]))
+        scores = ix.alike(names[0])
     if sure is None and names:
         for food_id, close in _near(db, names[0]).items():
             scores[food_id] = 0.6 * scores.get(food_id, 0) + 0.4 + 0.2 * close
-    from_others = []
+    from_others, more = [], []
     for other in others:
-        if _readable(other):
+        if ix.readable(other):
             hit = ix.sure(other)
-            from_others += [hit] if hit is not None else ix.ranked(ix.scores(ix.read(other)), 0.6)[:1]
+            close = ix.ranked(ix.alike(other), 0.6)
+            from_others += [hit] if hit is not None else close[:1]
+            more += close
     ranked = ix.ranked(scores)
     # The best guess comes first, then what the other names say, then more guesses.
-    picks = list(dict.fromkeys([*picks, *ranked[:1], *from_others, *ranked[1:]]))[:CHOICES]
+    # Last, other versions of the other names: a photo often shows the dish but not which meat is in it.
+    picks = list(dict.fromkeys([*picks, *ranked[:1], *from_others, *ranked[1:], *more]))[:CHOICES]
     foods = _load(db, picks)
     if not foods:
         return Match()
-    unclear = len(set(hits.values())) != 1 or any(key(v) in UNCLEAR for v in hits)
-    return Match(food=foods[0], weak=unclear, choices=foods)
+    return Match(food=foods[0], weak=_one(hits) is None, choices=foods)
 
 
 def _near(db: Session, name: str) -> dict[int, float]:

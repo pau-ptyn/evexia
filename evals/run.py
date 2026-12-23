@@ -190,11 +190,11 @@ def truths(item: dict) -> list[score.Truth]:
                         f.get("grams"), f.get("typed", False), f.get("optional", False)) for f in item["foods"]]
 
 
-def read(db: Session, answer: list[dict], from_photo: bool) -> list[tuple[score.Read, dict]]:
+def read(db: Session, answer: list[dict], typed: str | None) -> list[tuple[score.Read, dict]]:
     """The app's own code decides the food, the range and the mark."""
     slugs, out = dict(db.execute(select(Food.id, Food.slug)).all()), []
-    for f in answer:
-        line, _ = meals._read_item(db, reader.ReadFood(**f), from_photo)
+    lines = meals.read_items(db, [reader.ReadFood(**f) for f in answer], typed)
+    for f, (line, _) in zip(answer, lines, strict=True):
         n = line["item"]
         out.append((score.Read(
             key(f["name"]), slugs[n["food"]["id"]] if n else None, line["check"],
@@ -224,7 +224,7 @@ def evaluate(db: Session, name: str, items: list[dict], answers: dict) -> dict:
     for item in items:
         if item["id"] not in answers["meals"]:
             continue
-        lines = read(db, answers["meals"][item["id"]], from_photo=name != "text")
+        lines = read(db, answers["meals"][item["id"]], item["text"] if name == "text" else None)
         for r, line in lines:
             line["protein_100g"] = per_food[r.slug].protein if r.slug else 0
         out["meals"].append((item, lines))

@@ -1,3 +1,4 @@
+import hashlib
 import json
 
 import httpx
@@ -115,6 +116,18 @@ def test_every_value_is_limited():
     assert f.name.startswith("Rice xx") and len(f.name) == r.MAX_NAME
     assert f.other_names == ["a", "b", "c"]
     assert (f.grams_low, f.grams_likely, f.grams_high) == (1, 50, r.MAX_GRAMS)
+
+
+def test_limits_fit_what_can_be_saved():
+    """30 foods and 5,000 g each can be saved, also after a photo's range is widened."""
+    assert r.MAX_FOODS == 30
+    assert r.MAX_GRAMS == 4000
+    assert r.MAX_GRAMS * (1 + r.settings().grams_widen) <= 5000
+
+
+def test_the_prompt_did_not_change():
+    """Saved test answers belong to this prompt. After a change on purpose, ask again and update this."""
+    assert hashlib.sha256((r.RULES + json.dumps(r.SCHEMA)).encode()).hexdigest()[:8] == "aa0dda1a"
 
 
 def test_food_without_a_name_is_dropped():

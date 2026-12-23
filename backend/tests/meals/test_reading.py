@@ -160,3 +160,67 @@ def test_typed_names_are_trusted_more(me, reader, table):
     i = read(me, ReadFood("rice", ["fried rice"], 1, 2, 3), reader=reader, photo=False)
     assert i["check"] is False
     assert read(me, ReadFood("rice", ["fried rice"], 1, 2, 3), reader=reader)["check"] is True
+
+
+def typed(me, reader, text, *foods):
+    reader.foods = list(foods)
+    r = me.post("/api/meals/read-text", json={"text": text})
+    assert r.status_code == 200, r.text
+    return r.json()["items"]
+
+
+def grams(i):
+    return i["grams_low"], i["grams_likely"], i["grams_high"]
+
+
+def test_a_typed_amount_uses_our_portion(me, reader):
+    [i] = typed(me, reader, "2 cups rice", ReadFood("rice", [], 200, 250, 300))
+    assert grams(i) == (252.8, 316, 379.2)  # 2 x 158, with the AI's own 20% to each side
+    assert i["check"] is False
+    [i] = typed(me, reader, "2 cups rice", ReadFood("rice", [], 250, 250, 250))
+    assert grams(i) == (284.4, 316, 347.6)  # a cup is never exact: at least 10% to each side
+
+
+def test_typed_grams_always_win(me, reader):
+    [i] = typed(me, reader, "rice 120 g", ReadFood("rice", [], 200, 250, 300))
+    assert grams(i) == (120, 120, 120)
+    [i] = typed(me, reader, "4.5 kg rice", ReadFood("rice", [], 4000, 4000, 4000))
+    assert grams(i) == (4500, 4500, 4500) and not i["check"]
+
+
+@pytest.mark.parametrize("text", ["rice", "2-3 cups rice", "2 bowls rice", "1 cup rice, adobo, 1 cup rice"])
+def test_the_ai_range_stays_when_the_amount_is_not_clear(me, reader, text):
+    [i] = typed(me, reader, text, ReadFood("rice", [], 200, 250, 300))
+    assert grams(i) == (200, 250, 300) and not i["check"]
+
+
+def test_a_very_different_portion_is_not_used_but_asks(me, reader):
+    [i] = typed(me, reader, "1 cup rice", ReadFood("rice", [], 500, 600, 700))
+    assert grams(i) == (500, 600, 700)
+    assert i["check_reason"] == service.AMOUNT
+
+
+def test_no_portion_for_a_food_that_must_be_chosen(me, reader, matches):
+    matches["rice"].weak = True
+    [i] = typed(me, reader, "2 cups rice", ReadFood("rice", [], 200, 250, 300))
+    assert grams(i) == (200, 250, 300) and i["check_reason"] == service.CHOOSE
+
+
+@pytest.mark.parametrize("low, likely, high", [(4000, 4000, 4000), (1, 1, 1)])
+def test_a_cut_amount_asks(me, reader, low, likely, high):
+    [i] = typed(me, reader, "rice", ReadFood("rice", [], low, likely, high))
+    assert i["check_reason"] == service.AMOUNT
+
+
+@pytest.mark.parametrize("photo", [True, False])
+def test_the_same_food_twice_asks(me, reader, photo):
+    reader.foods = [ReadFood("rice", [], 100, 150, 200)] * 2
+    r = send(me) if photo else me.post("/api/meals/read-text", json={"text": "x"})
+    assert [i["check_reason"] for i in r.json()["items"]] == [None, service.TWICE]
+
+
+def test_rice_next_to_a_silog_asks(me, reader, matches, table):
+    table["adobo"].slug = "tapsilog"
+    table["rice"].slug = "sinangag"
+    items = typed(me, reader, "x", ReadFood("rice", [], 1, 2, 3), ReadFood("adobo", [], 1, 2, 3))
+    assert [i["check_reason"] for i in items] == [service.IN_SILOG, None]

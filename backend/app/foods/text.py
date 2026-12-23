@@ -85,18 +85,23 @@ FILLER = """
 a an the of and with w n in on at na ng nang ang mga sa ni si may ko yung po lang my some
 cooked plain homemade delicious yummy masarap sarap leftover lutong bahay konting kaunting extra
 """
-NUMBERS = "isang isa dalawang dalawa tatlong tatlo apat kalahating kalahati one two three four half"
+NUMBER_WORDS = {word: value for value, line in {
+    0.5: "kalahating kalahati half", 1: "isang isa one", 2: "dalawang dalawa two", 3: "tatlong tatlo three",
+    4: "apat four", 5: "limang lima five", 6: "anim six", 7: "pitong pito seven", 8: "walong walo eight",
+    9: "siyam nine", 10: "sampung sampu ten",
+}.items() for word in line.split()}
 UNITS = """
 cups cup tasang tasa pieces piece pcs pc piraso pirasong plates plate plato platong bowls bowl mangkok
 mangkong servings serving orders order slices slice hiwa hiwang takal baso basong glass glasses kutsara
-kutsarang tbsp tablespoon tablespoons teaspoon tsp grams gram g kg ml packs pack sticks stick cans can lata
+kutsarang tbsp tablespoon tablespoons kutsarita kutsaritang teaspoon teaspoons tsp platito
+platitong grams gram g kg ml packs pack sticks stick cans can lata latang bote boteng
 """
 STOP = set(FILLER.split())
 
-_number = rf"(?:\d+(?: \d+)?|{'|'.join(NUMBERS.split())})"
+_number = rf"(?:\d+(?: \d+)?|{'|'.join(NUMBER_WORDS)})"
 _unit = rf"(?:{'|'.join(UNITS.split())})"
 _amount = re.compile(
-    rf"\b{_number} ?{_unit}\b|^(?:\d{{1,2}}(?: \d{{1,2}})?|{'|'.join(NUMBERS.split())}) (?!in\b|percent\b)"
+    rf"\b{_number} ?{_unit}\b|^(?:\d{{1,2}}(?: \d{{1,2}})?|{'|'.join(NUMBER_WORDS)}) (?!in\b|percent\b)"
 )
 _phrases = re.compile(rf"\b(?:{'|'.join(sorted(PHRASES, key=len, reverse=True))})\b")
 _same = {word: line.split()[-1] for line in SAME.strip().splitlines() for word in line.split()}
@@ -110,11 +115,15 @@ def plain(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", " ", text).strip()
 
 
+def no_amount(text: str) -> str:
+    """The plain text without "1 cup" or "dalawang", unless nothing else is left."""
+    p = plain(text)
+    return " ".join((_amount.sub(" ", p).strip() or p).split())
+
+
 def raw_words(text: str) -> list[str]:
     """Words left after amounts, joining phrases and dropping filler."""
-    p = plain(text)
-    short = _amount.sub(" ", p).strip()
-    p = _phrases.sub(lambda m: PHRASES[m.group()], " ".join((short or p).split()))
+    p = _phrases.sub(lambda m: PHRASES[m.group()], no_amount(text))
     return [w for w in p.split() if w not in STOP]
 
 

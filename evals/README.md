@@ -66,8 +66,41 @@ Prompt `aa0dda1a`, 692 foods, all with embeddings. 29 of 30 entries were answere
 | Average calorie error, against our own table | 12% | 9% (5-15%) |
 
 - These are the same entries we used to find the problems, so an improvement is expected and **does not prove** the app does as well on new meals. Only the final part can show that.
-- Photos were not finished in this round: 10 of 25 Filipino photos were answered before the daily limit, too few to compare. The photo and weighed meal results above are from the first prompt.
+- Filipino photos were finished on the next day, see below. The weighed meal results above are from the first prompt.
 - Four answers in `data/` said "not in our table" for foods that were added later: bagoong and green salad (tuning), papaitan and kikiam (final). They now name the new food. Without this, bagoong would count as one wrong, unmarked food. No final entry has been sent to the model.
+
+### Photos with the current prompt, finished 2026-12-24
+
+All 25 photos were read with the current prompt `aa0dda1a`: 10 on 2026-12-23 and 15 on 2026-12-24, because our own limit is 170 requests a day.
+
+| Filipino photos (the same 25) | First prompt | Current prompt |
+|---|---|---|
+| Main dish suggested right | 15 of 25 (41-77%) | **16 of 25 (45-80%)** |
+| Right dish suggested or in the choices, with today's matching | 22 of 25 (70-96%) | 20 of 25 (61-91%) |
+| Foods found | 20 of 32 (45-77%) | 20 of 32 (45-77%) |
+| Extra foods | 12 of 42 | 11 of 36 (18-47%) |
+| Marked "please check" | 36 of 42 | 33 of 36 (78-97%) |
+| Wrong and not marked | 0 of 42 lines (0-8%) | 0 of 36 lines (0-10%) |
+
+- **The new prompt did not make naming better.** One more main dish is right and the right dish is in the choices two times less. Both differences are too small to mean anything with 25 photos.
+- Most mistakes are the model naming a dish that looks similar: red stews for each other (f04, f08), Bicol express as curry or sisig (f03, f24), turon as lumpia (f16), kutsinta as maja blanca (f18). Matching cannot repair a wrong name; it can only offer the right dish in the choices.
+- Fix 1: a food that shares only the way of cooking is no longer suggested. Found on f10, where ginisang dilis (anchovies) became pancit canton. It now suggests canned anchovies, which is still counted as wrong.
+- Fix 2: the choices also offer other versions of the model's other names, for example kaldereta with another meat. Found on f08. It put the right dish in the choices for the first prompt's answer, but not for the current prompt's.
+- Both fixes were replayed on the tuning answers saved at that time: 25 + 10 photos, 29 typed meals and 25 weighed meals. Typed results did not change. Weighed meals: calorie error 100 to 99 kcal (26%), no real difference. They were found on these same photos, so this does not prove they help on new ones.
+- The weighed meals still use the first prompt's answers. With today's food table they give 26% (20-32%) calorie error, 30% (23-37%) protein error and 33% (24-41%) gram error. Grams are still 31% too low.
+
+### Typed amounts from our own portion table, 2026-12-24
+
+For "1 cup kanin" or "2 pcs turon" the code now uses the weight in our portion table instead of the AI's guess. Typed grams always win, and an unclear amount keeps the AI's range. The same 29 saved answers were scored again with 693 foods. No new requests were sent.
+
+| Typed meals | Before | After |
+|---|---|---|
+| Household amounts: average error | 6% | 2% |
+| Calories for each meal: average error | 9% | 4% (1-7%) |
+| Protein for each meal: average error | 11% | 6% (1-12%) |
+| True calories inside our range | 22 of 24 | 24 of 24 |
+
+**This does not show that we match a real scale.** The "true" weights come from the same portion table, and we saw these meals while writing the code. It only shows that the app now follows its own table.
 
 ## How it is scored
 
