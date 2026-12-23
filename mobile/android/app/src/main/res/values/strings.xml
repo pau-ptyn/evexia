@@ -4,4 +4,7 @@
     <string name="title_activity_main">Evexia</string>
     <string name="package_name">com.evexia.app</string>
     <string name="custom_url_scheme">com.evexia.app</string>
+    <string name="steps_channel">Step counting</string>
+    <string name="steps_counting">Evexia is counting your steps</string>
+    <string name="steps_stop">Stop</string>
 </resources>

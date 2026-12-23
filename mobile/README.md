@@ -27,6 +27,19 @@ npm --prefix ../frontend ci
 
 The file is `dist\Evexia-<version>-test.apk`. Use it only for testing. It needs no key of yours.
 
+## Steps and camera
+
+The `Steps` plugin in `android/app/src/main/java/com/evexia/app` counts real steps with the phone's own step sensor.
+
+- `StepLog.java` does the sums and has no Android code. Its tests: `cd android; .\gradlew.bat testDebugUnitTest`.
+- `StepService.java` keeps counting while other apps are open, with a notification that has a Stop button.
+- Counting goes on after the phone restarts or the app is updated, if it was on.
+- Steps are left out when we cannot know their day, for example when the phone was off over midnight.
+- The numbers stay in the app's private storage. This code sends nothing.
+
+Test steps and the camera on a real phone. Many emulators have no step sensor.
+On Google Play, declare the `health` foreground service and why the app needs it.
+
 ## Make a release
 
 ### Once: make your key

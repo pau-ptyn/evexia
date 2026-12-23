@@ -15,3 +15,8 @@ backend/.pg/
 *.egg-info/
 test-results/
 playwright-report/
+
+# A film of a real person for the browser tests. It stays on the developer's computer (see frontend/e2e/media/README.md).
+frontend/e2e/media/*.mjpeg
+*.jks
+*.p12
