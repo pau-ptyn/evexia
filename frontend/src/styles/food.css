@@ -1,0 +1,51 @@
+/* Photo */
+.photo-columns { display: grid; gap: 20px; padding-bottom: 32px; }
+.preview { background: var(--sea); }
+.preview img { display: block; width: 100%; max-height: 46dvh; object-fit: contain; }
+
+/* Search */
+.food-list { list-style: none; padding: 0; }
+.food-list button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 6px 4px; border: 0; background: none; text-align: left; cursor: pointer; }
+.food-list button:hover b { text-decoration: underline; text-underline-offset: 4px; }
+.food-list span > span { display: block; font-size: 0.9375rem; }
+.search > .soft { min-height: 1.5rem; margin-top: 8px; }
+
+/* Check your meal */
+.check-list { padding: 6px 8px 0; }
+.items { list-style: none; padding: 0; }
+.item { position: relative; isolation: isolate; display: grid; grid-template-columns: 48px minmax(0, 1fr) 96px; gap: 0 12px; align-items: start; padding: 14px 12px 6px; }
+.item > .art-patch { z-index: -1; }
+.item > svg { margin-top: 2px; }
+.item h2 { font-size: 1.0625rem; overflow-wrap: anywhere; }
+.item .soft { font-size: 0.9375rem; }
+.is-marked .soft { color: var(--ink); }
+.item-mark { color: #7c2e19; font-weight: 700; }
+.item-grams input { text-align: right; padding-inline: 6px 2px; }
+.item-grams .art-field-box { padding-right: 12px; }
+.item-more { grid-column: 2 / -1; }
+.item-buttons { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; padding-left: 48px; }
+.item-buttons:has(.art-button-outline) { padding-left: 0; }
+.item-buttons .art-button-outline { margin-block: 8px; }
+.item-open { grid-column: 1 / -1; display: grid; gap: 14px; padding: 8px 0 16px; }
+.item-open h3 { margin-bottom: -8px; }
+.portions { display: flex; flex-wrap: wrap; gap: 8px; }
+.adding { padding: 16px 12px; }
+.total { max-width: 40rem; }
+.total div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+.total dd { font-size: 1.25rem; font-weight: 700; text-align: right; }
+.total .total-kcal { font-size: 1.625rem; font-variation-settings: 'FLAR' 100, 'VOLM' 60; }
+.check-buttons { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 18px; }
+.check-buttons .art-button { flex: 1 1 130px; min-height: 60px; font-size: 1rem; }
+.check-buttons .art-button-main { flex-grow: 1.6; }
+.sea-error { margin-top: 12px; color: #f5dfae; font-weight: 700; }
+.disclaimer { margin-top: 22px; text-align: center; }
+.check-sea { padding-top: 36px; }
+
+@media (min-width: 900px) {
+  .photo-columns { grid-template-columns: 1.1fr 1fr; align-items: start; gap: 24px; }
+  .page.check-page { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(340px, 1fr); grid-template-rows: auto auto 1fr; }
+  .check-page > .title { grid-column: 1 / -1; }
+  .check-plate { grid-column: 2; grid-row: 2; }
+  .check-list { grid-column: 1; grid-row: 2 / 4; padding: 0 28px 40px; }
+  .page-sea.check-sea { grid-column: 2; grid-row: 3; margin-top: 0; padding: 40px 36px; }
+}

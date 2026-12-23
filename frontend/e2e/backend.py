@@ -1,0 +1,135 @@
+"""The real API for browser tests, with its own database, a fake food reader and a fixed day.
+
+    python e2e/backend.py serve    start with an empty database on port 8010
+    python e2e/backend.py invite   print a new sign up code
+    python e2e/backend.py history EMAIL   give a user three weeks of made-up weigh-ins, meals and a report
+    python e2e/backend.py sample   fill the read-only sample account
+
+It runs from the backend folder. Nothing here is used outside tests.
+"""
+
+import os
+import sys
+from datetime import UTC, date, datetime, timedelta
+from pathlib import Path
+
+BACKEND = Path(__file__).resolve().parents[2] / "backend"
+DATABASE = "evexia_e2e"
+START = datetime(2026, 12, 23, 2, 0, tzinfo=UTC)  # Wednesday 10:00 in Manila, a workout day in every plan
+
+sys.path.insert(0, str(BACKEND))
+os.chdir(BACKEND)
+os.environ.update(
+    APP_ENV="local", READER="fake", GEMINI_API_KEY="", WEB_ORIGIN=os.environ.get("WEB_ORIGIN", "http://localhost:5180"),
+    TELEGRAM_BOT_TOKEN="", TELEGRAM_BOT_NAME="", TELEGRAM_WEBHOOK_SECRET="", DATABASE_URL="",
+)
+
+from sqlalchemy import select, text  # noqa: E402
+
+from app import clock  # noqa: E402
+from app import db as appdb  # noqa: E402
+from app.config import settings  # noqa: E402
+
+os.environ["DATABASE_URL"] = appdb.local_url(DATABASE)
+settings.cache_clear()
+_began = datetime.now(UTC)
+clock.now = lambda: START + (datetime.now(UTC) - _began)
+
+
+def new_database() -> None:
+    admin = appdb.make_engine(appdb.local_url()).execution_options(isolation_level="AUTOCOMMIT")
+    with admin.connect() as c:
+        c.execute(text(f"DROP DATABASE IF EXISTS {DATABASE} WITH (FORCE)"))
+        c.execute(text(f"CREATE DATABASE {DATABASE}"))
+    admin.dispose()
+
+    from alembic import command
+    from alembic.config import Config
+
+    command.upgrade(Config(str(BACKEND / "alembic.ini")), "head")
+
+    from app.exercise import seed as exercises
+    from app.foods import seed as foods
+
+    with appdb.session() as s:
+        exercises.load(s)
+    foods.main()
+
+
+def history(s, user) -> None:
+    """Weigh-ins, meals and a report before today, so every screen has something to show."""
+    from app.models import Food, Meal, MealItem, Report, WeighIn
+
+    today = clock.today()
+    goal = user.profile.goal
+    kg = float(user.profile.start_kg)
+    for ago in range(27, 0, -1):
+        if ago % 3 == 1:
+            continue
+        shift = ago * 0.035 * (1 if goal == "lose" else -1) + (ago * 7 % 5 - 2) * 0.08
+        s.merge(WeighIn(user_id=user.id, date=today - timedelta(days=ago), kg=round(kg + shift, 1)))
+    names = ["White rice", "Chicken adobo", "Fried egg"]
+    foods = {f.name: f for f in s.scalars(select(Food).where(Food.name.in_(names)))}
+    from uuid import uuid4
+
+    from app.foods.service import nutrition
+
+    for ago in range(0, 8):
+        meal = Meal(user_id=user.id, client_id=uuid4(), date=today - timedelta(days=ago), method="photo")
+        s.add(meal)
+        s.flush()
+        for position, (name, low, high) in enumerate([(names[0], 150, 210), (names[1], 110, 170), (names[2], 45, 60)]):
+            food = foods[name]
+            n = nutrition(food, low, high)
+            ranges = {f"{k}_{end}": v for k in ("kcal", "protein", "carbs", "fat")
+                      for end, v in zip(("low", "high"), getattr(n, k), strict=True)}
+            s.add(MealItem(meal_id=meal.id, position=position, food_id=food.id, name=food.name,
+                           source_label=food.source_label, grams_low=low, grams_high=high, **ranges))
+    s.add(Report(user_id=user.id, monday=clock.monday(today) - timedelta(days=7), body={
+        "average_kg": round(kg, 1), "change_kg": -0.2 if goal == "lose" else 0.2, "days_logged": 5,
+        "average_kcal_low": 1640, "average_kcal_high": 2010, "average_protein": 74, "workouts_done": 3,
+        "workouts_planned": 4, "target_changed": False,
+        "reason": "Your weight is changing at a good pace, so your target stays the same."}))
+    s.commit()
+
+
+def sample(s) -> None:
+    from app.auth import service as auth
+    from app.health import service as health
+    from app.health.schemas import ProfileIn
+    from app.models import User
+
+    auth.create_demo_user(s)
+    user = s.scalar(select(User).where(User.is_demo))
+    if user.profile:
+        return
+    health.save_profile(s, user, ProfileIn(
+        goal="gain", current_kg=58, goal_kg=64, height_cm=170, birth_date=date(1998, 1, 1), sex="male",
+        activity="light", place="home", days_per_week=4, level="beginner", pregnant_or_breastfeeding=False,
+        eating_disorder=False, kidney_disease=False, other_condition=False, doctor_ok=False))
+    history(s, user)
+
+
+def main() -> None:
+    what = sys.argv[1]
+    if what == "serve":
+        new_database()
+        import uvicorn
+
+        uvicorn.run("app.main:app", port=int(os.environ.get("API_PORT", "8010")), log_level="warning")
+        return
+    with appdb.session() as s:
+        if what == "invite":
+            from app.auth import service
+
+            print(service.create_invite(s))
+        elif what == "history":
+            from app.models import User
+
+            history(s, s.scalar(select(User).where(User.email == sys.argv[2])))
+        elif what == "sample":
+            sample(s)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,22 @@
+.settings-columns { padding-inline: var(--edge); }
+.settings-list ul { list-style: none; padding: 0; margin-inline: -12px; }
+.settings-list a { position: relative; isolation: isolate; display: flex; align-items: center; gap: 12px; min-height: 66px; padding: 8px 12px; color: var(--ink); font-weight: 400; text-decoration: none; }
+.settings-list a > .art-patch { z-index: -1; }
+.settings-list a > span:not(.art-patch) { flex: 1; min-width: 0; }
+.settings-list b, .settings-list .soft { display: block; }
+.settings-list a[aria-current='page'] .soft { color: var(--ink); }
+.settings-list a:hover b { text-decoration: underline; text-underline-offset: 4px; }
+.settings-list li + li a:not([aria-current='page']) { border-top: 1px solid var(--plaster-dark); }
+.go { transform: scaleX(-1); color: var(--sea); }
+.settings-page { max-width: 38rem; padding-bottom: 32px; }
+.settings-page > * + * { margin-top: 16px; }
+.data-part { padding-bottom: 12px; }
+.data-part > * + * { margin-top: 8px; }
+.data-part + .data-part { padding-top: 16px; border-top: 1px solid var(--plaster-dark); }
+.data-part .form { margin-top: 14px; }
+.big-link { display: inline-flex; align-items: center; min-height: 48px; font-size: 1.125rem; }
+
+@media (min-width: 900px) {
+  .settings-columns { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 64px; align-items: start; }
+  .settings-list { position: sticky; top: 24px; }
+}

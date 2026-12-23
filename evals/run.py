@@ -22,6 +22,10 @@ import httpx
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent / "backend")]
 
+import score
+from sqlalchemy import select, text
+from sqlalchemy.orm import Session
+
 from app import clock
 from app import db as appdb
 from app.ai import photo, reader
@@ -30,10 +34,6 @@ from app.foods import embed
 from app.foods.text import key
 from app.meals import service as meals
 from app.models import Food
-from sqlalchemy import select, text
-from sqlalchemy.orm import Session
-
-import score
 
 DATA, ANSWERS, PHOTOS = HERE / "data", HERE / "answers", HERE / "photos"
 VECTORS, REQUESTS = ANSWERS / "vectors.json", ANSWERS / "requests.json"

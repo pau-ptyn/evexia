@@ -1,0 +1,40 @@
+/* Pages before signing in, setup and "not found" */
+.outside-top { padding: 16px var(--edge) 0; }
+.outside-logo { display: inline-block; text-decoration: none; }
+.outside-art { display: none; }
+.outside-form { padding: 0 var(--edge) 40px; }
+.outside-form > .title, .outside-form .page > .title { padding-inline: 0; }
+.outside-form .reading { padding-inline: 0; }
+.outside-form > * + * { margin-top: 16px; }
+.outside-form > .title + * { margin-top: 4px; }
+.outside-form > p, .outside-form > ul { max-width: 34rem; }
+.outside-form > p > a { display: inline-flex; align-items: center; min-height: 44px; }
+.code { max-width: 34rem; text-align: center; }
+.code p { font-size: 1.375rem; font-weight: 700; letter-spacing: 0.04em; overflow-wrap: anywhere; }
+.big-number { font-size: 2rem; font-weight: 700; line-height: 1.2; font-variation-settings: 'FLAR' 100, 'VOLM' 60; }
+
+.welcome-top { padding: 20px var(--edge) 16px; }
+.welcome-text { padding-inline: var(--edge); }
+.welcome-text .title { padding-inline: 0; }
+.welcome-text h1 { font-size: 1.875rem; text-wrap: balance; }
+.welcome-buttons { display: grid; justify-items: center; gap: 14px; max-width: 28rem; margin-inline: auto; padding-top: 14px; }
+.welcome .disclaimer a { display: inline-block; padding-block: 10px; }
+
+@media (min-width: 900px) {
+  .outside { display: grid; grid-template-columns: minmax(300px, 38%) minmax(0, 1fr); grid-template-rows: auto auto 1fr; }
+  .outside > [role='status'] { grid-column: 1 / -1; }
+  .outside-top { display: none; }
+  .outside-art { grid-column: 1; grid-row: 2 / 4; display: flex; flex-direction: column; justify-content: space-between; align-items: center; position: sticky; top: 0; height: 100dvh; padding: 36px 32px 0; border-right: 4px solid var(--ochre); }
+  .outside-art > .art-sea-edge { display: none; }
+  .outside-art > .art-sea-body { top: 0 !important; }
+  .outside-art .outside-logo { align-self: start; }
+  .outside-form { grid-column: 2; grid-row: 2 / 4; padding: 56px 64px; }
+  .welcome-top { padding-top: 32px; }
+  .welcome-text { display: grid; grid-template-columns: 1.3fr 1fr; gap: 48px; align-items: center; }
+  .welcome-text h1 { font-size: 2.75rem; }
+  .welcome-text > p { font-size: 1.1875rem; }
+  .welcome-buttons { grid-template-columns: 1.4fr 1fr auto; align-items: center; max-width: 60rem; margin: 0; }
+  .welcome .page-sea { padding: 40px var(--edge); }
+  .welcome .disclaimer { text-align: left; }
+  .welcome-buttons > p:empty { display: none; }
+}

@@ -1,0 +1,142 @@
+import { screen, waitFor, within } from '@testing-library/react'
+import { describe, expect, test, vi } from 'vitest'
+import { Failure, NOTHING, open, page, PROFILE, serve, TARGET, USER } from '../../test/server'
+
+const NEXT = 'another long password'
+
+describe('Settings', () => {
+  test('lists every section', async () => {
+    serve()
+    open('/settings')
+    const nav = await screen.findByRole('navigation', { name: 'Settings' })
+    expect(within(nav).getAllByRole('link').map((l) => l.querySelector('b')!.textContent)).toEqual([
+      'Goal and body', 'Exercise', 'Health answers', 'Telegram', 'Photo and text permission', 'Password', 'Your data', 'About the estimates',
+    ])
+  })
+
+  test('changes the goal and keeps every other answer', async () => {
+    const api = serve({ 'PUT /profile': page({ target: { ...TARGET, mode: 'lose', kcal: 1900, kcal_low: 1800, kcal_high: 2000 } }) })
+    const user = open('/settings/goal')
+    await user.click(await screen.findByLabelText('Lose weight'))
+    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+    expect(screen.getByLabelText('Goal weight')).toHaveAccessibleDescription(/less than 58/)
+    await user.clear(screen.getByLabelText('Goal weight'))
+    await user.type(screen.getByLabelText('Goal weight'), '54')
+    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+    expect(await screen.findByText(/around 1,800 to 2,000 kcal a day/)).toBeInTheDocument()
+    expect(api.sent('PUT /profile')).toEqual([{ ...PROFILE, goal: 'lose', goal_kg: 54 }])
+  })
+
+  test('a reached goal is saved back unchanged', async () => {
+    const steady = { ...PROFILE, goal: 'maintain' as const, goal_kg: 58 }
+    const api = serve({ 'GET /profile': page({ profile: steady }), 'PUT /profile': page({ profile: steady }) })
+    const user = open('/settings/goal')
+    expect(await screen.findByLabelText('Keep my weight')).toBeChecked()
+    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+    await waitFor(() => expect(api.sent('PUT /profile')).toEqual([steady]))
+  })
+
+  test('changes the exercise plan', async () => {
+    const api = serve({ 'PUT /profile': page() })
+    const user = open('/settings/exercise')
+    await user.click(await screen.findByLabelText('At a gym'))
+    await user.selectOptions(screen.getByLabelText('Days a week'), '5')
+    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+    expect(await screen.findByText('Your plan is updated from today.')).toBeInTheDocument()
+    expect(api.sent('PUT /profile')).toEqual([{ ...PROFILE, place: 'gym', days_per_week: 5 }])
+  })
+
+  test('an eating disorder leaves no weight, goal or food section', async () => {
+    serve({ 'GET /profile': page({ profile: { ...PROFILE, eating_disorder: true }, access: { ...NOTHING, plan: true }, target: null, message: 'To keep you safe.' }) })
+    open('/settings')
+    const nav = await screen.findByRole('navigation', { name: 'Settings' })
+    expect(nav).not.toHaveTextContent(/Goal|Photo|kg|kcal/)
+  })
+
+  test('a changed health answer asks for weight and goal again before a target', async () => {
+    const api = serve({ 'GET /profile': page({ profile: { ...PROFILE, eating_disorder: true }, access: { ...NOTHING, plan: true }, target: null }), 'PUT /profile': page() })
+    const user = open('/settings/health')
+    expect(await screen.findByRole('group', { name: /eating disorder/ })).toBeInTheDocument()
+    expect(document.body).not.toHaveTextContent(/\bkg\b|kcal/)
+    await user.click(within(screen.getByRole('group', { name: /eating disorder/ })).getByLabelText('No'))
+    expect(screen.getByLabelText('Weight now')).toHaveValue('')
+    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+    expect(api.sent('PUT /profile')).toHaveLength(0)
+    expect(screen.getByLabelText('Weight now')).toHaveAccessibleDescription(/Enter your weight/)
+  })
+
+  test('a new password shows the new recovery code', async () => {
+    const api = serve({ 'POST /auth/password': new Failure(403, 'wrong_password', 'That password is not right.') })
+    const user = open('/settings/password')
+    await user.type(await screen.findByLabelText('Password now'), 'old')
+    await user.type(screen.getByLabelText('New password'), NEXT)
+    await user.click(screen.getByRole('button', { name: 'Change password' }))
+    await waitFor(() => expect(screen.getByLabelText('Password now')).toHaveAccessibleDescription(/not right/))
+    api.set('POST /auth/password', { user: USER, recovery_code: 'FRESH' })
+    await user.click(screen.getByRole('button', { name: 'Change password' }))
+    expect(await screen.findByText('FRESH')).toBeInTheDocument()
+    await user.click(screen.getByLabelText('I saved my recovery code'))
+    await user.click(screen.getByRole('button', { name: 'Continue' }))
+    expect(await screen.findByRole('heading', { name: 'Settings' })).toBeInTheDocument()
+  })
+
+  test('Telegram is explained, linked and unlinked', async () => {
+    const api = serve({ 'GET /telegram': { linked: false, available: true }, 'POST /telegram/link': { url: 'https://t.me/x?start=1', expires_at: '' } })
+    const user = open('/settings/telegram')
+    expect(await screen.findByText(/weekly report on Sunday with food, exercise, your average weight/)).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Link Telegram' }))
+    expect(await screen.findByRole('link', { name: /Open Telegram/ })).toHaveAttribute('href', 'https://t.me/x?start=1')
+    api.set('GET /telegram', { linked: true, available: true })
+    await user.click(screen.getByRole('button', { name: 'I pressed Start' }))
+    await user.click(await screen.findByRole('button', { name: 'Unlink Telegram' }))
+    expect(await screen.findByRole('button', { name: 'Link Telegram' })).toBeInTheDocument()
+  })
+
+  test('Telegram that is not set up has nothing to press', async () => {
+    serve()
+    open('/settings/telegram')
+    expect(await screen.findByText(/not set up for Evexia yet/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Telegram/ })).not.toBeInTheDocument()
+  })
+
+  test('photo permission can be turned off', async () => {
+    const api = serve({ 'POST /auth/ai-consent': { user: { ...USER, ai_consent: false } } })
+    const user = open('/settings/photos')
+    await user.click(await screen.findByRole('button', { name: 'Turn off' }))
+    expect(await screen.findByRole('button', { name: 'Turn on' })).toBeInTheDocument()
+    expect(api.sent('POST /auth/ai-consent')).toEqual([{ agree: false }])
+  })
+
+  test('the account is deleted only after a question and the password', async () => {
+    const asked = vi.spyOn(window, 'confirm')
+    const api = serve()
+    const user = open('/settings/data')
+    await user.click(await screen.findByRole('button', { name: 'Delete my account' }))
+    const box = screen.getByRole('group', { name: 'Delete your account?' })
+    await user.click(within(box).getByRole('button', { name: 'Delete for good' }))
+    expect(api.sent('DELETE /auth/me')).toHaveLength(0)
+    await user.type(within(box).getByLabelText('Your password'), 'my password')
+    await user.click(within(box).getByRole('button', { name: 'Delete for good' }))
+    expect(await screen.findByText(/all its data are deleted/)).toBeInTheDocument()
+    expect(api.sent('DELETE /auth/me')).toEqual([{ password: 'my password' }])
+    expect(asked).not.toHaveBeenCalled()
+  })
+
+  test('log out returns to the start page', async () => {
+    serve()
+    const user = open('/settings/data')
+    await user.click(await screen.findByRole('button', { name: 'Log out' }))
+    expect(await screen.findByRole('button', { name: 'Try the sample account' })).toBeInTheDocument()
+  })
+
+  test('data downloads as a file', async () => {
+    URL.createObjectURL = vi.fn(() => 'blob:x')
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+    serve({ 'GET /auth/export': { account: {} } })
+    const user = open('/settings/data')
+    await user.click(await screen.findByRole('button', { name: 'Download my data' }))
+    expect(await screen.findByText('Downloaded')).toBeInTheDocument()
+    expect(click).toHaveBeenCalledOnce()
+    click.mockRestore()
+  })
+})

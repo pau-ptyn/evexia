@@ -11,14 +11,14 @@ sys.path[:0] = [str(HERE), str(HERE.parent / "backend")]
 
 import httpx
 import pytest
+import run
+from sqlalchemy import text
+from sqlalchemy.orm import Session
+
 from app import db as appdb
 from app.foods import embed
 from app.foods.seed import read_foods, seed
 from app.models import Base
-from sqlalchemy import text
-from sqlalchemy.orm import Session
-
-import run
 
 SETS = ("text", "n5k", "filipino")
 

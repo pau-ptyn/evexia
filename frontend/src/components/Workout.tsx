@@ -1,0 +1,128 @@
+import { useState } from 'react'
+import type { Day } from '../api/types'
+import { useMarkDone, useMoveDay, useProfile, useSaveProfile } from '../api/queries'
+import { Figure, PaintButton } from '../art'
+import { today, longDate, shortDay, weekOf } from '../lib/dates'
+import { amountText, stateText, titleWithTime } from '../lib/days'
+import { ErrorNote } from './Problem'
+
+/** One day of the plan, with everything that can be done to it. Works on the wall and on the sea. */
+export function Workout({ day, week, dated }: { day: Day; /** The other days, to find rest days to move to. */ week: Day[]; /** Name the date in the heading. */ dated?: boolean }) {
+  const now = today()
+  const isToday = day.date === now
+  const heading = dated ? longDate(day.date) : titleWithTime(day)
+  if (day.state === null) {
+    return (
+      <section className="workout">
+        <h2>{dated ? heading : 'No plan today'}</h2>
+        <p className="soft">There is no exercise plan for this day.</p>
+      </section>
+    )
+  }
+  if (day.state === 'rest') {
+    return (
+      <section className="workout">
+        <h2>{dated ? heading : 'Rest day'}</h2>
+        <p className="soft">{isToday ? 'Nothing to do today. Rest is part of the plan.' : 'Rest day'}</p>
+      </section>
+    )
+  }
+  if (day.state === 'expected') {
+    return (
+      <section className="workout">
+        <h2>{heading}</h2>
+        {dated && <p className="soft">{titleWithTime(day)}</p>}
+        {isToday ? <MissingWeek /> : <p className="soft">This is the usual plan. The exercises come at the start of that week.</p>}
+      </section>
+    )
+  }
+  return (
+    <section className="workout">
+      <h2>{heading}</h2>
+      {dated && <p className="soft">{titleWithTime(day)}{isToday ? '' : `, ${stateText(day)}`}</p>}
+      <div className="workout-body">
+        <ul className="exercises">
+          {day.items.map((item, i) => (
+            <li key={i}>
+              <span>{item.name}</span>
+              <b>{amountText(item)}</b>
+            </li>
+          ))}
+        </ul>
+        {isToday && <MarkDone day={day} />}
+      </div>
+      <div className="workout-more">
+      <details className="how">
+        <summary>How to do these</summary>
+        <ol>
+          {day.items.map((item, i) => (
+            <li key={i}>
+              <span className="how-figure"><Figure pose={item.pose} narrow size={72} mode={dated ? 'painted' : 'outline'} /></span>
+              <div>
+                <h3>{item.name}</h3>
+                {item.steps.map((step) => <p key={step}>{step}</p>)}
+              </div>
+            </li>
+          ))}
+        </ol>
+      </details>
+      {(day.state === 'today' || day.state === 'upcoming') && <MoveDay key={day.date} day={day} week={week} />}
+      </div>
+    </section>
+  )
+}
+
+function MarkDone({ day }: { day: Day }) {
+  const mark = useMarkDone(day.date)
+  const done = day.state === 'done'
+  return (
+    <div className="mark-done">
+      <p role="status" className="done-word">{done ? 'Done for today' : ''}</p>
+      <PaintButton variant={done ? 'quiet' : 'outline'} busy={mark.isPending} busyLabel="Saving" onClick={() => mark.mutate(!done)}>
+        {done ? 'Undo' : 'Mark as done'}
+      </PaintButton>
+      <ErrorNote error={mark.error} />
+    </div>
+  )
+}
+
+function MoveDay({ day, week }: { day: Day; week: Day[] }) {
+  const [open, setOpen] = useState(false)
+  const move = useMoveDay(day.date)
+  const now = today()
+  const sameWeek = weekOf(day.date)
+  const free = week.filter((d) => d.state === 'rest' && d.date >= now && sameWeek.includes(d.date))
+  if (!free.length) return null
+  return (
+    <div className="move">
+      <PaintButton variant="quiet" aria-expanded={open} onClick={() => setOpen(!open)}>Move to another day</PaintButton>
+      {open && (
+        <div role="group" aria-label="Choose a rest day" className="move-days">
+          {free.map((d) => (
+            <PaintButton key={d.date} variant="outline" busy={move.isPending} onClick={() => move.mutate(d.date, { onSuccess: () => setOpen(false) })}>
+              {shortDay(d.date)} {Number(d.date.slice(8))}
+            </PaintButton>
+          ))}
+        </div>
+      )}
+      <ErrorNote error={move.error} />
+    </div>
+  )
+}
+
+/** The Sunday job did not make this week. Saving the same answers again makes the days that are left. */
+function MissingWeek() {
+  const profile = useProfile().data?.profile
+  const save = useSaveProfile()
+  return (
+    <>
+      <p className="soft">This week's plan is not made yet.</p>
+      {profile && (
+        <div className="form-buttons">
+          <PaintButton variant="outline" busy={save.isPending} onClick={() => save.mutate(profile)}>Make my week</PaintButton>
+        </div>
+      )}
+      <ErrorNote error={save.error} />
+    </>
+  )
+}
