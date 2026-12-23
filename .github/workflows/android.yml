@@ -1,0 +1,59 @@
+name: Android
+
+# A private repository has a limited number of free minutes, so this runs only when it can matter.
+on:
+  push:
+    branches: [main]
+    paths: &paths
+      - "mobile/**"
+      - "frontend/**"
+      - ".github/workflows/android.yml"
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Only proves that the app builds. Releases are signed on the owner's computer, never here.
+  debug-build:
+    runs-on: ubuntu-latest # it already has the Android SDK
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            mobile/package-lock.json
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21" # the version Capacitor 9 builds for
+          cache: gradle
+          cache-dependency-path: |
+            mobile/package-lock.json
+            mobile/android/**/*.gradle
+            mobile/android/gradle.properties
+            mobile/android/gradle/wrapper/gradle-wrapper.properties
+      - run: npm ci
+        working-directory: frontend
+      - run: npm ci
+        working-directory: mobile
+      - name: Build the web files and copy them into the app
+        working-directory: mobile
+        env:
+          VITE_API_URL: https://example.invalid # this build is never installed
+        run: npm run sync
+      # "sh", because a commit from Windows does not mark gradlew as a program.
+      - run: sh gradlew assembleDebug --console=plain --no-daemon
+        working-directory: mobile/android

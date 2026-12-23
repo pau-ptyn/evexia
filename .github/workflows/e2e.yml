@@ -1,0 +1,57 @@
+name: Browser tests
+
+# A private repository has a limited number of free minutes, so this runs only when it can matter.
+on:
+  push:
+    branches: [main]
+    paths: &paths
+      - "frontend/**"
+      - "backend/**"
+      - ".github/workflows/e2e.yml"
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  playwright:
+    runs-on: ubuntu-latest # it already has Google Chrome, which playwright.config.ts asks for
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: backend/constraints.txt
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      # The tests start the API from backend/.venv. The dev extra brings the local Postgres.
+      - name: Install the backend
+        working-directory: backend
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install -c constraints.txt -e ".[dev]"
+      - run: npm ci
+        working-directory: frontend
+      - run: npm run e2e
+        working-directory: frontend
+      - name: Keep the traces of failed tests
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-traces
+          path: frontend/test-results/
+          if-no-files-found: ignore
+          retention-days: 3
