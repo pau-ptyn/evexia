@@ -44,6 +44,11 @@ class ConsentIn(BaseModel):
     agree: bool
 
 
+class ChangePasswordIn(BaseModel):
+    password: Password
+    new_password: NewPassword
+
+
 class DeleteIn(BaseModel):
     password: Password
 
@@ -108,6 +113,14 @@ def reset(body: ResetIn, response: Response, db: Session = Depends(get_db)) -> d
 @router.get("/me")
 def me(user: User = Depends(current_user)) -> dict:
     return {"user": _user_out(user)}
+
+
+@router.post("/password")
+def change_password(body: ChangePasswordIn, response: Response, user: User = Depends(writable_user),
+                    db: Session = Depends(get_db)) -> dict:
+    user, token, code = service.change_password(db, user, body.password, body.new_password)
+    _set_cookie(response, user, token)
+    return {"user": _user_out(user), "recovery_code": code}
 
 
 @router.post("/ai-consent")

@@ -259,11 +259,20 @@ def export(db: Session, user: User) -> dict:
     return {"account": account} | {m.__tablename__: rows(m, where) for m, where in owned.items()}
 
 
-def delete_account(db: Session, user: User, password: str) -> None:
+def _confirm_password(db: Session, user: User, password: str) -> None:
     _check_limit(db, "login", user.email)
     if not _password_ok(user.password_hash, password):
         _record_failure(db, "login", user.email)
         raise ApiError(403, "wrong_password", "That password is not right.")
+
+
+def change_password(db: Session, user: User, password: str, new_password: str) -> tuple[User, str, str]:
+    _confirm_password(db, user, password)
+    return _replace_password(db, user, new_password)
+
+
+def delete_account(db: Session, user: User, password: str) -> None:
+    _confirm_password(db, user, password)
     _clear_failures(db, user.email)
     db.execute(delete(User).where(User.id == user.id))  # the database removes everything that belongs to them
     db.commit()

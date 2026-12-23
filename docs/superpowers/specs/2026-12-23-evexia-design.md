@@ -104,7 +104,7 @@ For losing weight, Today says "Aim to stay around" the target plus or minus 100 
 
 ## Screens
 
-Welcome, sign up, log in, health questions, setup, Today, take photo or type, Check your meal, Calendar, Progress, Settings (Telegram, consent, download my data, delete account), About the estimates.
+Welcome, sign up, log in, health questions, setup, Today, take photo or type, Check your meal, Calendar, Progress, Settings (goal and exercise choices, health answers, password, Telegram, photo consent, download my data, log out, delete account), About the estimates.
 
 **Look:** follow option B exactly for colour, type, texture and drawings. Figures are reusable SVG parts with painted, half painted, faded and outline states. Labels always carry the meaning, so colour is never the only signal. Motion is only one paint stroke when a day is marked done, and it is off for people who prefer less motion. Phone first; on wide screens the frieze gets wider and content stays readable.
 
