@@ -52,6 +52,23 @@ A live run sends under 10 requests a minute, at most 170 a day, saves after ever
 - Nothing wrong went unmarked, but most lines are marked, so the mark says little.
 - Typed meals: 12% average calorie error (6-19%, 25 meals), measured against our own food table, so it does not test whether the table is right.
 
+### Second round: typed meals after the fixes, same day
+
+Prompt `aa0dda1a`, 692 foods, all with embeddings. 29 of 30 entries were answered; Google was busy for one. The first answers are kept in `answers/first-prompt/`.
+
+| Typed meals | First round | Second round |
+|---|---|---|
+| Main dish suggested right, when in our table | 27 of 28 | 27 of 27 (88-100%) |
+| Foods found | 58 of 59 | 56 of 57 (91-100%) |
+| Marked "please check" | 32 of 59 | 11 of 56 (11-32%) |
+| Marks that were deserved | 3 of 32 | 1 of 11 (2-38%) |
+| Wrong and not marked | 0 of 59 | 0 of 56 (0-6%) |
+| Average calorie error, against our own table | 12% | 9% (5-15%) |
+
+- These are the same entries we used to find the problems, so an improvement is expected and **does not prove** the app does as well on new meals. Only the final part can show that.
+- Photos were not finished in this round: 10 of 25 Filipino photos were answered before the daily limit, too few to compare. The photo and weighed meal results above are from the first prompt.
+- Four answers in `data/` said "not in our table" for foods that were added later: bagoong and green salad (tuning), papaitan and kikiam (final). They now name the new food. Without this, bagoong would count as one wrong, unmarked food. No final entry has been sent to the model.
+
 ## How it is scored
 
 - A line is right when the suggested food is one of the right foods in `data/`. A wrongly named dish counts as one missed food and one extra food.
