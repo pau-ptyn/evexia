@@ -119,6 +119,16 @@ describe('Frieze', () => {
     }
   })
 
+  test('people do not touch the day next to them', () => {
+    for (const width of [320, 360, 390, 768, 1280]) for (const pose of POSES) for (const variant of ['week', 'today'] as const) {
+      const days = (variant === 'week' ? week : week.slice(1, 4)).map((d) => ({ ...d, pose }))
+      for (const { w, figure } of friezeLayout(days, variant, width).slots) {
+        const { left, right } = poseShape(figure!.shape).box
+        expect((right - left) * figure!.scale, `${pose} at ${width}`).toBeLessThan(w * 0.96)
+      }
+    }
+  })
+
   test('sews on when a day becomes done, but not for reduced motion', () => {
     const frame = vi.fn(() => 1)
     vi.stubGlobal('requestAnimationFrame', frame)
@@ -244,9 +254,9 @@ describe('meters', () => {
 
   test('around names the zone and never praises or warns', () => {
     const { container, rerender } = render(<WaveMeter mode="around" label="Eaten, about" value={900} target={1800} />)
-    expect(container).toHaveTextContent('Aim to stay around 1,700 to 1,900 kcal')
+    expect(container).toHaveTextContent('Aim for 1,700 to 1,900 kcal')
     rerender(<WaveMeter mode="around" label="Eaten, about" value={2600} target={1800} low={1750} high={1900} />)
-    expect(container).toHaveTextContent('Aim to stay around 1,750 to 1,900 kcal')
+    expect(container).toHaveTextContent('Aim for 1,750 to 1,900 kcal')
     expect(container.textContent).not.toMatch(/left|over|good|great|too much/i)
   })
 

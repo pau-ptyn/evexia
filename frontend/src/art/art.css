@@ -31,7 +31,7 @@
 .art-days button[aria-pressed='true'] .art-day-note { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 .art-days button:focus-visible { outline-offset: -3px; }
 
-.art-meter-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; column-gap: 12px; color: var(--ink-soft); font-size: 0.9375rem; }
+.art-meter-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; column-gap: 12px; margin-bottom: 8px; color: var(--ink-soft); font-size: 0.9375rem; }
 .art-meter-row b { color: var(--ink); font-size: 1.3125rem; line-height: 1.3; font-weight: 700; }
 .art-meter-aim { margin-top: 2px; color: var(--ink-soft); font-size: 0.9375rem; }
 .art-sea .art-meter-row, .art-sea .art-meter-row b, .art-sea .art-meter-aim { color: inherit; }
@@ -91,7 +91,7 @@
 .art-tick-checkbox .art-tick-paint { stroke-width: 3.4; stroke-dasharray: 4.6 3.4; }
 .art-choice > input:checked ~ .art-tick .art-tick-paint { visibility: visible; }
 
-.art-navtile { position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 92px; min-height: 56px; padding: 3px 10px; color: var(--cream); font-size: 0.875rem; font-weight: 600; line-height: 20px; }
+.art-navtile { position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 92px; min-height: 56px; padding: 3px 10px; color: var(--cream); font-size: min(0.875rem, 6.5vw); font-weight: 600; line-height: 1.43; }
 .art-navtile > .art-patch { z-index: -1; }
 .art-navtile.is-active { color: var(--ink); }
 .art-navtile.is-active > svg { color: var(--sea); }

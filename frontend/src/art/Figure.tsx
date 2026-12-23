@@ -4,12 +4,14 @@ import { useSvgId } from './hooks'
 import { Needle } from './Paint'
 import { T } from './palette'
 import { round, threadEdge } from './paths'
-import { halfWay, poseShape, type Hair, type Pose, type PoseShape } from './poses'
+import { exerciseShape, halfWay, poseShape, type Hair, type Pose, type PoseShape } from './poses'
 
 export type FigureMode = 'painted' | 'half' | 'faded' | 'outline'
 
 export interface FigureProps {
   pose: Pose
+  /** Id of an exercise: draws that movement instead of the general pose. */
+  exercise?: string
   /** painted: fully stitched. half: stitched up to the needle. faded: stitches taken out. outline: running stitch only. */
   mode?: FigureMode
   /** Each pose has a usual hair style and dress. Set this to choose. */
@@ -23,9 +25,10 @@ export interface FigureProps {
   className?: string
 }
 
-export const Figure = memo(function Figure({ pose, mode = 'painted', hair, size = 110, narrow, label, className }: FigureProps) {
+export const Figure = memo(function Figure({ pose, exercise, mode = 'painted', hair, size = 110, narrow, label, className }: FigureProps) {
   const id = useSvgId()
-  const shape: PoseShape = narrow && (pose === 'push' || pose === 'core') ? `${pose}Narrow` : pose
+  const own = exerciseShape(exercise, pose)
+  const shape: PoseShape = own !== pose ? own : narrow && (pose === 'push' || pose === 'core') ? `${pose}Narrow` : pose
   const { box, head } = poseShape(shape)
   const left = box.left - 2
   const top = box.top - 2

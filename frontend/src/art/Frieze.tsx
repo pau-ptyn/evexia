@@ -137,7 +137,7 @@ function needleY({ slots, feet }: FriezeLayout, index: number) {
   if (!figure) return feet - 40
   const { box, head } = poseShape(figure.shape)
   const upright = box.bottom - box.top > box.right - box.left
-  return round(feet - (box.bottom - (upright ? head[1] + 20 : head[1] + 8)) * figure.scale)
+  return round(feet - (box.bottom - head[1] - (upright ? 45 : 8)) * figure.scale)
 }
 
 /** Sews from the old edge to the new one when a day becomes done. */

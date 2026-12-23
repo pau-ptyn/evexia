@@ -1,3 +1,4 @@
+import { EXERCISES } from './bodies'
 import { useState, type ReactNode } from 'react'
 import {
   CameraDrawing, DayMark, Figure, FOOD_KINDS, FoodDrawing, Frieze, LeafMeter, LoadingScreen, Logo, NavIcon, NavTile, PaintButton, PaintChoice,
@@ -84,6 +85,18 @@ export default function Gallery() {
             <Figure pose={pose} hair="bun" size={96} narrow />
           </div>
         ))}
+      </Part>
+
+      <Part title="Exercises" wide>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 18 }}>
+          {Object.keys(EXERCISES).map((id) => (
+            <figure key={id} data-exercise={id} style={{ width: 300, margin: 0, padding: 8 }}>
+              <Figure pose="rest" exercise={id} size={210} />
+              <div style={{ display: 'flex', alignItems: 'end', gap: 16 }}><Figure pose="rest" exercise={id} size={72} /><Figure pose="rest" exercise={id} size={72} mode="outline" /></div>
+              <figcaption>{id}</figcaption>
+            </figure>
+          ))}
+        </div>
       </Part>
 
       <Part title="Meters">

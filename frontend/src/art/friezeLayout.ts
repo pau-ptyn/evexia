@@ -80,7 +80,7 @@ export function friezeLayout(days: readonly FriezeDay[], variant: FriezeVariant,
     const fit = (shape: PoseShape) => {
       const { box } = poseShape(shape)
       const high = box.bottom - box.top
-      return { shape, box, high, scale: Math.min(most, look.room / high, (w * (variant === 'week' ? 1 : 1.06)) / (box.right - box.left)) }
+      return { shape, box, high, scale: Math.min(most, look.room / high, (w * (variant === 'week' ? 0.92 : 0.94)) / (box.right - box.left)) }
     }
     let best = fit(day.pose)
     if (day.pose === 'push' || day.pose === 'core') {

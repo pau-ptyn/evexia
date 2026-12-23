@@ -120,7 +120,7 @@ export function WaveMeter(props: WaveMeterProps) {
   if (props.mode === 'around') {
     const { low = target - 100, high = target + 100 } = props
     const { value: share, from, to } = aroundScale(middleOf(value), low, high)
-    const aim = `Aim to stay around ${formatAmount([low, high])} ${unit}`
+    const aim = `Aim for ${formatAmount([low, high])} ${unit}`
     return (
       <div className={className}>
         {!hideText && <TextRow label={label} value={value} after={unit} />}

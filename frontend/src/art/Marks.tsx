@@ -56,7 +56,7 @@ export const DayMark = memo(function DayMark({ state, future, seed = 3, width = 
           </>
         ))}
       {state === 'upcoming' && <Line d={dotted(BIRD, S, X, 0)} stroke="#4D5E85" strokeWidth={1.3} />}
-      {state === 'expected' && <Line d={dotted(TRACE, S, X, 0)} stroke="#6F7C96" strokeWidth={1.1} />}
+      {state === 'expected' && <Line d={dotted(TRACE, S, X, 0)} stroke="#4D5E85" strokeWidth={1.1} />}
     </svg>
   )
 })
