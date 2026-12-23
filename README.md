@@ -21,14 +21,14 @@ A phone app for adults who want to gain or lose weight. You take a photo of your
 - **Daily target:** calories and protein, with one sentence that says why.
 - **Exercise calendar:** a weekly plan for home, home with equipment, or the gym, 2 to 6 days a week. You can mark a workout done or move it to a rest day.
 - **Progress:** your weight over time, your exercise this week and a weekly report.
-- **Weekly review:** the target can change by up to 100 kcal, at most once every 14 days. It needs at least 4 weigh-ins in each of the last two weeks.
+- **Weekly review:** the target can change by up to 100 kcal, at most once every 14 days. A safety limit can make the change larger, and the app then says so. It needs at least 4 weigh-ins in each of the last two weeks.
 - **Telegram, if you want it:** a morning exercise message, a night food reminder and the weekly report. The code is ready, but it needs a bot and the live site.
 
 There is also a read-only sample account with made-up data.
 
 ## Screenshots
 
-<!-- The image files are added later. Until then these pictures will not show. -->
+These pictures are from a test with made-up data.
 
 | Welcome | Goal | Your plan |
 |---|---|---|
@@ -100,10 +100,12 @@ The targets come from fixed formulas in tested code, not from AI. The rules and 
 
 - Only for adults 18 and older.
 - No target during pregnancy or breastfeeding.
-- With a current or past eating disorder, the app does not show calories, food or weight.
+- With a current or past eating disorder, the app does not show calories, food or weight. Only the exercise plan can stay.
+- With a very low weight (BMI below 16), there is no target and no exercise plan, and the app asks you to see a doctor.
+- After a fast weight loss, the app asks you to see a doctor and does not lower the target in that review.
 - With a health condition or regular medicine, there is no target until you say you talked to a doctor.
 - No protein target with kidney disease.
-- No weight loss plan if your weight or your goal is in the underweight range (BMI below 18.5).
+- No weight loss plan if your weight or your goal is in the underweight range (BMI below 18.5). No weight gain plan if it is in the obese range (BMI 30 or more).
 - The daily target is never below 1,200 kcal for women or 1,500 kcal for men.
 - The largest planned cut is 500 kcal or 20% of your daily need, whichever is smaller.
 
@@ -113,7 +115,7 @@ The app depends on honest answers. It cannot check them.
 
 - Food photos and typed meals go to Google Gemini only after you agree. You can turn this off in Settings.
 - The app uses Google's free plan. **Google may use the photos and text to improve its products, and people may review them.**
-- Your name, email, weight and health answers are not sent to Google.
+- Your email, weight and health answers are not sent to Google. The app does not ask for your name.
 - Evexia does not keep your photos.
 - Passwords and recovery codes are stored only as hashes.
 - You can download your data or delete your account in Settings.
@@ -221,7 +223,7 @@ npm run e2e         # full use in Google Chrome
 
 - **Server tests** cover the health rules, food matching, ranges, exercise plans, accounts, timed jobs, and that one user cannot open another user's data.
 - **Browser tests** go through sign up, a meal and a workout, for both gain and lose. They use a fake food reader, so they do not call Google.
-- **GitHub Actions** is set to run the server tests, screen tests, code checks and web build on each push. It does not run the browser tests.
+- **GitHub Actions** is set to run the server tests, screen tests, code checks and web build on each pull request and each push to `main`. When the matching files change, it is also set to run the browser tests and a test build of the Android app. Those two are new and have not run on GitHub yet.
 
 To see the accuracy results again from saved answers, run this in the main folder. It needs the filled food table from step 2.
 

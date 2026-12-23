@@ -1,8 +1,11 @@
 name: Tests
 
+# A pull request tests its branch, so a push only needs tests on main. This saves free minutes.
 on:
   push:
+    branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
