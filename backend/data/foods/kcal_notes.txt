@@ -14,3 +14,4 @@ lemon | Much of the carbs is fiber or acid, which USDA counts with fewer calorie
 water-spinach-boiled | Much of the carbs is fiber or acid, which USDA counts with fewer calories.
 black-coffee | Almost no calories, so rounding makes a large difference.
 vinegar | The calories come from acetic acid.
+asparagus-cooked | Much of the carbs is fiber or acid, which USDA counts with fewer calories.

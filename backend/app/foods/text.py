@@ -16,7 +16,7 @@ PHRASES = {
     "egg roll": "eggroll", "liver spread": "liverspread", "oyster sauce": "oystersauce", "tomato sauce":
     "tomatosauce", "hash brown": "hashbrown", "hash browns": "hashbrown", "corn flakes": "cornflakes",
     "ice candy": "icecandy", "banana cue": "bananacue", "banana q": "bananacue", "fish ball": "fishball",
-    "fish balls": "fishball", "milk shake": "milkshake", "milk chocolate": "chocolatebar", "cheese burger": "cheeseburger",
+    "fish balls": "fishball", "milk shake": "milkshake", "milk chocolate": "chocolatebar", "fruit cocktail": "fruitcocktail", "cheese burger": "cheeseburger",
 }
 # Words with the same meaning. The last one on each line is the one we keep.
 SAME = """

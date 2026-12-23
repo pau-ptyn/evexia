@@ -26,6 +26,22 @@ def foods(db, monkeypatch):
     ("Liempo (grilled pork belly)", "pork-belly-cooked"), ("milk chocolate", "milk-chocolate"),
     ("chocolate milk", "chocolate-milk"), ("2 pcs hotdog", "hot-dog"), ("sunny side up eggs", "fried-egg"),
     ("dalawang itlog na prito", "fried-egg"), ("isang tasang kanin", "white-rice"),
+    ("bagoong", "bagoong-alamang"), ("bagoong alamang", "bagoong-alamang"),
+    ("sauteed shrimp paste", "bagoong-alamang"), ("ginisang bagoong", "bagoong-alamang"),
+    ("brussels sprouts", "brussels-sprouts-cooked"), ("zucchini", "zucchini-cooked"),
+    ("cooked zucchini", "zucchini-cooked"), ("quinoa", "quinoa-cooked"), ("buckwheat", "buckwheat-cooked"),
+    ("green salad", "green-salad-no-dressing"), ("caesar salad", "caesar-salad"),
+    ("cherry tomatoes", "cherry-tomatoes"), ("cherry tomato", "cherry-tomatoes"),
+    ("roasted potatoes", "roasted-potatoes"), ("kutsinta", "kutsinta"), ("longganisa", "longganisa"),
+    ("chicken longganisa", "chicken-longganisa"), ("vigan longganisa", "longganisa"),
+    ("cocktail sausage", "cocktail-sausage"), ("cocktail sausages", "cocktail-sausage"),
+    ("small sausages", "cocktail-sausage"), ("fruit cocktail", "fruit-cocktail"),
+    ("sinigang na manok", "sinigang-na-manok"), ("ginataang manok", "ginataang-manok"),
+    ("adobong atay", "adobong-atay-at-balunbalunan"), ("goto", "goto"), ("dinengdeng", "dinengdeng"),
+    ("pancit habhab", "pancit-habhab"), ("pancit molo", "pancit-molo"), ("bangus sisig", "bangus-sisig"),
+    ("beef salpicao", "beef-salpicao"), ("isaw", "isaw"), ("kikiam", "kikiam"), ("egg pie", "egg-pie"),
+    ("pichi-pichi", "pichi-pichi"), ("mango with bagoong", "green-mango-with-bagoong"),
+    ("porksilog", "porksilog"), ("chicksilog", "chicksilog"), ("tuyosilog", "tuyosilog"),
 ])
 def test_everyday_names_are_sure(foods, query, slug):
     m = service.match(foods, query, [])
@@ -45,12 +61,26 @@ def test_typing_mistakes_and_extra_words(foods, query, slug):
 @pytest.mark.parametrize("query", [
     "chicken", "manok", "baboy", "isda", "adobo", "soup", "gulay", "sinigang na kambing",
     "adobong kangaroo", "chicken curry pizza", "mystery meat", "beef stew with coconut", "gata",
-    "lechon", "fried lumpia", "tilapia (pan-seared)", "fried chicken (pork adobo)", "chocolate rice adobo", "fried", "pork with rice and egg", "sinigang na manok",
+    "lechon", "fried lumpia", "tilapia (pan-seared)", "fried chicken (pork adobo)", "chocolate rice adobo", "fried", "pork with rice and egg", "sausage",
 ])
 def test_unclear_names_ask(foods, query):
     m = service.match(foods, query, [])
     assert m.weak
     assert len(m.choices) <= 5
+
+
+@pytest.mark.parametrize("query", ["cocktail sausage", "cocktail sausages", "sausage cocktail", "pan-fried cocktail sausage"])
+def test_cocktail_sausage_is_not_fruit_cocktail(foods, query):
+    m = service.match(foods, query, [])
+    assert m.food.slug == "cocktail-sausage"
+    assert service.search(foods, query)[0].slug == "cocktail-sausage"
+
+
+@pytest.mark.parametrize("query", ["zucchini", "sliced zucchini", "zuchini", "grilled zucchini"])
+def test_zucchini_is_not_chicken(foods, query):
+    m = service.match(foods, query, [])
+    assert m.food.slug == "zucchini-cooked"
+    assert not [f.slug for f in m.choices if "chicken" in f.slug]
 
 
 @pytest.mark.parametrize("query", ["asdfgh", "qwerty zxcv", "", "   ", "!!!", "123", "xx"])

@@ -59,7 +59,7 @@
 2706050 | Chicken thigh, fried, coated, skin / coating eaten, from fast food | Fried chicken thigh | fried chicken thigh with skin, pritong hita ng manok |  | 
 2706023 | Chicken drumstick, fried, coated, skin / coating eaten, from fast food / restaurant | Fried chicken drumstick | fried chicken leg |  | 
 2705978 | Chicken breast, fried, coated, skin / coating eaten, from fast food / restaurant | Fried chicken breast | pritong pitso ng manok |  | 
-2705996 | Chicken leg, drumstick and thigh, fried, coated, skin / coating eaten | Fried chicken | pritong manok, chickenjoy, chicken joy, jollibee chicken, piniritong manok, crispy fried chicken, fastfood chicken, mang inasal fried chicken, chicken mcdo, mcdo chicken | 1 piece, no bones=100 | 
+2705996 | Chicken leg, drumstick and thigh, fried, coated, skin / coating eaten | Fried chicken | pritong manok, chickenjoy, chicken joy, jollibee chicken, jollibee chickenjoy, piniritong manok, crispy fried chicken, fastfood chicken, mang inasal fried chicken, chicken mcdo, mcdo chicken | 1 piece, no bones=100 | 
 170744 | KFC, Fried Chicken, ORIGINAL RECIPE, Breast, meat and skin with breading | KFC chicken breast | kfc original recipe breast |  | 
 170746 | KFC, Fried Chicken, EXTRA CRISPY, Thigh, meat and skin with breading | KFC chicken thigh, crispy | kfc extra crispy thigh, kfc thigh, kfc chicken, kfc |  | 
 2706093 | Chicken nuggets, from fast food | Chicken nuggets | nuggets, chicken mcnuggets, mcnuggets |  | 
@@ -84,7 +84,7 @@
 
 # Pork
 2705867 | Pork, chop, lean and fat eaten | Pork chop | porkchop, grilled pork chop, inihaw na porkchop | 1 medium chop, no bone=90 | 
-2705870 | Pork, chop, coated, lean and fat eaten | Fried breaded pork chop | breaded porkchop, breaded pork chop, fried porkchop, pritong porkchop, tonkatsu, pork katsu |  | 
+2705870 | Pork, chop, coated, lean and fat eaten | Fried breaded pork chop | breaded porkchop, breaded pork chop, fried porkchop, pritong porkchop, tonkatsu, pork katsu, pork tonkatsu |  | 
 2705901 | Pork, belly | Pork belly, cooked | liempo, inihaw na liempo, grilled liempo, pork belly, grilled pork belly, inihaw na baboy, samgyupsal, samgyeopsal, sinugba, pritong liempo | 1 slice=60 | 
 2705882 | Pork, roast | Roast pork | pork roast, roasted pork, boiled pork, lean pork |  | 
 2705894 | Pork, ribs | Barbecued pork ribs | spare ribs, spareribs, baby back ribs, grilled pork ribs, bbq ribs, tadyang ng baboy, pork ribs |  | 
@@ -121,7 +121,7 @@
 # Processed and canned
 170602 | Beef, cured, corned beef, canned | Corned beef, canned | corned beef, corn beef, purefoods corned beef, argentina corned beef, delimondo, karne norte, ginisang corned beef, carne norte | 1/2 cup=100 | 
 2706477 | Corned beef hash | Corned beef with potatoes | corned beef hash, corned beef with patatas |  | mixed
-2706168 | Hot dog, meat and poultry | Hot dog | hotdog, tender juicy, red hotdog, frankfurter, purefoods hotdog, pritong hotdog | 1 regular=45; 1 jumbo=75 | 
+2706168 | Hot dog, meat and poultry | Hot dog | hotdog, tender juicy, red hotdog, frankfurter, purefoods hotdog, pritong hotdog, footlong | 1 regular=45; 1 jumbo=75 | 
 2706167 | Hot dog, beef | Beef hot dog | beef frank, beef frankfurter |  | 
 172942 | Sausage, Vienna, canned, chicken, beef, pork | Vienna sausage | canned vienna sausage |  | 
 175139 | Fish, sardine, Atlantic, canned in oil, drained solids with bone | Sardines in oil | spanish sardines, bottled sardines, sardines in olive oil |  | 
@@ -156,7 +156,7 @@
 2706232 | Fish, anchovy | Anchovies in oil | anchovy, anchovies |  | 
 2706363 | Shrimp, steamed or boiled | Boiled shrimp | hipon, shrimp, steamed shrimp, halabos na hipon, prawns, prawn, sugpo | 1 medium piece=7 | 
 2706364 | Shrimp, fried | Fried shrimp | pritong hipon, camaron rebosado, breaded shrimp, shrimp tempura, ebi tempura, tempura |  | 
-2706458 | Shrimp scampi | Garlic butter shrimp | buttered shrimp, garlic shrimp, shrimp scampi |  | mixed
+2706458 | Shrimp scampi | Garlic butter shrimp | buttered shrimp, garlic shrimp, shrimp scampi, gambas |  | mixed
 2706366 | Shrimp, dried | Dried shrimp | hibi, hibe |  | 
 2706334 | Calamari, fried | Fried squid | calamares, calamari, pritong pusit, kalamares |  | 
 2706333 | Calamari, cooked | Squid, cooked | pusit, squid, inihaw na pusit, grilled squid |  | 
@@ -324,7 +324,7 @@
 2707020 | Fish sandwich, fried, from fast food | Fish sandwich | fish burger, filet o fish, fish fillet sandwich |  | 
 2706964 | Ham sandwich on white | Ham sandwich |  |  | mixed
 2706965 | Ham sandwich on white, with cheese | Ham and cheese sandwich | ham cheese sandwich |  | mixed
-2705794 | Cheese sandwich, NFS | Cheese sandwich | grilled cheese sandwich, grilled cheese |  | 
+2705794 | Cheese sandwich, NFS | Cheese sandwich | grilled cheese sandwich, grilled cheese, pandesal with cheese |  | 
 2707034 | Tuna salad sandwich on white | Tuna sandwich | tuna salad sandwich |  | mixed
 2706990 | Chicken salad sandwich on white | Chicken salad sandwich | chicken mayo sandwich |  | mixed
 2707055 | Spam sandwich | Spam sandwich |  |  | 
@@ -512,9 +512,44 @@
 2707875 | Cake, fruit cake | Fruit cake | fruitcake |  | 
 171176 | Soup, tomato, canned, prepared with equal volume water, commercial | Tomato soup |  |  | 
 171190 | Soup, beef and vegetables, canned, ready-to-serve | Beef and vegetable soup | vegetable beef soup, beef vegetable soup |  | mixed
-2707307 | Egg sandwich on white bread | Egg sandwich | fried egg sandwich, itlog sandwich |  | mixed
+2707307 | Egg sandwich on white bread | Egg sandwich | fried egg sandwich, itlog sandwich, pandesal with egg |  | mixed
 2707280 | Egg salad sandwich on white | Egg salad sandwich | egg mayo sandwich, egg spread sandwich |  | mixed
 2706467 | Meatballs, NS as to type of meat, with sauce | Meatballs with sauce | meatballs, meatball |  | mixed
 2710410 | Coffee, Cafe Mocha | Cafe mocha | mocha, coffee mocha, mocha latte |  | 
 2710419 | Frozen mocha coffee drink, with whipped cream | Frappe | mocha frappe, frappuccino, coffee frappe, java chip | 1 medium=400 | 
 2705614 | Sour cream, regular | Sour cream |  |  | 
+
+# Added after the first test photos
+169971 | Brussels sprouts, cooked, boiled, drained, without salt | Brussels sprouts, cooked | brussels sprouts, brussel sprouts, roasted brussels sprouts |  | 
+169292 | Squash, summer, zucchini, includes skin, cooked, boiled, drained, without salt | Zucchini, cooked | zucchini, courgette, boiled zucchini, steamed zucchini, zucchini squash | 1 slice=10 | 
+168917 | Quinoa, cooked | Quinoa, cooked | quinoa, boiled quinoa |  | 
+170686 | Buckwheat groats, roasted, cooked | Buckwheat, cooked | buckwheat, buckwheat groats, kasha |  | 
+168897 | Wild rice, cooked | Wild rice, cooked | wild rice |  | 
+169700 | Couscous, cooked | Couscous, cooked | couscous |  | 
+172421 | Lentils, mature seeds, cooked, boiled, without salt | Lentils, cooked | lentils, lentil |  | 
+173757 | Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt | Chickpeas, cooked | chickpeas, chickpea, garbanzos, garbanzo beans |  | 
+2707402 | Hummus, plain | Hummus |  |  | 
+168390 | Asparagus, cooked, boiled, drained | Asparagus, cooked | asparagus, grilled asparagus |  | 
+169238 | Kale, cooked, boiled, drained, without salt | Kale, cooked | kale |  | 
+169146 | Beets, cooked, boiled, drained | Beets, cooked | beets, beetroot, beet |  | 
+169988 | Celery, raw | Celery, raw | celery, celery sticks, kintsay |  | 
+168449 | Pumpkin, cooked, boiled, drained, without salt | Pumpkin, cooked | pumpkin, mashed pumpkin |  | 
+2709822 | Lettuce, salad with assorted vegetables including tomatoes and/or carrots, no dressing | Green salad, no dressing | green salad, garden salad, side salad, mixed salad, lettuce salad, tossed salad, vegetable salad, house salad, mixed green salad | 1 bowl=75 | mixed
+2709792 | Mixed salad greens, raw | Mixed lettuce leaves, raw | mixed greens, arugula, spring mix |  | 
+170457 | Tomatoes, red, ripe, raw, year round average | Cherry tomatoes | cherry tomato, grape tomatoes, grape tomato | 1 piece=17; 1 cup=149 | 
+2709412 | Potato, roasted, from fresh, peel not eaten, made with oil | Roasted potatoes | roast potatoes, roasted potato, roast potato, roasted baby potatoes, roasted potato wedges | 1 cup=160 | 
+2710090 | Olives, black | Black olives | olives, black olive |  | 
+2710089 | Olives, green | Green olives | green olive |  | 
+174584 | Sausage, smoked link sausage, pork | Cocktail sausage | cocktail sausages, small sausage, small sausages, mini sausage, mini sausages, little smokies, smokies, cocktail hotdog, mini hotdog | 1 small sausage=16 | 
+2706190 | Sausage, NFS | Sausage | sausages, pork sausage, breakfast sausage, sausage link, sausage patty |  | 
+2706188 | Polish sausage | Smoked sausage | hungarian sausage, polish sausage, kielbasa, smoked sausages |  | 
+2706179 | Chorizo | Chorizo | chorizo de bilbao, chorizo de cebu, spanish chorizo |  | 
+2706382 | Beef stroganoff | Beef stroganoff |  |  | mixed
+2706962 | Gyro sandwich | Gyro or shawarma wrap | shawarma, beef shawarma, gyro, shawarma wrap, pita shawarma, chicken shawarma | 1 wrap=200 | mixed
+170187 | Nuts, walnuts, english | Walnuts | walnut |  | 
+2707581 | Pumpkin seeds, unsalted | Pumpkin seeds | kalabasa seeds |  | 
+170554 | Seeds, chia seeds, dried | Chia seeds, dry | chia seeds, chia |  | 
+2709249 | Peach, raw | Peach | peaches |  | 
+2709265 | Plum, raw | Plum | plums |  | 
+2709281 | Raspberries, raw | Raspberries | raspberry |  | 
+2709273 | Blackberries, raw | Blackberries | blackberry |  | 

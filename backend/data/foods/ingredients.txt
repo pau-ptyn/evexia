@@ -154,3 +154,13 @@ cassava | 169985 | Cassava, raw
 luncheon meat | 172951 | Luncheon meat, pork with ham, minced, canned, includes Spam (Hormel)
 cantaloupe | 2709226 | Cantaloupe, raw
 avocado | 2709223 | Avocado, raw
+ground chicken | 171116 | Chicken, ground, raw
+pork intestine | 168266 | Pork, fresh, variety meats and by-products, chitterlings, raw
+beef tongue | 170196 | Beef, variety meats and by-products, tongue, raw
+mussel raw | 174216 | Mollusks, mussel, blue, raw
+mango | 2709242 | Mango, raw
+undressed caesar salad | 2709591 | Caesar salad, with romaine, no dressing
+caesar dressing | 2710199 | Caesar dressing
+fried pork chop | 2705870 | Pork, chop, coated, lean and fat eaten
+fried chicken | 2705996 | Chicken leg, drumstick and thigh, fried, coated, skin / coating eaten
+dried fish | 174190 | Fish, cod, Atlantic, dried and salted
