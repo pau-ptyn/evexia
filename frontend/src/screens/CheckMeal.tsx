@@ -116,6 +116,7 @@ function Check({ meal, access, onLeave }: { meal: MealDraft; access: Access; onL
           </section>
         )}
       </div>
+      <p className="disclaimer check-note">Estimate only, not medical advice.</p>
       <Sea className="page-sea check-sea">
         {items.length > 0 && (
           <dl className="total" aria-live="polite">
@@ -129,7 +130,6 @@ function Check({ meal, access, onLeave }: { meal: MealDraft; access: Access; onL
           {items.length > 0 && <PaintButton busy={save.isPending} busyLabel="Saving" onClick={press}>Save meal</PaintButton>}
           {!adding && <PaintButton variant="outline" onClick={() => setAdding(true)}>Add a food</PaintButton>}
         </div>
-        <p className="disclaimer">Estimate only, not medical advice.</p>
       </Sea>
     </div>
   )
@@ -160,8 +160,7 @@ function Item({ item, numbers, access }: { item: DraftItem; numbers: MealItem | 
       <div className="item-text">
         <h2>{name}</h2>
         {item.food && access.calories && <p>{numbers ? kcalText(numbers.kcal) : grams ? 'Working it out' : 'Enter the grams'}</p>}
-        {item.food && span && <p className="soft">Read as {span}</p>}
-        {marked && <p className="item-mark">{item.food ? 'Not sure, please check' : 'Choose the food'}</p>}
+        {marked && !item.food && <p className="item-mark">Choose the food</p>}
       </div>
       {item.food && (
         <PaintField
@@ -171,8 +170,8 @@ function Item({ item, numbers, access }: { item: DraftItem; numbers: MealItem | 
       )}
       {item.food && (
         <div className="item-more soft">
-          {marked && item.reason && <p>{item.reason}.</p>}
-          <p>Source: {item.food.source_label}</p>
+          <p>{span && `${span}. `}Source: {item.food.source_label}</p>
+          {marked && <p><span className="item-mark">Not sure, please check</span>{item.reason && `. ${item.reason}.`}</p>}
         </div>
       )}
       <div className="item-buttons">

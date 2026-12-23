@@ -4,11 +4,16 @@ import { useMarkDone, useMoveDay, useProfile, useSaveProfile } from '../api/quer
 import { Figure, PaintButton } from '../art'
 import { today, longDate, shortDay, weekOf } from '../lib/dates'
 import { amountText, stateText, titleWithTime } from '../lib/days'
+import { useWide } from './hooks'
 import { ErrorNote } from './Problem'
 
 /** One day of the plan, with everything that can be done to it. Works on the wall and on the sea. */
 export function Workout({ day, week, dated }: { day: Day; /** The other days, to find rest days to move to. */ week: Day[]; /** Name the date in the heading. */ dated?: boolean }) {
   const now = today()
+  const wide = useWide()
+  const [open, setOpen] = useState(false)
+  // On phones Today keeps the exercises folded, so the food photo stays in the first view.
+  const folds = !dated && !wide
   const isToday = day.date === now
   const heading = dated ? longDate(day.date) : titleWithTime(day)
   if (day.state === null) {
@@ -41,16 +46,15 @@ export function Workout({ day, week, dated }: { day: Day; /** The other days, to
       <h2>{heading}</h2>
       {dated && <p className="soft">{titleWithTime(day)}{isToday ? '' : `, ${stateText(day)}`}</p>}
       <div className="workout-body">
-        <ul className="exercises">
-          {day.items.map((item, i) => (
-            <li key={i}>
-              <span>{item.name}</span>
-              <b>{amountText(item)}</b>
-            </li>
-          ))}
-        </ul>
+        {folds ? (
+          <button type="button" className="fold" aria-expanded={open} onClick={() => setOpen(!open)}>{day.items.length === 1 ? '1 exercise' : `${day.items.length} exercises`}</button>
+        ) : (
+          <Exercises day={day} />
+        )}
         {isToday && <MarkDone day={day} />}
       </div>
+      {(open || !folds) && <>
+      {folds && <Exercises day={day} />}
       <div className="workout-more">
       <details className="how">
         <summary>How to do these</summary>
@@ -68,7 +72,21 @@ export function Workout({ day, week, dated }: { day: Day; /** The other days, to
       </details>
       {(day.state === 'today' || day.state === 'upcoming') && <MoveDay key={day.date} day={day} week={week} />}
       </div>
+      </>}
     </section>
+  )
+}
+
+function Exercises({ day }: { day: Day }) {
+  return (
+    <ul className="exercises">
+      {day.items.map((item, i) => (
+        <li key={i}>
+          <span>{item.name}</span>
+          <b>{amountText(item)}</b>
+        </li>
+      ))}
+    </ul>
   )
 }
 

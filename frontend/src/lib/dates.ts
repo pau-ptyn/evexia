@@ -38,6 +38,10 @@ const monthName = (date: string) => MONTHS[Number(date.slice(5, 7)) - 1]
 export const shortDay = (date: string) => DAY_NAMES[weekday(date)]
 /** "Wednesday 23 December" */
 export const longDate = (date: string) => `${LONG_DAYS[weekday(date)]} ${dayNumber(date)} ${monthName(date)}`
+/** The chosen day in words, because phones show month or day first. The year only when it is not this one. */
+export const dayInWords = (date: string) => (!date ? undefined : date.slice(0, 4) === today().slice(0, 4) ? longDate(date) : `${longDate(date)} ${Number(date.slice(0, 4))}`)
+/** "1 January 1998" */
+export const birthInWords = (date: string) => (date ? `${dayAndMonth(date)} ${Number(date.slice(0, 4))}` : undefined)
 /** "23 December" */
 export const dayAndMonth = (date: string) => `${dayNumber(date)} ${monthName(date)}`
 /** "23 Dec" */

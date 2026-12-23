@@ -8,7 +8,7 @@
 
 :root {
   --edge: 20px;
-  --nav: 104px;
+  --nav: 82px;
   --rail: 148px;
 }
 h1 { font-size: 1.5rem; }
@@ -29,7 +29,7 @@ details[open] > summary::after { margin-top: 4px; transform: rotate(225deg); }
 .page { display: flex; flex-direction: column; min-height: 100dvh; }
 .shell:not(.is-flow) .page { padding-bottom: var(--nav); }
 .shell:not(.is-flow) .page:has(.page-sea) { padding-bottom: 0; }
-.shell:not(.is-flow) .page-sea { padding-bottom: calc(var(--nav) + 12px); }
+.shell:not(.is-flow) .page-sea { padding-bottom: calc(var(--nav) + 12px + env(safe-area-inset-bottom)); }
 .page-sea { flex: 1 0 auto; margin-top: 24px; }
 .inset { margin-inline: var(--edge); }
 .note { margin-block: 8px 12px; }
@@ -56,7 +56,10 @@ details.reading[open] { padding-bottom: 12px; }
 .title > .icon-button:first-child { margin-left: -12px; }
 .settings-link { margin-right: -8px; color: var(--sea); }
 
-.nav { position: fixed; z-index: 5; inset: auto 0 0; padding: 22px 8px calc(8px + env(safe-area-inset-bottom)); }
+.nav { position: fixed; z-index: 5; inset: auto 0 0; padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); border-top: 4px solid var(--ochre); }
+/* A bar that stays while the page moves gets a straight edge: words would show through the gaps of a wavy one. */
+.nav .art-sea-edge { display: none; }
+.nav .art-sea-body { top: 0 !important; }
 .nav nav { display: flex; justify-content: space-around; }
 .nav nav a { text-decoration: none; }
 .nav-logo { display: none; }
@@ -68,6 +71,11 @@ details.reading[open] { padding-bottom: 12px; }
 .done-word:empty { display: none; }
 .eaten { display: grid; gap: 14px; align-content: start; }
 .workout-body { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; margin-top: 10px; flex-wrap: wrap; }
+.fold { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.fold::after { content: ''; width: 8px; height: 8px; margin-top: -4px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.fold[aria-expanded='true']::after { margin-top: 4px; transform: rotate(225deg); }
+.workout-body:has(.fold) { margin-top: 4px; flex-wrap: nowrap; }
+.workout-body:has(.fold) .mark-done { display: flex; align-items: center; gap: 4px; }
 .exercises { flex: 1 1 190px; list-style: none; padding: 0; }
 .exercises li { display: flex; justify-content: space-between; gap: 12px; padding-block: 3px; }
 .exercises b { white-space: nowrap; }
@@ -92,6 +100,21 @@ details.reading[open] { padding-bottom: 12px; }
   .art-button-big { font-size: 1.1875rem; }
 }
 
+/* Phones: the main action of the page stays in view above the navigation. Very low screens, such as a phone on its side, scroll instead. */
+@media (max-width: 899px) and (min-height: 560px) {
+  html:has(.camera-sea) { scroll-padding-bottom: 210px; }
+  html:has(.check-sea) { scroll-padding-bottom: 170px; }
+  .page .camera-sea, .page .check-sea { position: sticky; z-index: 4; bottom: 0; flex: none; margin-top: auto; border-top: 4px solid var(--ochre); }
+  .page .camera-sea { padding-top: 12px; }
+  .shell:has(.camera-sea) .nav { border-top-color: transparent; background: var(--sea); background-clip: padding-box; }
+  .camera-sea .art-sea-edge, .check-sea .art-sea-edge { display: none; }
+  .camera-sea .art-sea-body, .check-sea .art-sea-body { top: 0 !important; }
+  .camera-sea .add-food { gap: 2px; padding-top: 0; }
+  .camera-sea .art-button-big { min-height: 64px; font-size: 1.3125rem; }
+  .camera-sea .art-button-drawing svg { max-height: 40px; width: auto; }
+  .columns { padding-bottom: 18px; }
+}
+
 @media (min-width: 560px) {
   :root { --edge: 28px; }
 }
@@ -103,9 +126,7 @@ details.reading[open] { padding-bottom: 12px; }
   h2 { font-size: 1.375rem; }
   .shell { display: grid; grid-template-columns: var(--rail) minmax(0, 1fr); }
   .shell > main { min-width: 0; }
-  .nav, .is-flow .nav { display: block; position: sticky; top: 0; inset-inline: auto; height: 100dvh; padding: 28px 12px; border-right: 4px solid var(--ochre); }
-  .nav .art-sea-edge { display: none; }
-  .nav .art-sea-body { top: 0 !important; }
+  .nav, .is-flow .nav { display: block; position: sticky; top: 0; inset-inline: auto; height: 100dvh; padding: 28px 12px; border-top: 0; border-right: 4px solid var(--ochre); }
   .nav nav { flex-direction: column; align-items: center; gap: 14px; margin-top: 36px; }
   .nav-logo { display: grid; justify-items: center; gap: 4px; font-size: 1.25rem; text-decoration: none; font-weight: 500; }
   .shell:not(.is-flow) .page { padding-bottom: 32px; }

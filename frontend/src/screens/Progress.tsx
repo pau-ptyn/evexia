@@ -7,7 +7,7 @@ import { ErrorNote, NotReady } from '../components/Problem'
 import { SettingsLink } from '../components/Shell'
 import { Title } from '../components/Title'
 import { WeightChart } from '../components/WeightChart'
-import { today, weekTitle } from '../lib/dates'
+import { dayInWords, today, weekTitle } from '../lib/dates'
 import { kg, kcalText, readNumber, targetText } from '../lib/numbers'
 
 export function Progress() {
@@ -86,7 +86,7 @@ function AddWeight() {
       {(errors) => (
         <div className="pair">
           <PaintField label="Weight" unit="kg" inputMode="decimal" autoComplete="off" value={text} error={errors.kg} onChange={(e) => setText(e.target.value)} />
-          <PaintField label="Day" type="date" max={today()} value={date} error={errors.date} onChange={(e) => setDate(e.target.value)} />
+          <PaintField label="Day" type="date" max={today()} help={dayInWords(date)} value={date} error={errors.date} onChange={(e) => setDate(e.target.value)} />
         </div>
       )}
     </Form>

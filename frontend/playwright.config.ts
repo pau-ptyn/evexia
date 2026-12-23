@@ -12,6 +12,7 @@ export default defineConfig({
   use: { ...devices['Pixel 7'], channel: 'chrome', viewport: { width: 390, height: 844 }, baseURL: WEB, timezoneId: 'Asia/Manila', trace: 'retain-on-failure' },
   webServer: [
     { command: `${process.platform === 'win32' ? '"../backend/.venv/Scripts/python"' : '../backend/.venv/bin/python'} e2e/backend.py serve`, url: `${API}/api/health`, timeout: 120_000, reuseExistingServer: true, env: { WEB_ORIGIN: WEB } },
-    { command: 'npm run dev', url: WEB, reuseExistingServer: true, env: { API_URL: API, WEB_PORT: '5180' } },
+    // The built app, in its own folder, so this also works while `npm run dev` is open.
+    { command: 'npx vite build --outDir node_modules/.e2e && npx vite preview --outDir node_modules/.e2e', url: WEB, reuseExistingServer: true, env: { API_URL: API, WEB_PORT: '5180' } },
   ],
 })

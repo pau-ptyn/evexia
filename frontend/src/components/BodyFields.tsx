@@ -1,6 +1,6 @@
 import type { Profile } from '../api/types'
 import { FoodDrawing, PaintChoice, PaintField } from '../art'
-import { today } from '../lib/dates'
+import { birthInWords, today } from '../lib/dates'
 import type { BodyDraft } from '../lib/answers'
 import type { Errors } from '../lib/formErrors'
 import { Question } from './Form'
@@ -15,7 +15,7 @@ interface FieldsProps {
 export function PersonFields({ value, onChange, errors, why = 'We use this only if your health answers change later.' }: FieldsProps & { why?: string }) {
   return (
     <>
-      <PaintField label="Date of birth" type="date" min="1900-01-01" max={today()} autoComplete="bday" value={value.birth_date} error={errors.birth_date} onChange={(e) => onChange({ ...value, birth_date: e.target.value })} />
+      <PaintField label="Date of birth" type="date" min="1900-01-01" max={today()} autoComplete="bday" help={birthInWords(value.birth_date)} value={value.birth_date} error={errors.birth_date} onChange={(e) => onChange({ ...value, birth_date: e.target.value })} />
       <Question legend="Sex" help={why} error={errors.sex} row>
         {(['female', 'male'] as const).map((sex) => (
           <PaintChoice key={sex} name="sex" label={sex === 'female' ? 'Female' : 'Male'} checked={value.sex === sex} onChange={() => onChange({ ...value, sex })} />

@@ -13,11 +13,13 @@
 /* Check your meal */
 .check-list { padding: 6px 8px 0; }
 .items { list-style: none; padding: 0; }
-.item { position: relative; isolation: isolate; display: grid; grid-template-columns: 48px minmax(0, 1fr) 96px; gap: 0 12px; align-items: start; padding: 14px 12px 6px; }
+.item { position: relative; isolation: isolate; display: grid; grid-template-columns: 48px minmax(0, 1fr) 96px; gap: 0 12px; align-items: start; padding: 10px 12px 2px; }
 .item > .art-patch { z-index: -1; }
 .item > svg { margin-top: 2px; }
 .item h2 { font-size: 1.0625rem; overflow-wrap: anywhere; }
 .item .soft { font-size: 0.9375rem; }
+.item-text p { line-height: 1.35; }
+.item-more { line-height: 1.35; }
 .is-marked .soft { color: var(--ink); }
 .item-mark { color: #7c2e19; font-weight: 700; }
 .item-grams input { text-align: right; padding-inline: 6px 2px; }
@@ -25,7 +27,7 @@
 .item-more { grid-column: 2 / -1; }
 .item-buttons { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; padding-left: 48px; }
 .item-buttons:has(.art-button-outline) { padding-left: 0; }
-.item-buttons .art-button-outline { margin-block: 8px; }
+.item-buttons .art-button-outline { margin-block: 4px; padding-inline: 14px; }
 .item-open { grid-column: 1 / -1; display: grid; gap: 14px; padding: 8px 0 16px; }
 .item-open h3 { margin-bottom: -8px; }
 .portions { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -40,6 +42,20 @@
 .sea-error { margin-top: 12px; color: #f5dfae; font-weight: 700; }
 .disclaimer { margin-top: 22px; text-align: center; }
 .check-sea { padding-top: 36px; }
+.check-page .check-note { margin: 10px 0 16px; color: var(--ink-soft); }
+
+@media (max-width: 899px) {
+  /* A close look at the plate leaves room for the foods. */
+  .check-plate { height: 124px; overflow: hidden; }
+  .check-plate svg { margin-top: -17%; }
+  .check-page > .title { min-height: 60px; padding-block: 8px; }
+  .page .check-sea { padding: 10px 20px calc(12px + env(safe-area-inset-bottom)); }
+  .check-sea .total div + div { font-size: 0.9375rem; }
+  .check-sea .total div + div dd { font-size: 1rem; }
+  .check-sea .total .total-kcal { font-size: 1.375rem; line-height: 1.25; }
+  .check-sea .check-buttons { margin-top: 8px; }
+  .check-sea .check-buttons .art-button { min-height: 52px; }
+}
 
 @media (min-width: 900px) {
   .photo-columns { grid-template-columns: 1.1fr 1fr; align-items: start; gap: 24px; }
@@ -47,5 +63,6 @@
   .check-page > .title { grid-column: 1 / -1; }
   .check-plate { grid-column: 2; grid-row: 2; }
   .check-list { grid-column: 1; grid-row: 2 / 4; padding: 0 28px 40px; }
-  .page-sea.check-sea { grid-column: 2; grid-row: 3; margin-top: 0; padding: 40px 36px; }
+  .check-page .check-note { grid-column: 1; grid-row: 4; }
+  .page-sea.check-sea { grid-column: 2; grid-row: 3 / 5; margin-top: 0; padding: 40px 36px; }
 }

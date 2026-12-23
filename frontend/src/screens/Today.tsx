@@ -75,7 +75,7 @@ export function Today() {
         )}
       </div>
       {access.food_log && (
-        <Sea className="page-sea">
+        <Sea className="page-sea camera-sea">
           <div className="add-food">
             <PaintButton size="big" full drawing={<CameraDrawing />} onClick={() => navigate('/photo')}>Take a food photo</PaintButton>
             <Link to="/type" className="sea-link">Type it instead</Link>

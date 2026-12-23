@@ -14,6 +14,12 @@ describe('Settings', () => {
     ])
   })
 
+  test('says the date of birth in words', async () => {
+    serve()
+    open('/settings/goal')
+    expect(await screen.findByLabelText('Date of birth')).toHaveAccessibleDescription('1 January 1998')
+  })
+
   test('changes the goal and keeps every other answer', async () => {
     const api = serve({ 'PUT /profile': page({ target: { ...TARGET, mode: 'lose', kcal: 1900, kcal_low: 1800, kcal_high: 2000 } }) })
     const user = open('/settings/goal')

@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { ALL, Failure, food, mealItem, month, NOTHING, open, page, PROFILE, serve, TARGET, USER } from '../test/server'
 
@@ -31,6 +31,19 @@ describe('Today', () => {
     expect(document.body).not.toHaveTextContent(/great|well done|left/i)
   })
 
+  test('the exercises are folded, and open with one tap', async () => {
+    serve()
+    const user = open('/')
+    const fold = await screen.findByRole('button', { name: '1 exercise' })
+    expect(fold).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.queryByText('How to do these')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Mark as done' })).toBeInTheDocument()
+    await user.click(fold)
+    expect(fold).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByText('3 x 10')).toBeInTheDocument()
+    expect(screen.getByText('How to do these')).toBeInTheDocument()
+  })
+
   test('mark as done and undo', async () => {
     const api = serve({ [`POST /plan/${WEDNESDAY}/done`]: ({ done }: { done: boolean }) => ({ day: { ...today(), state: done ? 'done' : 'today' } }) })
     const user = open('/')
@@ -44,7 +57,8 @@ describe('Today', () => {
   test('a workout moves to a rest day of the same week', async () => {
     const api = serve({ [`POST /plan/${WEDNESDAY}/move`]: { days: [{ ...today(), state: 'rest', title: 'Rest day', items: [] }] } })
     const user = open('/')
-    await user.click(await screen.findByRole('button', { name: 'Move to another day' }))
+    await user.click(await screen.findByRole('button', { name: '1 exercise' }))
+    await user.click(screen.getByRole('button', { name: 'Move to another day' }))
     expect(within(screen.getByRole('group', { name: 'Choose a rest day' })).getAllByRole('button').map((b) => b.textContent)).toEqual(['Sat 26', 'Sun 27'])
     await user.click(screen.getByRole('button', { name: 'Sat 26' }))
     expect(await screen.findByRole('heading', { name: 'Rest day' })).toBeInTheDocument()
@@ -154,6 +168,14 @@ describe('Progress', () => {
     expect(await screen.findByText('Weight saved')).toBeInTheDocument()
     expect(api.sent('POST /weigh-ins')).toEqual([{ date: WEDNESDAY, kg: 58 }])
     expect(screen.getByRole('img', { name: /last weekly average is 58.0 kg/ })).toBeInTheDocument()
+  })
+
+  test('says the chosen day in words', async () => {
+    serve()
+    open('/progress')
+    expect(await screen.findByLabelText('Day')).toHaveAccessibleDescription('Wednesday 23 December')
+    fireEvent.change(screen.getByLabelText('Day'), { target: { value: '2025-12-05' } })
+    expect(screen.getByLabelText('Day')).toHaveAccessibleDescription('Friday 5 December 2025')
   })
 
   test('keeps a typed weight when saving fails', async () => {

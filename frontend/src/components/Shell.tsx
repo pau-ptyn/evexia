@@ -38,8 +38,10 @@ export function OfflineBar() {
   )
 }
 
-/** Every signed-in page. `flow` pages have a back button, so phones hide the main navigation there. */
-export function Shell({ flow, children }: { flow?: boolean; children?: ReactNode }) {
+/** Every signed-in page. `flow` pages have a back button, so phones hide the main navigation there. One section of Settings is such a page too. */
+export function Shell({ flow: always, children }: { flow?: boolean; children?: ReactNode }) {
+  const { pathname } = useLocation()
+  const flow = always || pathname.startsWith('/settings/')
   return (
     <Wall className={`shell ${flow ? 'is-flow' : ''}`}>
       <Nav />
