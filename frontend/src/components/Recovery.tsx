@@ -1,7 +1,8 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
-import { Figure, PaintButton, PaintChoice, PaintPanel } from '../art'
+import { Figure, PaintButton, PaintPanel } from '../art'
 import { RecoveryContext, type ShowRecovery } from '../lib/recovery'
+import { TickBox } from './Form'
 import { Outside } from './Shell'
 import { Title } from './Title'
 
@@ -50,13 +51,13 @@ function RecoveryCode({ code, onSaved }: { code: string; onSaved: () => void }) 
         onSubmit={(e) => {
           e.preventDefault()
           if (saved) onSaved()
-          else setMissing(true)
+          else {
+            setMissing(true)
+            e.currentTarget.querySelector('input')?.focus()
+          }
         }}
       >
-        <div data-invalid={missing && !saved}>
-          <PaintChoice type="checkbox" label="I saved my recovery code" checked={saved} onChange={(e) => setSaved(e.target.checked)} aria-invalid={(missing && !saved) || undefined} />
-          {missing && !saved && <p className="art-error" role="alert">Save the code first, then tick this box.</p>}
-        </div>
+        <TickBox label="I saved my recovery code" checked={saved} error={missing && !saved ? 'Save the code first, then tick this box.' : undefined} onChange={setSaved} />
         <div className="form-buttons">
           <PaintButton type="submit">Continue</PaintButton>
         </div>

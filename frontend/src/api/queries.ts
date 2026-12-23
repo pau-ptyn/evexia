@@ -1,5 +1,6 @@
 import { MutationCache, QueryCache, QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { clearDraft } from '../lib/draft'
+import { clearStart } from '../lib/start'
 import { monthOf } from '../lib/dates'
 import { api, isNoAnswer, isSignedOut, post } from './client'
 import type { Day, Food, MealItem, Nutrition, Profile, ProfilePage, ProgressPage, SavedMeal, TelegramStatus, User, WeighInPage } from './types'
@@ -10,13 +11,17 @@ export type Left = 'logged_out' | 'deleted'
 export function forget(client: QueryClient, left?: Left) {
   clearDraft()
   client.removeQueries({ predicate: (q) => q.queryKey[0] !== 'me' })
-  if (left) client.setQueryData(['left'], left)
+  if (left) {
+    clearStart()
+    client.setQueryData(['left'], left)
+  }
   client.setQueryData(['me'], null)
 }
 
-/** Another person signed in, or the same person again. */
-export function signedIn(client: QueryClient, user: User) {
+/** Another person signed in, or the same person again. `isNew` keeps the answers that belong to a new account. */
+export function signedIn(client: QueryClient, user: User, isNew = false) {
   clearDraft()
+  if (!isNew) clearStart()
   client.removeQueries({ predicate: (q) => q.queryKey[0] !== 'me' })
   client.setQueryData(['me'], user)
 }
@@ -57,7 +62,7 @@ export function useMe() {
   })
 }
 
-export const useProfile = () => useQuery({ queryKey: ['profile'], queryFn: () => api<ProfilePage>('/profile') })
+export const useProfile = (enabled = true) => useQuery({ queryKey: ['profile'], enabled, queryFn: () => api<ProfilePage>('/profile') })
 
 export function useSaveProfile() {
   const client = useQueryClient()
@@ -145,7 +150,8 @@ export function useAddWeighIn() {
     mutationFn: (body: { date: string; kg: number; confirmed?: boolean }) => post<WeighInPage>('/weigh-ins', body),
     onSuccess: (page) => {
       client.setQueryData(['weigh-ins'], page)
-      client.invalidateQueries({ queryKey: ['profile'] }) // the target can stop when the weight is not safe for it
+      client.invalidateQueries({ queryKey: ['profile'] }) // the target and the plan can stop or come back with the weight
+      client.invalidateQueries({ queryKey: ['calendar'] })
     },
   })
 }

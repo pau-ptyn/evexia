@@ -1,5 +1,5 @@
-import { useState, type ComponentProps, type FormEvent, type ReactNode } from 'react'
-import { PaintButton, PaintField, PaintPatch } from '../art'
+import { createContext, use, useId, useState, type ComponentProps, type FormEvent, type ReactNode } from 'react'
+import { PaintButton, PaintChoice, PaintField, PaintPatch, type PaintChoiceProps } from '../art'
 import { serverErrors, type Errors } from '../lib/formErrors'
 import { ErrorNote } from './Problem'
 import { useFocusFirstError, useSlow } from './hooks'
@@ -51,15 +51,33 @@ export function Form({ check, onSend, fields, error, busy, button, busyLabel = '
   )
 }
 
+/** The id of the message that a Question shows for its choices. */
+const QuestionError = createContext<string | undefined>(undefined)
+
+/** One answer inside a Question. The message of the question is read with it. */
+export const Choice = (props: PaintChoiceProps) => <PaintChoice {...props} aria-describedby={use(QuestionError)} />
+
 /** A group of choices that belong to one question. */
 export function Question({ legend, help, error, children, row }: { legend: string; help?: ReactNode; error?: string; children: ReactNode; row?: boolean }) {
+  const id = useId()
   return (
-    <fieldset className="question" data-invalid={error ? true : undefined}>
+    <fieldset className="question" aria-describedby={help ? `${id}-help` : undefined} data-invalid={error ? true : undefined}>
       <legend>{legend}</legend>
-      {help && <p className="art-help">{help}</p>}
-      <div className={row ? 'choices is-row' : 'choices'}>{children}</div>
-      {error && <p className="art-error">{error}</p>}
+      {help && <p id={`${id}-help`} className="art-help">{help}</p>}
+      <div className={row ? 'choices is-row' : 'choices'}><QuestionError value={error ? `${id}-error` : undefined}>{children}</QuestionError></div>
+      {error && <p id={`${id}-error`} className="art-error">{error}</p>}
     </fieldset>
+  )
+}
+
+/** One box to agree or confirm. */
+export function TickBox({ label, checked, error, onChange }: { label: string; checked: boolean; error?: string; onChange: (checked: boolean) => void }) {
+  const id = useId()
+  return (
+    <div data-invalid={error ? true : undefined}>
+      <PaintChoice type="checkbox" label={label} checked={checked} onChange={(e) => onChange(e.target.checked)} aria-invalid={error ? true : undefined} aria-describedby={error ? id : undefined} />
+      {error && <p id={id} className="art-error">{error}</p>}
+    </div>
   )
 }
 
@@ -76,5 +94,5 @@ export function PasswordField({ label = 'Password', ...rest }: Omit<ComponentPro
   )
 }
 
-/** The painted highlight used behind the chosen row of a list. */
+/** The sewn highlight used behind the chosen row of a list. */
 export const Chosen = () => <PaintPatch tone="day" seed={64} />

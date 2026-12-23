@@ -8,6 +8,8 @@ import { foodKind } from './foodKind'
 import { asksForExercise, asksForWeight } from './health'
 import { kcalText, rangeText, readNumber, targetText } from './numbers'
 import { fit, shrink } from './photo'
+import { clearStart, editStart, firstMissing, loadStart } from './start'
+import { TERMS, TERMS_TEXT, versionText } from './terms'
 import { renderHook } from '@testing-library/react'
 
 afterEach(() => vi.unstubAllGlobals())
@@ -113,4 +115,25 @@ describe('photo', () => {
     const file = new File(['x'], 'photo.heic')
     expect(await shrink(file)).toBe(file)
   })
+})
+
+test('answers of a new person load again from this tab, and broken ones are ignored', () => {
+  editStart({ body: { ...NO_BODY, goal: 'gain' } })
+  expect(loadStart().body.goal).toBe('gain')
+  expect(firstMissing(loadStart())).toBe(2)
+  sessionStorage.setItem('evexia-start', '{"health":{"kidney_disease":true}}')
+  expect(loadStart().health).toEqual({ ...NO_ANSWERS, kidney_disease: true })
+  sessionStorage.setItem('evexia-start', '{oops')
+  expect(firstMissing(loadStart())).toBe(1)
+  clearStart()
+  expect(sessionStorage.getItem('evexia-start')).toBeNull()
+})
+
+test('the terms stay short and say their version', () => {
+  const words = TERMS_TEXT.flatMap((s) => [s.title, ...s.text]).join(' ').split(/\s+/).length
+  expect(words).toBeGreaterThanOrEqual(350)
+  expect(TERMS_TEXT.flatMap((s) => s.text).join(' ')).toContain('scrambled form of your internet address for a short time')
+  expect(words).toBeLessThanOrEqual(450)
+  expect(TERMS).toBe('2026-12-23')
+  expect(versionText).toBe('Version 23 December 2026')
 })

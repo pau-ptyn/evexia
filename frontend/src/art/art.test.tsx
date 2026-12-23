@@ -7,11 +7,10 @@ import {
   WaveMeter, type FriezeDay,
 } from './index'
 import { friezeLayout, whenOf } from './friezeLayout'
+import { poseShape } from './poses'
 import { aroundScale, fillShare } from './meterMaths'
-import { LOGO_PATHS } from './logoPaths'
-import logoA from './logo/logo-a.svg?raw'
-import logoB from './logo/logo-b.svg?raw'
-import logoC from './logo/logo-c.svg?raw'
+import logo from './logo/logo.svg?raw'
+import logoSmall from './logo/logo-small.svg?raw'
 
 const week: FriezeDay[] = [
   { label: 'Mon', pose: 'squat', state: 'done' },
@@ -61,8 +60,8 @@ describe('drawings', () => {
         <PlateDrawing />
         <WaveMeter label="Eaten, about" value={5} target={10} />
         <WaveMeter label="Eaten, about" value={5} target={10} />
-        <Logo variant="b" />
-        <Logo variant="b" />
+        <Logo />
+        <Logo />
         <LoadingScreen />
       </>,
     )
@@ -86,7 +85,7 @@ describe('Frieze', () => {
     render(<Frieze days={week} variant="week" />)
     const days = within(screen.getByRole('list', { name: 'This week' })).getAllByRole('listitem')
     expect(days.map((d) => d.textContent)).toEqual([
-      'Mon, Done', 'Tue, Missed', 'Wed, Today', 'Thu, Rest', 'Fri, Legs', 'Sat, Usual', 'Sun, Rest',
+      'Mon, Done', 'Tue, Missed', 'Wed, Today', 'Thu, Rest', 'Fri, Legs', 'Sat, Usual plan', 'Sun, Rest',
     ])
     expect(days[2]).toHaveAttribute('aria-current', 'date')
   })
@@ -96,7 +95,7 @@ describe('Frieze', () => {
     expect(screen.getByRole('img')).toHaveAccessibleName('Yesterday, today and tomorrow: Tue, missed; Wed, today; Thu, rest')
   })
 
-  test('paints up to the middle of today, then all of today once done', () => {
+  test('sews up to the middle of today, then all of today once done', () => {
     const before = friezeLayout(week, 'week', 390)
     const today = before.slots[2]
     expect(before.edge).toBeCloseTo(today.x + today.w / 2)
@@ -120,7 +119,7 @@ describe('Frieze', () => {
     }
   })
 
-  test('moves the paint when a day becomes done, but not for reduced motion', () => {
+  test('sews on when a day becomes done, but not for reduced motion', () => {
     const frame = vi.fn(() => 1)
     vi.stubGlobal('requestAnimationFrame', frame)
     vi.stubGlobal('cancelAnimationFrame', vi.fn())
@@ -147,6 +146,59 @@ describe('Frieze', () => {
     expect(() => render(<Frieze days={[]} variant="week" />)).not.toThrow()
     render(<Frieze days={[{ label: 'Mon', pose: null, state: 'expected', note: 'No plan' }]} variant="week" label="Plan" />)
     expect(screen.getByText('No plan')).toBeInTheDocument()
+  })
+})
+
+describe('the four day states', () => {
+  const day = (state: FriezeDay['state']): FriezeDay[] => [
+    { label: 'Tue', pose: 'squat', state: 'done' },
+    { label: 'Wed', pose: 'squat', state, isToday: state === 'today' || state === 'rest' },
+  ]
+  /** Shapes only: without colours, so the difference does not depend on seeing colour. */
+  const shapes = (node: React.ReactNode) => renderToStaticMarkup(node).replace(/ (fill|stroke|opacity)="[^"]*"/g, '')
+
+  test('marks differ by shape, not only by colour', () => {
+    const marks = (['done', 'missed', 'today', 'rest', 'upcoming', 'expected'] as const).map((state) => shapes(<DayMark state={state} label={null} />))
+    expect(new Set(marks).size).toBe(marks.length)
+  })
+
+  test('done is sewn, missed is unpicked with loose thread, and today has a needle', () => {
+    const { container } = render(<Frieze days={day('today')} variant="week" />)
+    expect(container.querySelectorAll('clipPath')).toHaveLength(1)
+    const needle = 'M0 0L14 -1.6L34 -2.2'
+    const loose = 'c3 -4 8 -3 9 1'
+    const html = (state: FriezeDay['state']) => renderToStaticMarkup(<Frieze days={day(state)} variant="week" />)
+    expect(html('today')).toContain(needle)
+    expect(html('done')).not.toContain(needle)
+    expect(html('missed')).toContain(loose)
+    expect(html('missed')).not.toContain(needle)
+    expect(html('done')).not.toContain(loose)
+  })
+
+  test('today never looks finished: a clear part is still to sew in every pose', () => {
+    for (const pose of POSES) {
+      const { slots, edge } = friezeLayout([{ label: 'Wed', pose, state: 'today' }], 'today', 390)
+      const { shape, x, scale } = slots[0].figure!
+      const { left, right } = poseShape(shape).box
+      const share = (edge - x - left * scale) / ((right - left) * scale)
+      expect(share, pose).toBeGreaterThan(0.3)
+      expect(share, pose).toBeLessThan(0.75)
+    }
+  })
+
+  test('figures differ by shape in every mode', () => {
+    const modes = (['painted', 'half', 'faded', 'outline'] as const).map((mode) => shapes(<Figure pose="squat" mode={mode} />))
+    expect(new Set(modes).size).toBe(4)
+  })
+
+  test('a week and a month stay light enough for a phone', () => {
+    const { container } = render(
+      <>
+        <Frieze days={week.map((d) => ({ ...d, state: 'done' }))} variant="week" />
+        {Array.from({ length: 31 }, (_, i) => <DayMark key={i} state="done" seed={i} />)}
+      </>,
+    )
+    expect(container.querySelectorAll('svg *').length).toBeLessThan(1500)
   })
 })
 
@@ -281,11 +333,23 @@ describe('Logo', () => {
     expect(screen.getByText('Evexia')).toBeInTheDocument()
   })
 
-  test('the svg files are the same drawings and need nothing from outside', () => {
-    for (const [name, file] of [['a', logoA], ['b', logoB], ['c', logoC]] as const) {
-      for (const d of LOGO_PATHS[name]) expect(file).toContain(d)
+  test('uses the simple drawing for small sizes', () => {
+    render(<Logo size={24} />)
+    render(<Logo size={64} />)
+    const [little, big] = screen.getAllByRole('img').map((el) => el.getAttribute('src'))
+    expect(little).toMatch(/small/)
+    expect(big).not.toMatch(/small/)
+  })
+
+  test('stands on a linen patch on dark cloth', () => {
+    const { container } = render(<Sea><Logo /></Sea>)
+    expect(container.querySelector('.art-logo-mark .art-patch')).toBeInTheDocument()
+  })
+
+  test('the svg files need nothing from outside', () => {
+    for (const file of [logo, logoSmall]) {
       expect(file).toContain('xmlns="http://www.w3.org/2000/svg"')
-      expect(file).not.toMatch(/<text|href|var\(|currentColor/)
+      expect(file).not.toMatch(/<text|href|var\(|currentColor|NaN/)
     }
   })
 })

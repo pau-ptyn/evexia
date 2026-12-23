@@ -15,13 +15,14 @@ export function Progress() {
   const profile = useProfile()
   const progress = useProgress()
   if (!profile.data || !progress.data) return <NotReady of={[profile, progress]} />
-  const { access, target } = profile.data
+  const { access, target, message } = profile.data
   const goal = profile.data.profile
   return (
     <div className="page">
       <Title tools={<SettingsLink />}>Progress</Title>
+      {message && access.weight && !access.calories && <PaintPanel tone="check" className="note inset"><p>{message}</p></PaintPanel>}
       <div className="columns progress">
-        {access.weight && <Weight goal={goal && goal.goal !== 'maintain' ? goal.goal_kg : null} />}
+        {access.weight && <Weight goal={goal && goal.goal !== 'maintain' ? goal.goal_kg : null} adjusts={access.calories} />}
         {access.plan && <Week week={progress.data.week} />}
         {access.calories && target && (
           <section>
@@ -36,7 +37,7 @@ export function Progress() {
   )
 }
 
-function Weight({ goal }: { goal: number | null }) {
+function Weight({ goal, adjusts }: { goal: number | null; /** Weigh-ins change the calorie target. */ adjusts: boolean }) {
   const weighIns = useWeighIns(true)
   return (
     <section className="weight">
@@ -50,7 +51,7 @@ function Weight({ goal }: { goal: number | null }) {
       ) : !weighIns.data ? (
         <p role="status" className="soft">Loading your weight</p>
       ) : weighIns.data.items.length < 2 ? (
-        <p className="soft">After your second weigh-in, the change over time shows here. Four or more a week lets us adjust your target.</p>
+        <p className="soft">After your second weigh-in, the change over time shows here.{adjusts && ' Four or more a week lets us adjust your target.'}</p>
       ) : (
         <WeightChart data={weighIns.data} goal={goal} />
       )}
@@ -144,7 +145,7 @@ function Reports({ reports, access }: { reports: ProgressPage['reports']; access
   return (
     <section className="reports">
       <h2>Weekly reports</h2>
-      {!reports.length && <p className="soft">Your first report comes on Sunday evening.</p>}
+      {!reports.length && <p className="soft">Your first report comes early on Monday.</p>}
       {(all ? reports : reports.slice(0, 3)).map((r) => (
         <PaintPanel key={r.monday} className="report">
           <h3>{weekTitle(r.monday)}</h3>

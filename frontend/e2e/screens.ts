@@ -1,6 +1,6 @@
 // Takes a picture of every screen: node e2e/screens.ts FOLDER (the servers of `npm run e2e` must be running).
 import { chromium, type Page } from '@playwright/test'
-import { answer, backend, healthy, NOW, PASSWORD, setUp, signUp } from './helpers.ts'
+import { account, agree, answer, backend, bodyStep, exerciseStep, getStarted, goalStep, healthy, next, NOW, PASSWORD, saveCode, step } from './helpers.ts'
 
 const folder = process.argv[2]
 const browser = await chromium.launch({ channel: 'chrome' })
@@ -10,7 +10,16 @@ const open = async (width = 390, height = 844) => {
   page.on('pageerror', (e) => console.log('page error:', e.message))
   return page
 }
+/** Full pages on a phone are taken on a wide screen too. */
 const shoot = async (page: Page, name: string, fullPage = true) => {
+  await picture(page, name, fullPage)
+  const size = page.viewportSize()!
+  if (!fullPage || size.width !== 390) return
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await picture(page, `${name}-1280`, fullPage)
+  await page.setViewportSize(size)
+}
+const picture = async (page: Page, name: string, fullPage: boolean) => {
   await page.waitForTimeout(350)
   const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
   if (wide > 0) console.log(`${name}: ${wide} px too wide`)
@@ -19,15 +28,14 @@ const shoot = async (page: Page, name: string, fullPage = true) => {
 const visit = async (page: Page, path: string, name: string) => {
   await page.goto(path)
   await page.locator('h1').first().waitFor()
+  await page.locator('.opening').waitFor({ state: 'detached' })
   await shoot(page, name)
 }
 
 const page = await open()
 await page.clock.install({ time: NOW })
 await visit(page, '/welcome', '01-welcome')
-await visit(page, '/signup', '02-signup')
-await page.getByRole('button', { name: 'Sign up' }).click()
-await shoot(page, '02-signup-errors')
+await visit(page, '/terms', '19-terms')
 await visit(page, '/login', '04-login')
 await visit(page, '/forgot', '05-forgot')
 await visit(page, '/reset#token=abc', '06-reset')
@@ -36,13 +44,35 @@ await visit(page, '/about', '19-about-signed-out')
 
 for (const goal of ['gain', 'lose'] as const) {
   const p = await open()
-  const email = await signUp(p, async () => {
-    await p.getByRole('heading', { name: 'Save your recovery code' }).waitFor()
-    if (goal === 'gain') await shoot(p, '03-recovery-code')
-  })
-  await p.waitForURL('**/setup')
-  if (goal === 'gain') await shoot(p, '07-setup-health')
-  await setUp(p, goal)
+  const shot = async (name: string, after?: () => Promise<void>) => {
+    if (goal === 'gain') await shoot(p, name)
+    await after?.()
+  }
+  await getStarted(p)
+  await step(p, 'Your goal')
+  await shot('02-start-1-goal', () => goalStep(p, goal))
+  await step(p, 'Your health')
+  await shot('02-start-2-health', () => healthy(p))
+  await step(p, 'Your body and goal')
+  await shot('02-start-3-body', () => bodyStep(p, goal))
+  await step(p, 'Your exercise')
+  await shot('02-start-4-exercise', () => exerciseStep(p))
+  await step(p, 'Terms and privacy')
+  await shot('02-start-5-terms')
+  await next(p, 'Continue')
+  await shot('02-start-5-terms-errors', () => agree(p))
+  await step(p, 'Make your account')
+  await shot('02-start-6-account')
+  const wrong = await account(p, 'WRONG')
+  await p.getByText(/wrong or already used/).waitFor()
+  await shot('02-start-6-account-wrong-code')
+  const email = wrong
+  await p.getByLabel('Invite code').fill(backend('invite'))
+  await next(p, 'Make my account')
+  await p.getByRole('heading', { name: 'Save your recovery code' }).waitFor()
+  await shot('03-recovery-code', async () => void (await saveCode(p)))
+  await step(p, 'Your plan')
+  await p.locator('.first-week svg').first().waitFor()
   await shoot(p, `10-ready-${goal}`)
   backend('history', email)
   await visit(p, '/', `11-today-${goal}`)
@@ -63,7 +93,7 @@ for (const goal of ['gain', 'lose'] as const) {
   await p.getByRole('button', { name: 'Yes, I agree' }).click()
   await p.getByRole('button', { name: 'Open the camera' }).waitFor()
   await shoot(p, '13-photo')
-  await p.getByTestId('album').setInputFiles('../docs/design/option-b-frieze.png')
+  await p.getByTestId('album').setInputFiles('../docs/design/greek/greek-5-embroidery.png')
   await shoot(p, '13-photo-chosen')
   await p.getByRole('button', { name: 'Read this photo' }).click()
   await p.getByRole('heading', { name: 'Check your meal' }).waitFor()
@@ -85,7 +115,7 @@ for (const goal of ['gain', 'lose'] as const) {
   await p.getByRole('button', { name: 'Delete my account' }).click()
   await shoot(p, '18-settings-data-delete')
   await visit(p, '/about', '19-about')
-  for (const [w, h] of [[320, 640], [1280, 800]]) {
+  for (const [w, h] of [[320, 640]]) {
     const other = await open(w, h)
     await other.clock.install({ time: NOW })
     await visit(other, '/login', `04-login-${w}`)
@@ -106,25 +136,61 @@ for (const goal of ['gain', 'lose'] as const) {
     await shoot(other, `15-check-${w}`)
     await visit(other, '/about', `19-about-${w}`)
   }
-  const big = await open(1280, 800)
-  await visit(big, '/welcome', '01-welcome-1280')
 }
+const small = await open(320, 640)
+await getStarted(small)
+await step(small, 'Your goal')
+await shoot(small, '02-start-1-goal-320')
+await visit(small, '/welcome', '01-welcome-320')
+await visit(small, '/terms', '19-terms-320')
+const young = await open()
+await getStarted(young)
+await goalStep(young, 'gain')
+await healthy(young)
+await young.getByLabel('Date of birth').fill('2015-01-01')
+await next(young)
+await step(young, 'Evexia is only for adults')
+await shoot(young, '02-start-under-18')
+
 const careful = await open()
-await signUp(careful)
+await getStarted(careful)
+await goalStep(careful, 'lose')
 await healthy(careful, /eating disorder/)
 await careful.getByLabel('Date of birth').fill('1998-01-01')
 await answer(careful, 'Sex', 'Female')
-await shoot(careful, '08-setup-no-weight')
-await careful.getByRole('button', { name: 'Next' }).click()
-await answer(careful, /Where do you/, 'At a gym')
-await answer(careful, /How used/, 'Beginner')
-await shoot(careful, '09-setup-exercise')
-await careful.getByRole('button', { name: 'Finish' }).click()
-await careful.getByRole('heading', { name: 'You are all set' }).waitFor()
+await shoot(careful, '02-start-3-about-no-weight')
+await next(careful)
+await exerciseStep(careful, 'At a gym')
+await agree(careful)
+await account(careful)
+await saveCode(careful)
+await careful.getByRole('heading', { name: 'Your plan' }).waitFor()
 await shoot(careful, '10-ready-no-weight')
 await visit(careful, '/', '11-today-no-weight')
 await visit(careful, '/settings', '18-settings-no-weight')
 await visit(careful, '/progress', '17-progress-no-weight')
+
+// Under a BMI of 16 there is no target and no exercise plan, but food and weigh-ins stay.
+const thin = await open()
+await getStarted(thin)
+await goalStep(thin, 'gain')
+await healthy(thin)
+await thin.getByLabel('Weight now').fill('45')
+await thin.getByLabel('Goal weight').fill('55')
+await thin.getByLabel('Height').fill('170')
+await thin.getByLabel('Date of birth').fill('1998-01-01')
+await answer(thin, 'Sex', 'Female')
+await answer(thin, /How active/, 'Light')
+await next(thin)
+await exerciseStep(thin)
+await agree(thin)
+await account(thin)
+await saveCode(thin)
+await thin.getByRole('heading', { name: 'Your account is ready' }).waitFor()
+await shoot(thin, '10-ready-very-low')
+await visit(thin, '/', '11-today-very-low')
+await visit(thin, '/calendar', '16-calendar-very-low')
+await visit(thin, '/progress', '17-progress-very-low')
 
 const sample = await open()
 await sample.clock.install({ time: NOW })
@@ -133,6 +199,15 @@ await sample.getByRole('button', { name: 'Try the sample account' }).click()
 await sample.getByText('This is a sample account').waitFor()
 await sample.getByRole('button', { name: 'Mark as done' }).or(sample.getByRole('heading', { name: 'Rest day' })).first().waitFor()
 await shoot(sample, '11-today-sample')
+await visit(sample, '/calendar', '16-calendar-sample')
+await sample.getByRole('button', { name: /^Tuesday 22 December/ }).last().click()
+await shoot(sample, '16-calendar-sample-tuesday')
+for (const width of [390, 1280]) {
+  await sample.setViewportSize({ width, height: 844 })
+  await sample.getByRole('link', { name: 'Today', exact: true }).focus()
+  await sample.keyboard.press('Tab')
+  await shoot(sample, `16-calendar-nav-focus-${width}`, false)
+}
 
 const waiting = await open()
 await waiting.route((url) => url.pathname.startsWith('/api/'), () => {})
@@ -143,5 +218,6 @@ const broken = await open()
 await broken.route((url) => url.pathname.startsWith('/api/'), (r) => r.fulfill({ status: 404, body: '' }))
 await broken.goto('/')
 await broken.getByRole('alert').waitFor()
+await broken.locator('.opening').waitFor({ state: 'detached' })
 await shoot(broken, '00-problem')
 await browser.close()

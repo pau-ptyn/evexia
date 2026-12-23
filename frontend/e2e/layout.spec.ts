@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { setUp, signUp } from './helpers.ts'
+import { begin } from './helpers.ts'
 
 const PHONES = [[390, 844], [412, 780], [360, 640]] as const
 
@@ -28,8 +28,7 @@ async function cameraInView(page: Page, ...more: Locator[]) {
 
 for (const goal of ['gain', 'lose'] as const) {
   test(`${goal}: the camera button is in the first view on every kind of day`, async ({ page }) => {
-    await signUp(page)
-    await setUp(page, goal)
+    await begin(page, goal)
     await page.getByRole('button', { name: 'Go to today' }).click()
     const fold = page.getByRole('button', { name: /^\d exercises$/ })
     const done = page.getByRole('button', { name: 'Mark as done' })
@@ -50,11 +49,10 @@ for (const goal of ['gain', 'lose'] as const) {
 }
 
 test('check your meal: two and a half foods in view, with the total and Save meal', async ({ page }) => {
-  await signUp(page)
-  await setUp(page, 'gain')
+  await begin(page, 'gain')
   await page.goto('/photo')
   await page.getByRole('button', { name: 'Yes, I agree' }).click()
-  await page.getByTestId('album').setInputFiles('../docs/design/option-b-frieze.png')
+  await page.getByTestId('album').setInputFiles('../docs/design/greek/greek-5-embroidery.png')
   await page.getByRole('button', { name: 'Read this photo' }).click()
   await expect(page.getByText('Not sure, please check')).toHaveCount(3)
   await page.evaluate(() => scrollTo(0, 0))
@@ -70,8 +68,7 @@ test('check your meal: two and a half foods in view, with the total and Save mea
 })
 
 test('settings pages on phones have no bar over their buttons', async ({ page }) => {
-  await signUp(page)
-  await setUp(page, 'gain')
+  await begin(page, 'gain')
   await page.goto('/settings')
   await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible()
   await page.goto('/settings/goal')

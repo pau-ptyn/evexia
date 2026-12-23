@@ -12,11 +12,11 @@
 .chart figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; font-size: 0.9375rem; }
 .key-line, .key-dot { display: inline-block; vertical-align: middle; }
 .key-line { width: 18px; height: 3px; background: var(--sea); }
-.key-dot { width: 7px; height: 7px; margin-left: 8px; border-radius: 50%; background: #6f9db3; }
+.key-dot { width: 7px; height: 7px; margin-left: 8px; border-radius: 50%; background: var(--sky); outline: 1px solid var(--sea-light); }
 .chart-box { position: relative; margin-top: 8px; touch-action: pan-y; }
 .chart-box svg { display: block; }
 .chart-box text { fill: var(--ink-soft); font-size: 13px; }
-.chart-tip { position: absolute; top: 0; padding: 2px 10px; background: var(--ink); color: #f2f7f4; font-size: 0.875rem; white-space: nowrap; transform: translateX(-50%); pointer-events: none; }
+.chart-tip { position: absolute; top: 0; padding: 2px 10px; background: var(--ink); color: var(--cream); font-size: 0.875rem; white-space: nowrap; transform: translateX(-50%); pointer-events: none; }
 .numbers { display: grid; gap: 20px; }
 .numbers table { width: 100%; border-collapse: collapse; }
 .numbers caption { padding-block: 6px; font-weight: 700; text-align: left; }

@@ -10,7 +10,7 @@ describe('Settings', () => {
     open('/settings')
     const nav = await screen.findByRole('navigation', { name: 'Settings' })
     expect(within(nav).getAllByRole('link').map((l) => l.querySelector('b')!.textContent)).toEqual([
-      'Goal and body', 'Exercise', 'Health answers', 'Telegram', 'Photo and text permission', 'Password', 'Your data', 'About the estimates',
+      'Goal and body', 'Exercise', 'Health answers', 'Telegram', 'Photo and text permission', 'Password', 'Your data', 'About the estimates', 'Terms and privacy',
     ])
   })
 
@@ -89,7 +89,7 @@ describe('Settings', () => {
   test('Telegram is explained, linked and unlinked', async () => {
     const api = serve({ 'GET /telegram': { linked: false, available: true }, 'POST /telegram/link': { url: 'https://t.me/x?start=1', expires_at: '' } })
     const user = open('/settings/telegram')
-    expect(await screen.findByText(/weekly report on Sunday with food, exercise, your average weight/)).toBeInTheDocument()
+    expect(await screen.findByText(/weekly report, just after midnight on Monday, with food, exercise, your average weight/)).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Link Telegram' }))
     expect(await screen.findByRole('link', { name: /Open Telegram/ })).toHaveAttribute('href', 'https://t.me/x?start=1')
     api.set('GET /telegram', { linked: true, available: true })
@@ -126,6 +126,33 @@ describe('Settings', () => {
     expect(await screen.findByText(/all its data are deleted/)).toBeInTheDocument()
     expect(api.sent('DELETE /auth/me')).toEqual([{ password: 'my password' }])
     expect(asked).not.toHaveBeenCalled()
+  })
+
+  test('Keep my account closes the question and gives the focus back', async () => {
+    serve()
+    const user = open('/settings/data')
+    await user.click(await screen.findByRole('button', { name: 'Delete my account' }))
+    await user.click(screen.getByRole('button', { name: 'Keep my account' }))
+    expect(screen.getByRole('button', { name: 'Delete my account' })).toHaveFocus()
+    expect(screen.getByRole('heading', { level: 2, name: 'Download' })).toBeInTheDocument()
+    expect(screen.queryByText(/that Evexia hides/)).not.toBeInTheDocument()
+  })
+
+  test('the download warns people whose calories are hidden', async () => {
+    serve({ 'GET /profile': page({ access: { ...NOTHING, plan: true }, target: null }) })
+    open('/settings/data')
+    expect(await screen.findByText('This file can include calories, weights and meals that Evexia hides from you now.')).toBeInTheDocument()
+  })
+
+  test('a closed share sheet in the app is not called a download', async () => {
+    const share = vi.fn(async () => { throw new Error('Share canceled') })
+    vi.stubGlobal('Capacitor', { isNativePlatform: () => true, Plugins: { Filesystem: { writeFile: async () => ({ uri: 'file:///a' }) }, Share: { share } } })
+    serve({ 'GET /auth/export': { account: {} } })
+    const user = open('/settings/data')
+    await user.click(await screen.findByRole('button', { name: 'Download my data' }))
+    await waitFor(() => expect(share).toHaveBeenCalledOnce())
+    expect(await screen.findByRole('button', { name: 'Download my data' })).toBeEnabled()
+    expect(screen.queryByText('Downloaded')).not.toBeInTheDocument()
   })
 
   test('log out returns to the start page', async () => {

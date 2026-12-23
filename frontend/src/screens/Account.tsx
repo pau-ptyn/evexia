@@ -1,18 +1,20 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router'
-import { post } from '../api/client'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router'
+import { ApiError, post } from '../api/client'
 import { signedIn } from '../api/queries'
 import type { User, UserAndCode } from '../api/types'
-import { Figure, Frieze, PaintButton, PaintChoice, PaintField, Logo, PaintPanel, Sea, Wall, type FriezeDay } from '../art'
+import { Figure, Frieze, PaintButton, PaintField, Logo, PaintPanel, Sea, Wall, type FriezeDay } from '../art'
 import { Form, PasswordField } from '../components/Form'
 import { ErrorNote } from '../components/Problem'
 import { OfflineBar, Outside } from '../components/Shell'
 import { Title } from '../components/Title'
-import { useSlow } from '../components/hooks'
-import { LOGO } from '../lib/brand'
+import { FROM_BEFORE, useSlow } from '../components/hooks'
 import { passwordProblem, type Errors } from '../lib/formErrors'
+import { isApp } from '../lib/native'
 import { useShowRecovery } from '../lib/recovery'
+import { clearStart, editStart, hasStarted, pageBeforeAccount, useStart } from '../lib/start'
+import { TERMS } from '../lib/terms'
 
 const HERO: FriezeDay[] = [
   { label: 'Mon', pose: 'squat', state: 'done' },
@@ -39,69 +41,95 @@ export function Welcome() {
     },
   })
   const slow = useSlow(demo.isPending)
+  const start = useStart()
+  const started = hasStarted(start)
+  const startOver = () => {
+    clearStart()
+    navigate('/start', FROM_BEFORE)
+  }
   return (
     <Wall className="welcome">
       <OfflineBar />
       <main className="page">
         <div className="welcome-top">
-          <Logo variant={LOGO} size={44} withName />
+          <Logo size={44} withName />
         </div>
-        <Frieze variant="week" days={HERO} hideLabels label="A painted week of exercise" />
+        <Frieze variant="week" days={HERO} hideLabels label="A week of exercise" />
         <div className="welcome-text">
-          <Title>Gain or lose weight, one painted day at a time</Title>
+          <Title>Gain or lose weight, one stitch at a time</Title>
+          <div>
           <p>Take a photo of your food to see about how much you ate. Follow a weekly exercise plan for home or the gym.</p>
+          <p className="invite-note"><b>A new account needs an invite code from the owner of Evexia.</b> Have yours ready before you start.</p>
+          </div>
         </div>
         <Sea className="page-sea">
           <div className="welcome-buttons">
-            <PaintButton size="big" full onClick={() => navigate('/signup')}>Sign up</PaintButton>
-            <PaintButton variant="outline" full onClick={() => navigate('/login')}>Log in</PaintButton>
+            <PaintButton size="big" full onClick={() => navigate(started ? (pageBeforeAccount(start) ?? '/signup') : '/start', FROM_BEFORE)}>{started ? 'Continue' : 'Get started'}</PaintButton>
+            {started && <PaintButton variant="quiet" onClick={startOver}>Start over</PaintButton>}
+            <PaintButton variant="outline" full onClick={() => navigate('/login')}>I have an account</PaintButton>
             <PaintButton variant="quiet" busy={demo.isPending} busyLabel="Opening the sample account" onClick={() => demo.mutate()}>Try the sample account</PaintButton>
             <p role="status">{slow ? 'Waking up the server. This can take about a minute.' : ''}</p>
             <ErrorNote error={demo.error} />
           </div>
-          <p className="disclaimer">For adults 18 and older. Estimates only, not medical advice. <Link to="/about">About the estimates</Link></p>
+          <p className="disclaimer">For adults 18 and older. Estimates only, not medical advice.</p>
+          <p className="disclaimer-links"><Link to="/about">About the estimates</Link><Link to="/terms">Terms and privacy</Link></p>
         </Sea>
       </main>
     </Wall>
   )
 }
 
+/** Comes last, after the choices and the terms. A wrong code here must not lose any of them. */
 export function SignUp() {
+  const start = useStart()
+  const before = pageBeforeAccount(start)
+  return before ? <Navigate to={before} replace /> : <AccountForm />
+}
+
+function AccountForm() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [invite, setInvite] = useState('')
-  const [adult, setAdult] = useState(false)
   const client = useQueryClient()
   const showCode = useShowRecovery()
   const signUp = useMutation({
-    mutationFn: () => post<UserAndCode>('/auth/signup', { email: email.trim(), password, invite_code: invite.trim(), is_adult: true }),
+    mutationFn: () => post<UserAndCode>('/auth/signup', { email: email.trim(), password, invite_code: invite.trim(), is_adult: true, terms: TERMS }),
     onSuccess: ({ user, recovery_code }) => {
-      showCode(recovery_code, '/setup')
-      signedIn(client, user)
+      editStart({ finished: true })
+      showCode(recovery_code, '/setup') // saves the answers once the code is safe
+      signedIn(client, user, true)
     },
   })
+  const oldPage = signUp.error instanceof ApiError && signUp.error.fields.includes('terms')
   const check = (): Errors => ({
     ...emailError(email),
     ...newPasswordError(password, 'password'),
     ...(invite.trim() ? {} : { invite_code: 'Enter the code you were given.' }),
-    ...(adult ? {} : { is_adult: 'Evexia is only for adults. Tick this box if you are 18 or older.' }),
   })
   return (
     <Outside art={<Figure pose="lunge" size={300} />}>
-      <Title back="/welcome">Sign up</Title>
-      <Form fields={['email', 'password', 'invite_code', 'is_adult']} check={check} onSend={() => signUp.mutate()} error={signUp.error} busy={signUp.isPending} button="Sign up" busyLabel="Making your account">
+      <Title back="/start/terms">Make your account</Title>
+      <Form fields={['email', 'password', 'invite_code']} check={check} onSend={() => signUp.mutate()} error={oldPage ? null : signUp.error} busy={signUp.isPending} button="Make my account" busyLabel="Making your account">
         {(errors) => (
           <>
             <PaintField label="Email" type="email" autoComplete="email" autoCapitalize="none" value={email} error={errors.email} onChange={(e) => setEmail(e.target.value)} />
             <PasswordField help="10 characters or more. A few words together work well." autoComplete="new-password" value={password} error={errors.password} onChange={(e) => setPassword(e.target.value)} />
-            <PaintField label="Invite code" help="Evexia is small, so each new person needs a code from the owner." autoComplete="off" autoCapitalize="characters" spellCheck={false} value={invite} error={errors.invite_code} onChange={(e) => setInvite(e.target.value)} />
-            <div data-invalid={errors.is_adult ? true : undefined}>
-              <PaintChoice type="checkbox" label="I am 18 or older" checked={adult} onChange={(e) => setAdult(e.target.checked)} />
-              {errors.is_adult && <p className="art-error">{errors.is_adult}</p>}
-            </div>
+            <PaintField label="Invite code" help="The code you got from the owner of Evexia." autoComplete="off" autoCapitalize="characters" spellCheck={false} value={invite} error={errors.invite_code} onChange={(e) => setInvite(e.target.value)} />
           </>
         )}
       </Form>
+      {oldPage && (
+        <PaintPanel tone="check" role="alert" className="note">
+          {isApp() ? (
+            <p>The terms have changed. Update the Evexia app to read the new ones, then make your account.</p>
+          ) : (
+            <>
+              <p>The terms have changed since this page was opened. Load the page again to read the new ones. Your choices are kept.</p>
+              <div className="form-buttons"><PaintButton variant="outline" onClick={() => window.location.reload()}>Load the page again</PaintButton></div>
+            </>
+          )}
+        </PaintPanel>
+      )}
       <p>Already have an account? <Link to="/login">Log in</Link></p>
     </Outside>
   )
@@ -134,7 +162,7 @@ export function LogIn() {
         )}
       </Form>
       <p><Link to="/forgot">I forgot my password</Link></p>
-      <p>New here? <Link to="/signup">Sign up</Link></p>
+      <p>New here? <Link to="/start">Get started</Link></p>
     </Outside>
   )
 }

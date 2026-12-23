@@ -1,14 +1,15 @@
 import { memo } from 'react'
-import { C } from './palette'
-import { Fill, Line } from './Paint'
-import { dab } from './paths'
 import { STATE_WORDS, type DayState } from './friezeLayout'
+import { CameraArt, Carnation } from './motifs'
+import { CrossStitch, Line } from './Paint'
+import { PALE, T } from './palette'
+import { chart, dotted, LOOSE } from './stitch'
 
 export interface DayMarkProps {
   state: DayState
-  /** Only for rest days: a day that has not come yet is an outline. */
+  /** Only for rest days: a day that has not come yet is not stitched. */
   future?: boolean
-  /** Changes the wobble, so marks next to each other differ. The day number works well. */
+  /** Changes the colour of the bird, so marks next to each other differ. The day number works well. */
   seed?: number
   width?: number
   /** Text for screen readers. The default is the state. Use null when the text is already there. */
@@ -16,44 +17,46 @@ export interface DayMarkProps {
   className?: string
 }
 
-const TWIG = 'q0,-6 6,-6q0,5 -6,6Z'
+const BIRD = ['.....##..', '#....###o', '##..####.', '.######..', '..#####..', '...o.o...']
+const FLOWER = ['..r.r..', '.rrorr.', '..rrr..', '...g...', '.g.g.g.', '..ggg..']
+/** Only the outside of the bird, for a day that follows the usual plan. */
+const TRACE = ['.....##..', '#....#.#o', '##..#..#.', '.#....#..', '..#####..', '...o.o...']
+const BIRDS = [T.blue, T.red, T.green]
+const S = 2.6
+const X = 3.3
+const FX = 6
 
+/** done: a stitched bird. today: half a bird. missed: holes and a loose thread. rest: a flower. Coming days are printed dots. */
 export const DayMark = memo(function DayMark({ state, future, seed = 3, width = 30, label = STATE_WORDS[state], className }: DayMarkProps) {
-  const shape = dab(1, 1, 28, 8, 2, seed, 7)
-  const leaves = `M11,7${TWIG}M16,6q5,4 9,1q-4,-4 -9,-1Z`
+  const bird = chart(BIRD, S, X, 0, state === 'today' ? 'left' : state === 'missed' ? 'few' : 'all')
+  const flower = chart(FLOWER, S, FX, 0)
   return (
-    <svg className={className} width={width} height={width / 3} viewBox="0 0 30 10" style={{ display: 'block', marginInline: 'auto' }} {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })}>
-      {state === 'done' && (
+    <svg className={className} width={width} height={(width * 16) / 30} viewBox="0 0 30 16" style={{ display: 'block', marginInline: 'auto' }} {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })}>
+      {(state === 'done' || state === 'today') && (
         <>
-          <Fill d={shape} fill={C.sea} />
-          <Line d="M6,4H21" stroke={C.seaL} strokeWidth={1.4} />
+          <CrossStitch crosses={bird['#']} colour={state === 'today' ? T.red : BIRDS[seed % 3]} cell={S} />
+          <CrossStitch crosses={bird.o} colour={T.gold} cell={S} />
         </>
       )}
       {state === 'missed' && (
         <>
-          <Fill d={shape} fill="#A9BFC2" />
-          <Fill d="M7,2l5,2l-2,4l-4,-2ZM17,4l5,-1l1,4l-5,1Z" fill={C.plaster} />
-          <Line d={shape} stroke="#6F8A90" strokeWidth={0.8} />
-        </>
-      )}
-      {state === 'today' && (
-        <>
-          <Fill d={shape} fill={C.plasterHi} />
-          <Fill d="M3,1.6H17l-3,2l4,2l-3,3H4C1,8 1,3 3,1.6Z" fill={C.sea} />
-          <Line d={shape} stroke={C.sin} strokeWidth={1.2} />
+          <Line d={bird['#'].dots + bird.o.dots} stroke="#8A7550" strokeWidth={1.1} />
+          <Line d={bird['#'].under + bird['#'].over} stroke={PALE[0]} strokeWidth={0.9} />
+          <Line d={`M17 10${LOOSE}`} stroke="#7A6440" strokeWidth={1.2} />
         </>
       )}
       {state === 'rest' &&
         (future ? (
-          <Line d={`M6,7Q15,7 24,3${leaves}`} stroke={C.leaf} strokeWidth={1} />
+          <Line d={dotted(FLOWER, S, FX, 0)} stroke={T.red[1]} strokeWidth={1.3} />
         ) : (
           <>
-            <Line d="M6,7Q15,7 24,3" stroke={C.leaf} strokeWidth={1.5} />
-            <Fill d={leaves} fill={C.leaf} />
+            <CrossStitch crosses={flower.r} colour={T.red} cell={S} />
+            <CrossStitch crosses={flower.o} colour={T.gold} cell={S} />
+            <CrossStitch crosses={flower.g} colour={T.green} cell={S} />
           </>
         ))}
-      {state === 'upcoming' && <Line d={shape} stroke={C.sin} strokeWidth={1.2} />}
-      {state === 'expected' && <Line d={shape} stroke={C.sin} strokeWidth={1.1} strokeDasharray="3 2.6" />}
+      {state === 'upcoming' && <Line d={dotted(BIRD, S, X, 0)} stroke="#4D5E85" strokeWidth={1.3} />}
+      {state === 'expected' && <Line d={dotted(TRACE, S, X, 0)} stroke="#6F7C96" strokeWidth={1.1} />}
     </svg>
   )
 })
@@ -64,20 +67,20 @@ export interface CameraDrawingProps {
   className?: string
 }
 
-const SPIRAL = 'M28,29c1.4,-2 4.2,-.6 3.8,1.8c-.5,3.6 -5.4,4.2 -7.4,1.2c-2.4,-4 .6,-8.6 5,-8.6c3.6,0 6,2.2 6.8,5'
-
-/** Camera with a running-spiral lens. */
+/** Stitched camera with a gold ring around the lens. */
 export const CameraDrawing = memo(function CameraDrawing({ size = 56, label, className }: CameraDrawingProps) {
   return (
     <svg className={className} width={size} height={(size * 50) / 56} viewBox="0 0 56 50" style={{ display: 'block', flex: 'none' }} {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })}>
-      <Fill
-        d="M6,13C11,11.6 15,12.2 17.4,11.6C19,9 19.6,6 21.4,4.6C26,3.6 31,3.6 35,4.7C36.8,6 37.4,9.4 39,11.6C43,12.2 47,11.8 50.4,13C53.4,14.6 53,19 53.2,29C53,39 53.4,43.4 50.6,45.4C42,47.2 14,47 5.6,45.6C2.6,43.6 3,38 2.9,29C3,20 2.6,15 6,13Z"
-        fill={C.ink}
-      />
-      <circle cx={28} cy={29} r={13} fill={C.plasterHi} />
-      <circle cx={28} cy={29} r={10.5} fill={C.sea} />
-      <Line d={SPIRAL} stroke={C.plasterHi} strokeWidth={2} />
-      <Fill d="M44,17.5l4.6,.4l-.4,3l-4.4,-.4Z" fill={C.ochre} />
+      <CameraArt />
+    </svg>
+  )
+})
+
+/** A stitched carnation, only for decoration. */
+export const Flower = memo(function Flower({ height = 46, className }: { height?: number; className?: string }) {
+  return (
+    <svg className={className} width={(height * 32) / 46} height={height} viewBox="-16 -15 32 46" aria-hidden="true">
+      <Carnation />
     </svg>
   )
 })
@@ -92,36 +95,26 @@ export interface NavIconProps {
   className?: string
 }
 
-/** Line drawings in the current text colour. */
+/** Cross stitch charts: sun over the sea, days of a month, a climbing twig, an island star. */
+const ICONS: Record<NavIconName, readonly string[]> = {
+  today: ['....#....', '#...#...#', '.#.....#.', '...###...', '..#####..', '..#####..', '.........', '#########'],
+  calendar: ['##.##.##', '##.##.##', '........', '##.##.##', '##.##.##', '........', '##.##...', '##.##...'],
+  progress: ['......##', '.....###', '.##..#..', '.###.#..', '...##...', '...#.##.', '..#..##.', '.#......', '#.......'],
+  settings: ['...#.#...', '..##.##..', '.###.###.', '##.###.##', '...#.#...', '##.###.##', '.###.###.', '..##.##..', '...#.#...'],
+  back: ['...##', '..##.', '.##..', '##...', '.##..', '..##.', '...##'],
+  close: ['#.....#', '##...##', '.##.##.', '..###..', '.##.##.', '##...##', '#.....#'],
+  add: ['..##..', '..##..', '######', '######', '..##..', '..##..'],
+  search: ['..###...', '.#...#..', '#.....#.', '#.....#.', '#.....#.', '.#...#..', '..###.#.', '.......#'],
+}
+
+/** Cross stitch in the current text colour. */
 export const NavIcon = memo(function NavIcon({ name, size = 32, label, className }: NavIconProps) {
-  const line = { stroke: 'currentColor', strokeWidth: 2.2 }
-  const ink = 'currentColor'
+  const rows = ICONS[name]
+  const cell = Math.min(3.3, 29 / rows.length)
+  const c = chart(rows, cell, 16 - (rows[0].length * cell) / 2, 16 - (rows.length * cell) / 2)['#']
   return (
     <svg className={className} width={size} height={size} viewBox="0 0 32 32" style={{ display: 'block', flex: 'none' }} {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })}>
-      {name === 'today' && <Line d="M3,20H29M8,20A8,8 0 0 1 24,20M16,8V4M7,11L4.5,8.5M25,11L27.5,8.5M7,25H25" {...line} />}
-      {name === 'calendar' && (
-        <>
-          <Line d="M3,7H29M3,25H29" {...line} />
-          <Fill d="M5,11h5.4v10H5Z" fill={ink} />
-          <Line d="M14,12h4.6v8H14ZM23,12h4.6v8H23Z" stroke={ink} strokeWidth={1.8} />
-        </>
-      )}
-      {name === 'progress' && (
-        <>
-          <Line d="M8,28C10,20 13,12 24,5" {...line} />
-          <Fill d="M11,20C4,20 2,15 3,11C8,11 12,14 11,20ZM14,15.5C20,20 26,18 29,14C24,10 17,10 14,15.5Z" fill={ink} />
-        </>
-      )}
-      {name === 'settings' && (
-        <>
-          <Line d="M9,27V17M16,27V11M23,27V19" {...line} />
-          <Fill d="M6.5,17C5.5,12 7.5,9 9,5.5C10.6,9 12.6,12 11.5,17ZM13.6,11C12.8,8 14.6,5.5 16,3C17.5,5.5 19.2,8 18.4,11ZM20.5,19C19.5,14 21.6,11 23,8C24.6,11 26.5,14 25.5,19Z" fill={ink} />
-        </>
-      )}
-      {name === 'back' && <Line d="M20,7C16,10.5 13,13.5 11,16C13.6,18.5 16.6,21.5 20.2,24.5" stroke={ink} strokeWidth={2.6} />}
-      {name === 'close' && <Line d="M8,8.5C13,12.5 19,19 24,24M24,8C19,13 13,18.5 8,24.5" stroke={ink} strokeWidth={2.6} />}
-      {name === 'add' && <Line d="M16,6C16.3,12 15.8,20 16,26M6,16C12,15.7 20,16.3 26,16" stroke={ink} strokeWidth={2.6} />}
-      {name === 'search' && <Line d="M13.5,5C19,5 22,9 22,13.5C22,18.5 18,22 13.3,22C8,22 5,18 5,13.5C5,8.5 9,5 13.5,5ZM20,20C22.5,22 25,24.5 27,27" {...line} />}
+      <Line d={c.under + c.over} stroke="currentColor" strokeWidth={cell * 0.4} />
     </svg>
   )
 })

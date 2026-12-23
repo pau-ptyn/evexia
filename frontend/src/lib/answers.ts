@@ -76,10 +76,12 @@ const between = (text: string, low: number, high: number) => {
   return n !== null && n >= low && n <= high
 }
 
+export const isUnder18 = (birth: string) => /^\d{4}-\d\d-\d\d$/.test(birth) && birth >= '1900' && birth <= today() && age(birth) < 18
+
 export function personErrors(d: BodyDraft): Errors {
   const errors: Errors = {}
   if (!/^\d{4}-\d\d-\d\d$/.test(d.birth_date) || d.birth_date < '1900' || d.birth_date > today()) errors.birth_date = 'Enter your date of birth.'
-  else if (age(d.birth_date) < 18) errors.birth_date = 'Evexia is only for adults 18 and older.'
+  else if (isUnder18(d.birth_date)) errors.birth_date = 'Evexia is only for adults 18 and older.'
   if (!d.sex) errors.sex = 'Choose one.'
   return errors
 }
@@ -118,12 +120,14 @@ export function bodyAnswers(d: BodyDraft): Body {
 
 export type ExerciseAnswers = Pick<Profile, 'place' | 'days_per_week' | 'level'>
 export type ExerciseDraft = { place: Profile['place'] | ''; days_per_week: number; level: Profile['level'] | '' }
-export const NO_EXERCISE: ExerciseDraft = { place: '', days_per_week: 3, level: '' }
+/** 0 days means not answered yet. */
+export const NO_EXERCISE: ExerciseDraft = { place: '', days_per_week: 0, level: '' }
 export const EXERCISE_FIELDS = Object.keys(NO_EXERCISE)
 
 export function exerciseErrors(d: ExerciseDraft): Errors {
   const errors: Errors = {}
   if (!d.place) errors.place = 'Choose where you exercise.'
+  if (!d.days_per_week) errors.days_per_week = 'Choose the number of days.'
   if (!d.level) errors.level = 'Choose one.'
   return errors
 }

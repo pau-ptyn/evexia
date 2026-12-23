@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useDays, useMonth, useProfile } from '../api/queries'
 import type { Day } from '../api/types'
-import { DayMark, Frieze, NavIcon, PaintPanel, PaintPatch, Sea } from '../art'
+import { DayMark, Flower, Frieze, NavIcon, PaintPanel, PaintPatch, Sea, STATE_WORDS } from '../art'
 import { NotReady } from '../components/Problem'
 import { SettingsLink } from '../components/Shell'
 import { Title } from '../components/Title'
@@ -29,7 +29,7 @@ export function Calendar() {
       <div className="page">
         <Title tools={<SettingsLink />}>Calendar</Title>
         <PaintPanel className="note inset">
-          <p>An exercise plan is not available with your health answers.</p>
+          <p>There is no exercise plan for you right now.</p>
           {profile.data.message && <p>{profile.data.message}</p>}
         </PaintPanel>
       </div>
@@ -54,12 +54,13 @@ export function Calendar() {
           </div>
           {days.data ? <MonthGrid days={days.data} now={now} chosen={chosen} onChoose={choose} /> : days.error ? <p role="alert">This month did not load. {days.error.message}</p> : <p role="status" className="month-wait soft">Loading this month</p>}
           <ul className="marks" aria-label="What the marks mean">
-            {([['done', 'Done'], ['missed', 'Missed'], ['rest', 'Rest'], ['upcoming', 'Planned'], ['expected', 'Usual plan']] as const).map(([state, word]) => (
-              <li key={state}><DayMark state={state} label={null} />{word}</li>
+            {(['done', 'missed', 'rest', 'upcoming', 'expected'] as const).map((state) => (
+              <li key={state}><DayMark state={state} label={null} />{STATE_WORDS[state]}</li>
             ))}
           </ul>
         </section>
-        <Sea className="page-sea day-sea">
+        <Sea cloth="linen" className="page-sea day-sea">
+          <Flower className="day-flower" />
           <Workout key={chosen} day={day} week={shown} dated />
         </Sea>
       </div>

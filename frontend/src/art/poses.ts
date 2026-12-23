@@ -1,4 +1,5 @@
-import { cached, capsule, joint, round, type Point } from './paths'
+import { angle, bone, cached, curve, ellipse, joint, line, mix, place, type Point } from './paths'
+import { lay, type Laid } from './stitch'
 
 export const POSES = ['push', 'press', 'pull', 'squat', 'hinge', 'lunge', 'core', 'walk', 'stretch', 'rest'] as const
 export type Pose = (typeof POSES)[number]
@@ -17,6 +18,8 @@ interface Joints {
   nearHand: Hand
   farHand: Hand
   hair: Hair
+  /** Stone weights of a long jumper. */
+  stones?: readonly Point[]
   /** Something to lean on. */
   block?: string
   band?: string
@@ -24,9 +27,11 @@ interface Joints {
 }
 
 /** Narrow versions keep long poses readable in a small day of the week. */
-export type PoseShape = Pose | 'pushNarrow' | 'coreNarrow' | 'restLean'
+export type PoseShape = Pose | 'jump' | 'pushNarrow' | 'coreNarrow' | 'restLean'
 
 const JOINTS: Record<PoseShape, Joints> = {
+  // The long jumper of the logo, for the loading screen.
+  jump: { hip: [-20, 74], shoulder: [-13, 47], head: [-3, 33], turn: 10, nearFoot: [[-1, 95], [9, 98]], farFoot: [[6, 94], [16, 97]], nearHand: [[14, 43], 1], farHand: [[20, 38], 1], hair: 'short', stones: [[19, 43], [26, 37]] },
   push: { hip: [-4, 76], shoulder: [23, 68], head: [37, 62], turn: 14, nearFoot: [[-46, 90], [-43, 98]], farFoot: [[-42, 90], [-38, 98]], nearHand: [[25, 96.5]], farHand: [[31, 96], -1], hair: 'short' },
   pushNarrow: { hip: [-4, 57], shoulder: [9, 32], head: [16, 18], turn: 16, nearFoot: [[-22, 94], [-14, 98]], farFoot: [[-18, 93], [-10, 97]], nearHand: [[25, 54], 1], farHand: [[30, 54], 1], hair: 'short', block: 'M20,57.5C25,56.5 31,57 36,57.5C36.8,70 35.5,85 36.3,99H20.3C19.5,85 20.8,70 20,57.5Z' },
   press: { hip: [0, 54], shoulder: [0, 26], head: [2, 11], turn: -6, nearFoot: [[-6, 95], [3, 98]], farFoot: [[7, 95], [16, 97]], nearHand: [[-11, 0], 1], farHand: [[17, 0], -1], hair: 'short', weights: [[-11, -2], [17, -2]] },
@@ -42,86 +47,114 @@ const JOINTS: Record<PoseShape, Joints> = {
   restLean: { hip: [-3, 92], shoulder: [-13, 66], head: [-13, 50], turn: -12, nearFoot: [[24, 96], [29, 90]], farFoot: [[18, 96], [27, 97]], nearHand: [[-22, 92]], farHand: [[-19, 92]], hair: 'short' },
 }
 
-export const HEAD = {
-  face: 'M-5.6,-2C-5.6,-7 -1,-8.4 2.4,-7.2C5,-6.2 5.4,-3.6 5.5,-2L7.6,1.4L5.9,2.2C6.1,4 5.7,6.2 3.6,6.8C.8,7.6 -3,6.6 -4.6,3Z',
-  hair: 'M5.4,-3.6C3.2,-4.2 1.4,-3.4 .6,-1.2C.2,.4 -.4,2 -1.8,3C-3,5.4 -6.2,5 -7,2.4C-8.4,-2.4 -6.6,-8.6 -1,-9.4C3,-10 6,-7.6 5.4,-3.6Z',
-  bun: 'M-6.2,-5.4C-7,-9.4 -11.6,-9.8 -12.4,-6.6C-13,-3.6 -9.6,-1.2 -6.6,-2.6Z',
-  shine: 'M-5,-6.4C-2,-7.6 1,-7 3,-5.6',
+/** Outlines of the body around its bones. */
+const FORM = {
+  thigh: [[-0.1, 4, 5.5], [0.06, 7, 8], [0.3, 7.9, 7.2], [0.62, 6.2, 5], [0.86, 4.7, 3.9], [1.02, 4.4, 3.6], [1.12, 2.2, 2]],
+  shin: [[-0.1, 2.6, 1.8], [0.02, 4.4, 3.5], [0.16, 3.9, 5.2], [0.34, 3.5, 6], [0.56, 2.9, 4.2], [0.8, 2, 2.2], [1, 2, 2.1], [1.06, 1.5, 1.6]],
+  upper: [[-0.14, 3, 3], [0.04, 5.4, 5.4], [0.3, 5.6, 5.4], [0.62, 4.8, 4.2], [0.9, 3.7, 3.7], [1.06, 2.4, 2.8]],
+  fore: [[-0.1, 1.8, 2.2], [0.05, 3, 3.3], [0.26, 3.9, 3.3], [0.6, 2.8, 2.4], [0.95, 1.9, 1.9], [1.05, 1.5, 1.5]],
+  torso: [[-0.1, 2.4, 3], [0.02, 6, 7.5], [0.14, 9.5, 9.6], [0.32, 10.6, 9.4], [0.55, 8, 7.4], [0.74, 7, 6.8], [0.9, 7.4, 8], [1.03, 6.4, 7.6], [1.12, 3, 4]],
+  neck: [[-0.1, 4, 4], [0.5, 3.7, 3.7], [1.1, 3.3, 3.3]],
+} as const
+const FOOT: Point[] = [[-2.4, -2.6], [-4, 0.4], [-4.2, 2.6], [-2.6, 4], [3, 3.2], [8, 4.2], [12.6, 4.3], [14, 3], [12, 1.6], [7, -0.6], [2.6, -3]]
+const HAND: Point[] = [[-1.6, -1.7], [2, -2.4], [4, -3.6], [5.2, -3], [4.4, -1.6], [8.4, -1], [9.4, 0.2], [8, 1.6], [3.4, 2.3], [-1.4, 1.7]]
+const FIST: Point[] = [[-1.6, -1.8], [1.4, -3], [4.4, -2.8], [5.6, -0.6], [5, 2], [2, 3], [-1.4, 1.8]]
+const FACE: Point[] = [[-1, 7], [-5, 5], [-7.6, 1], [-8, -3.4], [-5.6, -7.4], [-1, -9], [3, -8.2], [5.4, -5.8], [6.3, -3], [7.4, -0.6], [9.1, 1.6], [8.7, 2.4], [7, 2.6], [7.6, 3.6], [6.8, 4.2], [7.4, 5], [6.6, 5.8], [6.6, 7.4], [5, 8.6], [2.4, 8.2]]
+const HAIR: Point[] = [[5.4, -5.8], [3, -8.4], [-1, -9.4], [-5.8, -7.8], [-8.6, -3.4], [-8.4, 1.4], [-8, 5], [-5, 6.4], [-3.4, 3.6], [-2.4, 0.4], [0.4, -0.8], [1, -3.6], [3.4, -4.4]]
+const BUN: Point[] = [[-7, -5.6], [-9.6, -9.6], [-14, -8.8], [-15, -4.8], [-12, -2], [-8, -2.4]]
+const HEADBAND: Point[] = [[-9, 0.4], [-8.4, -2.2], [-3.2, -9], [5.6, -8.6], [6, -5.6], [-2.4, -6], [-6.6, -0.4]]
+const WEIGHT: Point[] = [[-7.5, -4.6], [-3.6, -4.6], [-3.6, -1.7], [3.6, -1.7], [3.6, -4.6], [7.5, -4.6], [7.5, 4.6], [3.6, 4.6], [3.6, 1.7], [-3.6, 1.7], [-3.6, 4.6], [-7.5, 4.6]]
+const STONE: Point[] = [[-7, 1], [-7.5, -4], [-3, -6.4], [1.5, -4.4], [6, -6], [9.5, -3], [9, 2], [4, 4.6], [0, 3], [-4, 4.4]]
+
+/** What a part of the drawing is made of. The dress of the person gives the colour. */
+export type Cloth = 'shoe' | 'sock' | 'hose' | 'vest' | 'sleeve' | 'sash' | 'headband' | 'skin' | 'hair' | 'block' | 'iron' | 'stone'
+export interface Part extends Laid {
+  cloth: Cloth
 }
 
-const mix = (a: Point, b: Point, t: number): Point => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]
+const LEG = [22, 21] as const
+const ARM = [14.5, 14] as const
 
-/** Short line across a limb or the body, centred on c. */
-function across(c: Point, from: Point, to: Point, half: number) {
-  const dx = to[0] - from[0]
-  const dy = to[1] - from[1]
-  const n = Math.hypot(dx, dy)
-  const q: Point = [(-dy / n) * half, (dx / n) * half]
-  return `M${round(c[0] + q[0])},${round(c[1] + q[1])}L${round(c[0] - q[0])},${round(c[1] - q[1])}`
-}
-
-function leg(hip: Point, foot: Foot) {
-  const knee = joint(hip, foot[0], 22, 21, foot[2] ?? -1)
-  return {
-    knee,
-    skin: capsule(hip, 5.6, knee, 3.9) + capsule(knee, 4.1, foot[0], 2.3) + capsule(foot[0], 2.5, foot[1], 1.5),
-    shorts: capsule(hip, 6.5, mix(hip, knee, 0.6), 5.6),
-  }
-}
-
-function arm(shoulder: Point, hand: Hand) {
-  const elbow = joint(shoulder, hand[0], 14.5, 14, hand[1] ?? 1)
-  return { elbow, skin: capsule(shoulder, 3.7, elbow, 2.8) + capsule(elbow, 2.9, hand[0], 2.1) }
-}
-
-/** All path data for one pose. Feet stand near y = 98. */
-export const poseShape = cached((name: PoseShape) => {
+const build = (name: PoseShape) => {
   const p = JOINTS[name]
-  const { hip, shoulder, head } = p
-  const near = leg(hip, p.nearFoot)
-  const far = leg([hip[0] + 1, hip[1]], p.farFoot)
-  const nearArm = arm(shoulder, p.nearHand)
-  const farArm = arm([shoulder[0] + 1.5, shoulder[1]], p.farHand)
-  const chest = mix(shoulder, hip, 0.22)
-  const stripe = (t: number) => across(mix(hip, shoulder, t + 0.12), hip, shoulder, 5.7 + t * 2)
-
-  const reach: [Point, number][] = [
-    [hip, 6.5], [head, 9.5], [near.knee, 4.1], [far.knee, 4.1], [nearArm.elbow, 3], [farArm.elbow, 3],
-    [p.nearFoot[1], 1.5], [p.farFoot[1], 1.5], [p.nearFoot[0], 2.5], [p.farFoot[0], 2.5], [p.nearHand[0], 2.5], [p.farHand[0], 2.5],
-    ...(p.weights ?? []).map((w): [Point, number] => [w, 6]),
-  ]
-  return {
-    head,
-    turn: p.turn ?? 0,
-    hair: p.hair,
-    shoulder,
-    farSkin: farArm.skin + far.skin,
-    farShorts: far.shorts,
-    nearLeg: near.skin,
-    nearShorts: near.shorts,
-    nearArm: nearArm.skin,
-    neck: capsule(shoulder, 3.2, head, 2.8),
-    torso: capsule(chest, 7.6, hip, 5.9) + capsule(shoulder, 5.2, chest, 7.6),
-    hem: across(mix(hip, near.knee, 0.72), hip, near.knee, 5.2),
-    belt: stripe(0.05),
-    stripes: stripe(0.45) + stripe(0.62),
-    block: p.block,
-    band: p.band,
-    weights: p.weights ?? [],
-    box: {
-      left: Math.min(...reach.map(([q, r]) => q[0] - r)),
-      right: Math.max(p.block ? 37 : 0, ...reach.map(([q, r]) => q[0] + r)),
-      top: Math.min(...reach.map(([q, r]) => q[1] - r)),
-      bottom: 99.5,
-    },
+  const { hip, shoulder, head, turn = 0 } = p
+  const length = Math.hypot(hip[0] - shoulder[0], hip[1] - shoulder[1])
+  const top = mix(shoulder, hip, -5 / length)
+  const spine = angle(top, hip)
+  /** Point at a share of the spine, k to the front. */
+  const on = (t: number, k: number): Point => {
+    const q = mix(top, hip, t)
+    const l = length + 5
+    return [q[0] + ((hip[1] - top[1]) / l) * k, q[1] - ((hip[0] - top[0]) / l) * k]
   }
-})
+  const onHead = (points: readonly Point[]) => place(points, head[0], head[1], 1, turn)
+  const parts: [Cloth, Point[], number][] = []
+
+  const leg = ([ankle, toe, side = -1]: Foot, from: Point) => {
+    const knee = joint(from, ankle, LEG[0], LEG[1], side)
+    parts.push(
+      ['shoe', place(curve(FOOT, true, 3), ankle[0], ankle[1], 0.82, angle(ankle, toe) - 17), 90],
+      ['sock', bone(knee, ankle, FORM.shin, 0.95), angle(knee, ankle) + 90],
+      ['hose', bone(from, knee, FORM.thigh, 1.04), angle(from, knee) + 90],
+    )
+  }
+  const holding = Boolean(p.band || p.weights || p.stones)
+  const arm = ([wrist, side = 1]: Hand, from: Point) => {
+    const elbow = joint(from, wrist, ARM[0], ARM[1], side)
+    const along = angle(elbow, wrist)
+    const flat = wrist[1] > 88
+    parts.push(
+      ['skin', place(curve(holding ? FIST : HAND, true, 3), wrist[0], wrist[1], 0.95, flat ? (Math.cos((along * Math.PI) / 180) < -0.3 ? 172 : 8) : along), along],
+      ['skin', bone(elbow, wrist, FORM.fore, 0.98), along + 90],
+      ['sleeve', bone(from, elbow, FORM.upper, 1.02), angle(from, elbow) + 90],
+    )
+  }
+
+  leg(p.farFoot, [hip[0] + 2, hip[1]])
+  arm(p.farHand, [shoulder[0] + 2, shoulder[1]])
+  if (p.stones) parts.push(['stone', place(curve(STONE, true, 3), p.stones[1][0], p.stones[1][1]), 10])
+  const neckEnd = onHead([[-2, 4.6]])[0]
+  parts.push(['skin', bone(mix(top, hip, 0.1), neckEnd, FORM.neck), spine + 90], ['vest', bone(top, hip, FORM.torso), spine + 90])
+  leg(p.nearFoot, hip)
+  parts.push(['sash', curve([on(0.74, 9.4), on(0.74, 0), on(0.74, -9.4), on(0.96, -10), on(0.98, 0), on(0.96, 10)], true, 3), spine])
+  if (p.block) parts.unshift(['block', curve([[20, 57.5], [28, 56.8], [36, 57.5], [36.5, 78], [36.3, 99], [28, 98.4], [20.3, 99], [19.8, 78]], true, 3), 0])
+  const bun = parts.length
+  parts.push(['hair', onHead(curve(BUN, true, 3)), 40], ['skin', onHead(curve(FACE, true, 2)), 0], ['hair', onHead(curve(HAIR, true, 2)), 60], ['headband', onHead(HEADBAND), 80])
+  if (p.stones) parts.push(['stone', place(curve(STONE, true, 3), p.stones[0][0], p.stones[0][1]), 10])
+  arm(p.nearHand, shoulder)
+  for (const w of p.weights ?? []) parts.push(['iron', place(WEIGHT, w[0], w[1]), 90])
+
+  const all = parts.filter((_, i) => i !== bun || p.hair === 'bun').flatMap(([, points]) => points)
+  const xs = all.map((q) => q[0])
+  const ys = all.map((q) => q[1])
+  return {
+    parts, bun, head, hair: p.hair, band: p.band,
+    chest: on(0.38, 0.5),
+    eye: onHead(ellipse(4.3, -1.3, 1.1, 1.1, 8)),
+    /** Where loose threads hang on a day that was missed. */
+    loose: [on(0.4, 0), mix(p.nearFoot[0], hip, 0.45)] as const,
+    box: { left: Math.min(...xs), right: Math.max(...xs), top: Math.min(...ys), bottom: Math.max(...ys) },
+  }
+}
+const built = cached(build)
+
+/** Shape and size of one pose. Feet stand near y = 98. */
+export const poseShape = (name: PoseShape) => built(name)
+
+/** The pose with its threads. gap is the distance between threads, so a small person does not get too many. */
+export const stitchedPose = cached((name: PoseShape, gap: number): Part[] =>
+  poseShape(name).parts.map(([cloth, points, degrees], i) => ({ cloth, ...lay(points, degrees, gap, 13, i + 3) })),
+)
+
+export const eyeShape = (name: PoseShape) => line(poseShape(name).eye)
 
 /** Where half a person is painted: the middle, or just past the face of someone upright, so the face stays clear. */
 export function halfWay(name: PoseShape) {
   const { box, head } = poseShape(name)
   const middle = (box.left + box.right) / 2
-  return box.bottom - box.top > box.right - box.left ? Math.max(middle, head[0] + 9) : middle
+  // A standing person keeps the whole face, but never so much that today looks finished.
+  const face = head[0] + 9
+  const upright = box.bottom - box.top > box.right - box.left
+  return upright && face > middle && face < box.left + (box.right - box.left) * 0.72 ? face : middle
 }
 
-export type PoseGeometry = ReturnType<typeof poseShape>

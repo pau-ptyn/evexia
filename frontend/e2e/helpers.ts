@@ -10,18 +10,40 @@ export const backend = (...args: string[]) => execFileSync(PYTHON, ['e2e/backend
 
 export const answer = (page: Page, question: string | RegExp, choice: string) => page.getByRole('group', { name: question }).getByLabel(choice, { exact: true }).check({ force: true })
 
-export async function signUp(page: Page, onCode?: () => Promise<void>) {
+export const next = (page: Page, name = 'Next') => page.getByRole('button', { name, exact: true }).click()
+export const step = (page: Page, name: string) => expect(page.getByRole('heading', { level: 1, name })).toBeVisible()
+
+export async function getStarted(page: Page) {
   await page.clock.install({ time: NOW })
-  const email = `e2e-${Date.now()}-${Math.floor(performance.now())}@example.com`
   await page.goto('/')
-  await page.getByRole('button', { name: 'Sign up' }).click()
+  await next(page, 'Get started')
+}
+
+export async function agree(page: Page) {
+  await step(page, 'Terms and privacy')
+  await page.getByLabel('I am 18 or older').check({ force: true })
+  await page.getByLabel('I agree to the terms and the privacy notice').check({ force: true })
+  await next(page, 'Continue')
+}
+
+export async function account(page: Page, invite = backend('invite')) {
+  await step(page, 'Make your account')
+  const email = `e2e-${Date.now()}-${Math.floor(performance.now())}@example.com`
   await page.getByLabel('Email').fill(email)
   await page.getByLabel('Password', { exact: true }).fill(PASSWORD)
-  await page.getByLabel('Invite code').fill(backend('invite'))
-  await page.getByLabel('I am 18 or older').check({ force: true })
-  await page.getByRole('button', { name: 'Sign up' }).click()
-  await onCode?.()
+  await page.getByLabel('Invite code').fill(invite)
+  await next(page, 'Make my account')
+  return email
+}
+
+/** The whole start, from the first page to the finished plan. */
+export async function begin(page: Page, goal: 'gain' | 'lose') {
+  await getStarted(page)
+  await choose(page, goal)
+  await agree(page)
+  const email = await account(page)
   await saveCode(page)
+  await step(page, 'Your plan')
   return email
 }
 
@@ -35,23 +57,39 @@ export async function saveCode(page: Page) {
 }
 
 export async function healthy(page: Page, yes?: RegExp) {
+  await step(page, 'Your health')
   for (const q of [/pregnant/, /eating disorder/, /kidney/, /Does any/]) await answer(page, q, String(q) === String(yes) ? 'Yes' : 'No')
-  await page.getByRole('button', { name: 'Next' }).click()
+  await next(page)
 }
 
-export async function setUp(page: Page, goal: 'gain' | 'lose') {
-  await healthy(page)
+export async function goalStep(page: Page, goal: 'gain' | 'lose') {
+  await step(page, 'Your goal')
   await answer(page, 'What is your goal?', goal === 'gain' ? 'Gain weight' : 'Lose weight')
+  await next(page)
+}
+
+export async function bodyStep(page: Page, goal: 'gain' | 'lose') {
+  await step(page, 'Your body and goal')
   await page.getByLabel('Weight now').fill(goal === 'gain' ? '58' : '82')
   await page.getByLabel('Goal weight').fill(goal === 'gain' ? '64' : '74')
   await page.getByLabel('Height').fill('170')
   await page.getByLabel('Date of birth').fill('1998-01-01')
   await answer(page, 'Sex', goal === 'gain' ? 'Male' : 'Female')
   await answer(page, /How active/, 'Light')
-  await page.getByRole('button', { name: 'Next' }).click()
-  await answer(page, /Where do you/, 'At home, no equipment')
+  await next(page)
+}
+
+export async function exerciseStep(page: Page, place = 'At home, no equipment', button = 'Next') {
+  await step(page, 'Your exercise')
+  await answer(page, /Where do you/, place)
   await page.getByLabel('Days a week').selectOption('6')
   await answer(page, /How used/, 'Beginner')
-  await page.getByRole('button', { name: 'Finish' }).click()
-  await expect(page.getByRole('heading', { name: 'Your daily target' })).toBeVisible()
+  await next(page, button)
+}
+
+export async function choose(page: Page, goal: 'gain' | 'lose') {
+  await goalStep(page, goal)
+  await healthy(page)
+  await bodyStep(page, goal)
+  await exerciseStep(page)
 }

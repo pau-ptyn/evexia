@@ -1,31 +1,25 @@
-import { C } from './palette'
 import { useSize, useSurface, useSvgId } from './hooks'
 import { aroundScale, fillShare, formatAmount, middleOf, type Amount } from './meterMaths'
-import { Fill, Line } from './Paint'
-import { cached, curl, round } from './paths'
+import { CrossStitch, Line, Needle, Satin } from './Paint'
+import { C, PALE, T, type Thread } from './palette'
+import { cached, clamp, curve, line, patchShape, round, type Point } from './paths'
+import { chart, dotted, lay } from './stitch'
 
-const chain = cached((kind: 'wave' | 'leaf', w: number, h: number) => {
-  const n = Math.max(6, Math.round(w / (kind === 'wave' ? 23.3 : 20.6)))
-  const u = w / n
-  let d = ''
-  for (let i = 0; i < n; i++) {
-    const x = i * u
-    d +=
-      kind === 'wave'
-        ? curl(x, 2, u, h - 5)
-        : `M${round(x + 1)},${h / 2}C${round(x + u * 0.25)},0 ${round(x + u * 0.7)},1 ${round(x + u - 1)},${h / 2}C${round(x + u * 0.7)},${h - 1} ${round(x + u * 0.25)},${h} ${round(x + 1)},${h / 2}Z`
-  }
-  return d
-})
-
-/** Upright painted patch behind the aim. */
-const zoneShape = (x: number, w: number, h: number) =>
-  `M${round(x + 3)},-4.6Q${round(x + w / 2)},-5.6 ${round(x + w - 3)},-4.4Q${round(x + w)},-4 ${round(x + w - 0.4)},-1Q${round(x + w + 0.9)},${h / 2} ${round(x + w - 0.2)},${h + 1.6}Q${round(x + w)},${h + 4.4} ${round(x + w - 3)},${h + 4.4}Q${round(x + w / 2)},${h + 5.4} ${round(x + 3)},${h + 4.6}Q${round(x)},${h + 4.6} ${round(x + 0.3)},${h + 1}Q${round(x - 0.9)},${h / 2} ${round(x + 0.2)},-1.4Q${round(x)},-4.6 ${round(x + 3)},-4.6Z`
+const BORDER = ['#..........#..', '##...oo...##..', '.##.o##o.##...', '..###..###....', '...##..##.....', 'rrrrrrrrrrrrrr']
+/** Half a leaf above and half a leaf below the middle of an 18 x 14 box. */
+const leafHalf = (k: number): Point[] => [[2, 7], [9, 7 + k * 6.8], [17, 7 + k * 3], [11, 7 + k * 0.6]]
+const leaves = cached(() => ({
+  top: lay(curve(leafHalf(-1), true, 3), -50, 1.5),
+  low: lay(curve(leafHalf(1), true, 3), 50, 1.5),
+  plan: line(curve(leafHalf(-1), true, 3)) + line(curve(leafHalf(1), true, 3)),
+}))
+const ON_NAVY: Record<string, Thread> = { '#': T.cream, o: T.gold, r: T.gold }
+const ON_LINEN: Record<string, Thread> = { '#': T.blue, o: T.gold, r: T.red }
 
 interface MeterText {
   /** Text at the left, such as "Eaten, about". */
   label: string
-  /** One number, or [low, high] for an estimate. The paint ends in the middle of the range. */
+  /** One number, or [low, high] for an estimate. The stitches end in the middle of the range. */
   value: Amount
   target: number
   unit?: string
@@ -41,35 +35,57 @@ interface MeterDrawing {
   label?: string
 }
 
+/** A border that is sewn from the left. What is left to sew is a printed chart. */
 function Meter({ kind, share, zone, label }: MeterDrawing) {
   const id = useSvgId()
   const sea = useSurface() === 'sea'
   const wave = kind === 'wave'
   const h = wave ? 20 : 14
   const [ref, { width: w }] = useSize<HTMLDivElement>(350, h)
-  const d = chain(kind, w, h)
-  const base = wave ? `M0,${h - 2}H${w}` : `M0,${h / 2}H${w}`
-  const end = w * share
-  const zoneBox = zone && { x: w * zone.from, w: w * (zone.to - zone.from) }
+  // One pattern tile is one motif, stretched a little so that a whole number of motifs fits.
+  const unit = wave ? 50 : 54.6
+  const n = Math.max(1, Math.round(w / unit))
+  const k = w / n / unit
+  const cell = unit / 14
+  // Sew at least one stitch for any food, and stop between two stitches.
+  const steps = wave ? n * 14 : n * 3
+  const done = share <= 0 ? 0 : clamp(Math.round(share * steps), 1, steps)
+  const end = (w * done) / steps
   const pad = zone ? 6 : 0
+  const dots = sea ? T.cream[0] : '#5C6B8A'
+  const box = zone && patchShape(w * zone.from - 3, -4.6, w * (zone.to - zone.from) + 6, h + 9.2, 4, 0.4, 5)
+  const tile = { width: unit, height: h, patternUnits: 'userSpaceOnUse' as const, patternTransform: `scale(${k.toFixed(4)},1)` }
+  const sewn = chart(BORDER, cell, 0, (h - cell * 6) / 2)
+  const needle = !zone && share > 0 && share < 1 && end + 46 < w
   return (
     <div ref={ref}>
-      <svg width="100%" height={h + pad * 2} viewBox={`0 ${-pad} ${w} ${h + pad * 2}`} style={{ display: 'block' }} {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })}>
-        {zoneBox && (
-          <Fill d={zoneShape(zoneBox.x - 3, zoneBox.w + 6, h)} fill={sea ? C.ochreD : '#EDCB83'} stroke={sea ? C.ochre : C.ochreD} strokeWidth={1.6} />
-        )}
-        <Line d={d + base} stroke={sea ? C.sky : C.sin} strokeWidth={1} />
-        {share > 0 && (
-          <>
-            <clipPath id={id}>
-              <path d={`M0,-2H${round(Math.max(end - 2, 1))}l3,${h * 0.3 + 2}l-3,${h * 0.3}l4,${h * 0.4 + 1}H0Z`} />
-            </clipPath>
-            <g clipPath={`url(#${id})`}>
-              {!zone && !sea && <rect width={w} height={h} fill={C.plaster} />}
-              <Fill d={d} fill={sea ? C.plasterHi : wave ? C.sea : C.leaf} />
-              <Line d={base} stroke={wave ? C.ochre : C.leafL} strokeWidth={wave ? 3 : 1.6} />
-            </g>
-          </>
+      <svg width="100%" height={h + pad * 2} viewBox={`0 ${-pad} ${w} ${h + pad * 2}`} style={{ display: 'block', overflow: 'visible' }} {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })}>
+        <defs>
+          <pattern id={`${id}a`} {...tile}>
+            {wave ? (
+              <Line d={dotted(BORDER, cell, 0, (h - cell * 6) / 2)} stroke={dots} strokeWidth={1.5} />
+            ) : (
+              [0, 1, 2].map((i) => <Line key={i} d={leaves().plan} transform={`translate(${i * 18.2},0)`} stroke={dots} strokeWidth={1} strokeDasharray="2.4 2" />)
+            )}
+          </pattern>
+          <pattern id={`${id}b`} {...tile}>
+            {wave
+              ? Object.entries(sewn).map(([letter, c]) => <CrossStitch key={letter} crosses={c} colour={(sea ? ON_NAVY : ON_LINEN)[letter]} cell={cell} />)
+              : [T.gold, T.red, T.gold].map((colour, i) => (
+                  <g key={i} transform={`translate(${i * 18.2},0)`}>
+                    <Satin laid={leaves().top} colour={colour} edge={null} />
+                    <Satin laid={leaves().low} colour={T.green} edge={null} />
+                  </g>
+                ))}
+          </pattern>
+        </defs>
+        {box && <path d={line(box)} fill={sea ? '#6B5426' : '#F5D68F'} stroke={sea ? T.gold[1] : C.ochreD} strokeWidth={1.6} strokeDasharray="4.5 2.4" strokeLinecap="round" />}
+        <rect x={end} width={Math.max(0, w - end)} height={h} fill={`url(#${id}a)`} />
+        {done > 0 && <rect width={end} height={h} fill={`url(#${id}b)`} />}
+        {needle && (
+          <g transform={`translate(${round(end + 1)},${wave ? 15 : 8})`}>
+            <Needle thread={sea ? PALE[1] : T.blue[1]} turn={-8} scale={wave ? 0.62 : 0.5} />
+          </g>
         )}
       </svg>
     </div>
@@ -89,7 +105,7 @@ function TextRow({ label, value, after }: { label: string; value: Amount; after:
 
 export type WaveMeterProps = MeterText &
   (
-    | { /** Paint grows to the target. For gaining. */ mode?: 'fill' }
+    | { /** Stitches grow to the target. For gaining. */ mode?: 'fill' }
     | {
         /** A calm zone to stay in. For losing. Less is never shown as better and more is not an alarm. */
         mode: 'around'

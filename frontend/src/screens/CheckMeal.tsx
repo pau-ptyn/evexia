@@ -1,12 +1,13 @@
 import { useMutation, useQueries, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { Navigate, useNavigate } from 'react-router'
 import { ApiError, post } from '../api/client'
 import { previewQuery, useProfile } from '../api/queries'
 import type { Access, MealItem, NewMeal, SavedMeal } from '../api/types'
 import { FoodDrawing, PaintButton, PaintField, PaintPatch, PlateDrawing, Sea } from '../art'
 import { FoodList, FoodSearch } from '../components/FoodSearch'
-import { useDelayed } from '../components/hooks'
+import { useDelayed, useWide } from '../components/hooks'
 import { ErrorNote, NotReady } from '../components/Problem'
 import { Title } from '../components/Title'
 import { longDate, today } from '../lib/dates'
@@ -50,7 +51,9 @@ function Check({ meal, access, onLeave }: { meal: MealDraft; access: Access; onL
   const navigate = useNavigate()
   const client = useQueryClient()
   const { items } = meal
+  const wide = useWide()
   const [adding, setAdding] = useState(!items.length)
+  const [closed, setClosed] = useState(false)
   const [problem, setProblem] = useState<string | null>(null)
   const list = useRef<HTMLUListElement>(null)
   const { numbers, failed, retry } = useNumbers(items)
@@ -89,7 +92,7 @@ function Check({ meal, access, onLeave }: { meal: MealDraft; access: Access; onL
   return (
     <div className="page check-page">
       <Title back="/" note={meal.date === today() ? undefined : `For ${longDate(meal.date)}`}>{items.length ? 'Check your meal' : 'Choose your food'}</Title>
-      <PlateDrawing foods={items.slice(0, 3).map((i) => foodKind(nameOf(i)))} label="" className="check-plate" />
+      <PlateDrawing foods={items.slice(0, 3).map((i) => foodKind(nameOf(i)))} label="" maxHeight={wide ? undefined : 150} className="check-plate" />
       <div className="check-list">
         <ul ref={list} className="items">
           {items.map((item, n) => <Item key={item.key} item={item} numbers={numbers[n]} access={access} />)}
@@ -107,12 +110,16 @@ function Check({ meal, access, onLeave }: { meal: MealDraft; access: Access; onL
               showCalories={access.calories}
               label="Search for a food to add"
               onChoose={(food) => {
-                addFood(food)
-                setAdding(false)
-                setProblem(null)
+                flushSync(() => {
+                  addFood(food)
+                  setAdding(false)
+                  setClosed(false)
+                  setProblem(null)
+                })
+                goTo('.item:last-child') // the search that had the focus is gone
               }}
             />
-            {items.length > 0 && <PaintButton variant="quiet" onClick={() => setAdding(false)}>Close search</PaintButton>}
+            {items.length > 0 && <PaintButton variant="quiet" onClick={() => { setAdding(false); setClosed(true) }}>Close search</PaintButton>}
           </section>
         )}
       </div>
@@ -128,7 +135,7 @@ function Check({ meal, access, onLeave }: { meal: MealDraft; access: Access; onL
         <ErrorNote error={problem ? null : save.error} />
         <div className="check-buttons">
           {items.length > 0 && <PaintButton busy={save.isPending} busyLabel="Saving" onClick={press}>Save meal</PaintButton>}
-          {!adding && <PaintButton variant="outline" onClick={() => setAdding(true)}>Add a food</PaintButton>}
+          {!adding && <PaintButton autoFocus={closed} variant="outline" onClick={() => setAdding(true)}>Add a food</PaintButton>}
         </div>
       </Sea>
     </div>

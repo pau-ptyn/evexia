@@ -1,8 +1,7 @@
-import { PaintChoice } from '../art'
 import { answerHealth, asksDoctor, healthAnswers, type HealthDraft } from '../lib/answers'
 import type { Errors } from '../lib/formErrors'
 import { needsDoctor } from '../lib/health'
-import { Question } from './Form'
+import { Choice, Question } from './Form'
 
 const QUESTIONS: { name: keyof HealthDraft; legend: string; help?: string }[] = [
   { name: 'pregnant_or_breastfeeding', legend: 'Are you pregnant or breastfeeding?' },
@@ -19,7 +18,7 @@ export function HealthFields({ value, onChange, errors }: { value: HealthDraft; 
   const ask = (name: keyof HealthDraft, legend: string, help?: string) => (
     <Question key={name} legend={legend} help={help} error={errors[name]} row>
       {[true, false].map((answer) => (
-        <PaintChoice key={String(answer)} name={name} label={answer ? 'Yes' : 'No'} checked={value[name] === answer} onChange={() => onChange(answerHealth(value, name, answer))} />
+        <Choice key={String(answer)} name={name} label={answer ? 'Yes' : 'No'} checked={value[name] === answer} onChange={() => onChange(answerHealth(value, name, answer))} />
       ))}
     </Question>
   )

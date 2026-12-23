@@ -50,7 +50,7 @@ export function TelegramSettings({ access }: { access: Access }) {
       <ul className="facts">
         {access.plan && <li>The exercise of the day, each morning</li>}
         {access.food_log && <li>A reminder at night, only if you added no food that day</li>}
-        {report && <li>A weekly report on Sunday with {report}</li>}
+        {report && <li>A weekly report, just after midnight on Monday, with {report}</li>}
       </ul>
       <p>Anyone who can open your Telegram can read these messages.</p>
       <ErrorNote error={link.error ?? unlink.error} />

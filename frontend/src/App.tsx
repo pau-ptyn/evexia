@@ -3,6 +3,7 @@ import { Suspense, useEffect, useState } from 'react'
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation, useNavigationType } from 'react-router'
 import { newQueryClient, useMe, type Left } from './api/queries'
 import { LazyGallery, LoadingScreen, Wall } from './art'
+import { Opening } from './components/Opening'
 import { NotReady } from './components/Problem'
 import { RecoveryGate } from './components/Recovery'
 import { Shell } from './components/Shell'
@@ -14,7 +15,8 @@ import { CheckMeal } from './screens/CheckMeal'
 import { NotFound } from './screens/NotFound'
 import { Progress } from './screens/Progress'
 import { Settings } from './screens/settings/Settings'
-import { Ready, Setup } from './screens/Setup'
+import { Ready, Setup, Start } from './screens/Setup'
+import { AgreeToTerms, Terms } from './screens/Terms'
 import { Today } from './screens/Today'
 import './styles/app.css'
 
@@ -57,6 +59,8 @@ export function Pages() {
       <Routes>
         <Route element={<SignedOut />}>
           <Route path="/welcome" element={<Welcome />} />
+          <Route path="/start" element={<Start />} />
+          <Route path="/start/terms" element={<AgreeToTerms />} />
           <Route path="/signup" element={<SignUp />} />
           <Route path="/login" element={<LogIn />} />
           <Route path="/forgot" element={<Forgot />} />
@@ -79,6 +83,7 @@ export function Pages() {
             <Route path="/check" element={<CheckMeal />} />
           </Route>
         </Route>
+        <Route path="/terms" element={<Terms />} />
         <Route path="/about" element={<About />} />
         {import.meta.env.DEV && <Route path="/gallery" element={<Suspense fallback={<LoadingScreen />}><LazyGallery /></Suspense>} />}
         <Route path="*" element={<NotFound />} />
@@ -91,9 +96,11 @@ export default function App() {
   const [client] = useState(newQueryClient)
   return (
     <QueryClientProvider client={client}>
-      <BrowserRouter>
-        <Pages />
-      </BrowserRouter>
+      <Opening>
+        <BrowserRouter>
+          <Pages />
+        </BrowserRouter>
+      </Opening>
     </QueryClientProvider>
   )
 }

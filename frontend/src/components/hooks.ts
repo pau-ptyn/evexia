@@ -1,4 +1,15 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useLocation, useNavigate } from 'react-router'
+
+/** Give this to a page that is opened from the one before it, so its Back button can really go back. */
+export const FROM_BEFORE = { state: { fromBefore: true } }
+
+/** Goes back in the history, or to `before` when the person did not come from there. The phone's back button then never leads forward again. */
+export function useBack(before: string) {
+  const navigate = useNavigate()
+  const { state } = useLocation()
+  return () => (state?.fromBefore ? navigate(-1) : navigate(before, { replace: true }))
+}
 
 const SLOW_AFTER = 4000
 

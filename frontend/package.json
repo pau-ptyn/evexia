@@ -12,7 +12,7 @@
     "e2e": "playwright test"
   },
   "dependencies": {
-    "@fontsource-variable/commissioner": "^5.3.1",
+    "@fontsource-variable/cabin": "^5.3.1",
     "@tanstack/react-query": "^5.108.9",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

@@ -82,12 +82,39 @@ describe('Today', () => {
     expect(api.calls.map((c) => c.path)).not.toContain('/calendar')
   })
 
+  test('a very low weight: the note, weigh-ins and food stay, no target or plan', async () => {
+    const low = page({ access: { ...NOTHING, food_log: true, weight: true }, target: null, message: 'Your weight is very low for your height. Please talk to a doctor soon.' })
+    serve({ 'GET /meals': meals, 'GET /profile': low })
+    const user = open('/')
+    expect(await screen.findByText(/talk to a doctor soon/)).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'See my health answers' })).not.toBeInTheDocument()
+    expect(document.body).not.toHaveTextContent(/kcal|protein|exercise/)
+    await user.click(screen.getByRole('link', { name: 'Calendar' }))
+    expect(await screen.findByText(/talk to a doctor soon/)).toBeInTheDocument()
+    expect(document.body).not.toHaveTextContent(/health answers/)
+    await user.click(screen.getByRole('link', { name: 'Progress' }))
+    expect(await screen.findByText(/talk to a doctor soon/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Save weight' })).toBeInTheDocument()
+    expect(document.body).not.toHaveTextContent(/target|kcal|This week/)
+  })
+
+  test('a doctor note also shows next to a target', async () => {
+    serve({ 'GET /meals': meals, 'GET /profile': page({ message: 'Your recent weigh-ins show a quick drop.' }) })
+    open('/')
+    expect(await screen.findByText(/quick drop/)).toBeInTheDocument()
+    expect(await screen.findByText('of 2,640 kcal')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'See my health answers' })).not.toBeInTheDocument()
+  })
+
   test('removing a meal asks first', async () => {
     const api = serve({ 'GET /meals': meals })
     const user = open('/')
     await user.click(await screen.findByText('1 meal today'))
     await user.click(screen.getByRole('button', { name: 'Remove White rice' }))
     expect(api.sent('DELETE /meals/m1')).toHaveLength(0)
+    await user.click(screen.getByRole('button', { name: 'Keep it' }))
+    expect(screen.getByRole('button', { name: 'Remove White rice' })).toHaveFocus()
+    await user.click(screen.getByRole('button', { name: 'Remove White rice' }))
     await user.click(screen.getByRole('button', { name: 'Remove meal' }))
     await waitFor(() => expect(api.sent('DELETE /meals/m1')).toHaveLength(1))
   })
@@ -103,7 +130,7 @@ describe('Today', () => {
   test('a session that ended goes to the start page', async () => {
     serve({ 'GET /profile': new Failure(401, 'not_signed_in', 'Please log in.') })
     open('/')
-    expect(await screen.findByRole('button', { name: 'Log in' })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'I have an account' })).toBeInTheDocument()
   })
 
   test('a failed page can be tried again', async () => {
@@ -151,7 +178,7 @@ describe('Calendar', () => {
   test('says so when there is no plan', async () => {
     serve({ 'GET /profile': page({ access: { ...NOTHING, food_log: true }, target: null, message: 'Ask your doctor.' }) })
     open('/calendar')
-    expect(await screen.findByText(/not available with your health answers/)).toBeInTheDocument()
+    expect(await screen.findByText(/no exercise plan for you right now/)).toBeInTheDocument()
   })
 })
 

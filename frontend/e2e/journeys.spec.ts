@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { answer, PASSWORD, saveCode, setUp, signUp } from './helpers.ts'
+import { answer, begin, PASSWORD, saveCode } from './helpers.ts'
 
 async function workout(page: Page) {
   await page.getByRole('button', { name: 'Mark as done' }).click()
@@ -7,15 +7,14 @@ async function workout(page: Page) {
 }
 
 test('gain: sign up, photo meal, finished workout', async ({ page }) => {
-  await signUp(page)
-  await setUp(page, 'gain')
+  await begin(page, 'gain')
   await expect(page.getByText(/^About 2,\d{3} kcal$/)).toBeVisible()
   await page.getByRole('button', { name: 'Go to today' }).click()
   await expect(page.getByText('Gaining: 58.0 kg now, 64 kg goal')).toBeVisible()
 
   await page.getByRole('button', { name: 'Take a food photo' }).click()
   await page.getByRole('button', { name: 'Yes, I agree' }).click()
-  await page.getByTestId('album').setInputFiles('../docs/design/option-b-frieze.png')
+  await page.getByTestId('album').setInputFiles('../docs/design/greek/greek-5-embroidery.png')
   await page.getByRole('button', { name: 'Read this photo' }).click()
   await expect(page.getByRole('heading', { name: 'Check your meal' })).toBeVisible()
   await page.getByLabel('Grams of White rice').fill('180')
@@ -37,8 +36,7 @@ test('gain: sign up, photo meal, finished workout', async ({ page }) => {
 })
 
 test('lose: sign up, typed meal, finished workout', async ({ page }) => {
-  await signUp(page)
-  await setUp(page, 'lose')
+  await begin(page, 'lose')
   await expect(page.getByText(/^Around [\d,]+ to [\d,]+ kcal$/)).toBeVisible()
   await page.getByRole('button', { name: 'Go to today' }).click()
   await expect(page.getByText(/^Aim to stay around/)).toBeVisible()
@@ -57,8 +55,7 @@ test('lose: sign up, typed meal, finished workout', async ({ page }) => {
 
 test('settings: change goal, change password, delete account', async ({ page }) => {
   const NEXT = 'another long password'
-  const email = await signUp(page)
-  await setUp(page, 'gain')
+  const email = await begin(page, 'gain')
   await page.getByRole('button', { name: 'Go to today' }).click()
 
   await page.getByRole('link', { name: 'Settings' }).click()
@@ -79,7 +76,7 @@ test('settings: change goal, change password, delete account', async ({ page }) 
 
   await page.goto('/settings/data')
   await page.getByRole('button', { name: 'Log out' }).click()
-  await page.getByRole('button', { name: 'Log in' }).click()
+  await page.getByRole('button', { name: 'I have an account' }).click()
   const logIn = async (password: string) => {
     await page.getByLabel('Email').fill(email)
     await page.getByLabel('Password', { exact: true }).fill(password)

@@ -1,5 +1,5 @@
-import { screen, waitFor, within } from '@testing-library/react'
-import { describe, expect, test } from 'vitest'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { describe, expect, test, vi } from 'vitest'
 import { today } from '../lib/dates'
 import { Failure, food, mealItem, open, serve, USER, page, NOTHING } from '../test/server'
 
@@ -73,6 +73,63 @@ describe('photo', () => {
   })
 })
 
+describe('a chosen photo', () => {
+  const photo = (name: string, bytes: () => Promise<ArrayBuffer>) => Object.assign(new File(['phone'], name, { type: 'image/heic', lastModified: 5 }), { arrayBuffer: bytes })
+  const bytesOf = (text: string) => async () => new TextEncoder().encode(text).buffer as ArrayBuffer
+  const choose = (file: File) => fireEvent.change(screen.getByTestId('album'), { target: { files: [file] } })
+  const shown = () => vi.mocked(URL.createObjectURL).mock.calls.map(([f]) => (f as File).name)
+  const start = async (answers = {}) => {
+    URL.createObjectURL = vi.fn(() => 'blob:x')
+    URL.revokeObjectURL = () => {}
+    const api = serve({ 'POST /meals/read-photo': read, ...answers })
+    const user = open('/photo')
+    await screen.findByTestId('album')
+    return { api, user }
+  }
+
+  test('is copied, and the copy is what is shown and sent', async () => {
+    const { api, user } = await start()
+    const original = photo('meal.heic', bytesOf('copy'))
+    choose(original)
+    await screen.findByAltText('Your food')
+    await user.click(screen.getByRole('button', { name: 'Read this photo' }))
+    await screen.findByRole('heading', { name: 'Check your meal' })
+    const sent = api.sent('POST /meals/read-photo')[0].get('photo') as File
+    expect([sent.name, sent.type, sent.size]).toEqual(['meal.heic', 'image/heic', 4])
+    expect(vi.mocked(URL.createObjectURL).mock.calls[0][0]).not.toBe(original)
+  })
+
+  test('that cannot be copied can be chosen again', async () => {
+    await start()
+    choose(photo('gone.jpg', () => Promise.reject(new Error('gone'))))
+    expect(await screen.findByRole('alert')).toHaveTextContent('We could not open this photo. Please choose it again.')
+    choose(photo('here.jpg', bytesOf('ok')))
+    expect(await screen.findByAltText('Your food')).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  test('an older choice that finishes later is ignored', async () => {
+    await start()
+    let finish = (_bytes: ArrayBuffer) => {}
+    choose(photo('old.jpg', () => new Promise((done) => (finish = done))))
+    choose(photo('new.jpg', bytesOf('new')))
+    await screen.findByAltText('Your food')
+    finish(new ArrayBuffer(3))
+    await new Promise((done) => setTimeout(done, 20))
+    expect(shown()).toEqual(['new.jpg'])
+  })
+
+  test('the preview is tried twice before giving up', async () => {
+    await start()
+    choose(photo('meal.heic', bytesOf('copy')))
+    fireEvent.error(await screen.findByAltText('Your food'))
+    expect(shown()).toHaveLength(2)
+    fireEvent.error(screen.getByAltText('Your food'))
+    expect(screen.getByText('We cannot show this photo, but you can still send it.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Read this photo' })).toBeEnabled()
+  })
+})
+
 describe('typed meal', () => {
   test('keeps the text when reading fails', async () => {
     serve({ 'POST /meals/read-text': new Failure(422, 'no_food', 'We could not find any food in what you typed.') })
@@ -106,6 +163,17 @@ describe('check your meal', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Please check the foods')
     expect(api.sent('POST /meals')[0].items[1].confirmed).toBe(false)
     expect(screen.getByRole('button', { name: 'Yes, this is right' })).toHaveFocus()
+  })
+
+  test('focus goes to the food that was added, and back to the button when the search is closed', async () => {
+    const { user } = await typed({ 'GET /foods': { items: [PORK] } })
+    await user.click(screen.getByRole('button', { name: 'Add a food' }))
+    await user.click(screen.getByRole('button', { name: 'Close search' }))
+    expect(screen.getByRole('button', { name: 'Add a food' })).toHaveFocus()
+    await user.click(screen.getByRole('button', { name: 'Add a food' }))
+    await user.type(screen.getByLabelText('Search for a food to add'), 'pork')
+    await user.click(await screen.findByRole('button', { name: /Pork adobo/ }))
+    expect(screen.getByRole('heading', { name: 'Pork adobo' }).closest('li')).toHaveFocus()
   })
 
   test('a retry after a lost answer uses the same client id and keeps edited grams', async () => {

@@ -50,7 +50,7 @@ export function WeightChart({ data, goal }: { data: WeighInPage; goal: number | 
         <svg width="100%" height={HEIGHT} viewBox={`0 0 ${width} ${HEIGHT}`} role="img" aria-label={`Weight from ${shortDate(items[0].date)} to ${shortDate(items[items.length - 1].date)}. The last weekly average is ${kg(end.average_kg)} kg. ${goalText}`}>
           {ticks.map((t) => (
             <g key={t}>
-              <path d={`M${PAD.left},${y(t)}H${width - PAD.right}`} stroke="#b4c3be" />
+              <path d={`M${PAD.left},${y(t)}H${width - PAD.right}`} stroke={PALETTE.plasterLo} />
               <text x={PAD.left - 8} y={y(t) + 4} textAnchor="end">{step < 1 ? t.toFixed(1) : t}</text>
             </g>
           ))}
@@ -62,7 +62,7 @@ export function WeightChart({ data, goal }: { data: WeighInPage; goal: number | 
               <text x={width - PAD.right} y={y(goal) + (goal === high ? 15 : -6)} textAnchor="end">{goalText}</text>
             </>
           )}
-          {items.map((i) => <circle key={i.date} cx={x(at(i.date))} cy={y(i.kg)} r={3} fill="#6f9db3" />)}
+          {items.map((i) => <circle key={i.date} cx={x(at(i.date))} cy={y(i.kg)} r={3} fill={PALETTE.sky} stroke={PALETTE.seaL} />)}
           <path d={line} fill="none" stroke={PALETTE.sea} strokeWidth={2.4} strokeLinejoin="round" strokeLinecap="round" />
           {weeks.map((w) => <circle key={w.monday} cx={x(w.day)} cy={y(w.average_kg)} r={5} fill={PALETTE.sea} stroke={PALETTE.plaster} strokeWidth={2} />)}
           {shown && (

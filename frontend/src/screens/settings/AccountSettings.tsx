@@ -7,6 +7,7 @@ import { PaintButton, PaintPanel } from '../../art'
 import { Form, PasswordField } from '../../components/Form'
 import { ErrorNote } from '../../components/Problem'
 import { passwordProblem, type Errors } from '../../lib/formErrors'
+import { saveFile } from '../../lib/native'
 import { useShowRecovery } from '../../lib/recovery'
 
 export function PasswordSettings() {
@@ -42,16 +43,19 @@ export function PasswordSettings() {
 
 function useDownload() {
   return useMutation({
-    mutationFn: () => api<unknown>('/auth/export'),
-    onSuccess: (data) => {
-      const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }))
-      Object.assign(document.createElement('a'), { href: url, download: 'evexia-data.json' }).click()
-      setTimeout(() => URL.revokeObjectURL(url), 10_000)
-    },
+    mutationFn: async () => saveFile('evexia-data.json', JSON.stringify(await api<unknown>('/auth/export'), null, 2)),
   })
 }
 
-export function YourData({ user }: { user: User }) {
+interface YourDataProps {
+  user: User
+  /** One level below the heading above it. */
+  heading?: 'h2' | 'h3'
+  /** The health answers hide calories, but the file has everything. */
+  caloriesHidden?: boolean
+}
+
+export function YourData({ user, heading: Heading = 'h2', caloriesHidden }: YourDataProps) {
   const client = useQueryClient()
   const download = useDownload()
   const logOut = useMutation({
@@ -63,27 +67,29 @@ export function YourData({ user }: { user: User }) {
   return (
     <>
       <div className="data-part">
-        <h3>Download</h3>
+        <Heading>Download</Heading>
         <p>Everything Evexia keeps about you, in one JSON file.</p>
+        {caloriesHidden && <p>This file can include calories, weights and meals that Evexia hides from you now.</p>}
         <div className="form-buttons">
           <PaintButton variant="outline" busy={download.isPending} busyLabel="Getting your data" onClick={() => download.mutate()}>Download my data</PaintButton>
-          <span role="status">{download.isSuccess ? 'Downloaded' : ''}</span>
+          <span role="status">{download.data ? 'Downloaded' : ''}</span>
         </div>
         <ErrorNote error={download.error} />
       </div>
       <div className="data-part">
-        <h3>Log out</h3>
+        <Heading>Log out</Heading>
         <p>{user.is_demo ? 'Leave the sample account.' : 'Your data stays in your account.'}</p>
         <div className="form-buttons"><PaintButton variant="outline" busy={logOut.isPending} busyLabel="Logging out" onClick={() => logOut.mutate()}>Log out</PaintButton></div>
         <ErrorNote error={logOut.error} />
       </div>
-      <DeleteAccount isDemo={user.is_demo} />
+      <DeleteAccount isDemo={user.is_demo} heading={Heading} />
     </>
   )
 }
 
-function DeleteAccount({ isDemo }: { isDemo: boolean }) {
+function DeleteAccount({ isDemo, heading: Heading }: { isDemo: boolean; heading: 'h2' | 'h3' }) {
   const [asking, setAsking] = useState(false)
+  const [kept, setKept] = useState(false)
   const [password, setPassword] = useState('')
   const client = useQueryClient()
   const remove = useMutation({
@@ -94,13 +100,13 @@ function DeleteAccount({ isDemo }: { isDemo: boolean }) {
   })
   return (
     <div className="data-part">
-      <h3>Delete account</h3>
+      <Heading>Delete account</Heading>
       {isDemo ? (
         <p>The sample account cannot be deleted.</p>
       ) : !asking ? (
         <>
           <p>This deletes your account and everything in it.</p>
-          <div className="form-buttons"><PaintButton variant="outline" onClick={() => setAsking(true)}>Delete my account</PaintButton></div>
+          <div className="form-buttons"><PaintButton autoFocus={kept} variant="outline" onClick={() => setAsking(true)}>Delete my account</PaintButton></div>
         </>
       ) : (
         <PaintPanel tone="check" role="group" aria-label="Delete your account?">
@@ -109,7 +115,7 @@ function DeleteAccount({ isDemo }: { isDemo: boolean }) {
           <Form
             fields={['password']} check={(): Errors => (password ? {} : { password: 'Enter your password to delete the account.' })}
             onSend={() => remove.mutate()} error={remove.error} busy={remove.isPending} button="Delete for good" busyLabel="Deleting"
-            more={<PaintButton variant="quiet" onClick={() => { setAsking(false); setPassword(''); remove.reset() }}>Keep my account</PaintButton>}
+            more={<PaintButton variant="quiet" onClick={() => { setAsking(false); setKept(true); setPassword(''); remove.reset() }}>Keep my account</PaintButton>}
           >
             {(errors) => <PasswordField autoFocus label="Your password" autoComplete="current-password" value={password} error={errors.password} onChange={(e) => setPassword(e.target.value)} />}
           </Form>

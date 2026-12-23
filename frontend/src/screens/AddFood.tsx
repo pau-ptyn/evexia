@@ -45,6 +45,11 @@ function PhotoForm({ byHand }: { byHand: () => void }) {
   const camera = useRef<HTMLInputElement>(null)
   const album = useRef<HTMLInputElement>(null)
   const [file, setFile] = useState<File | null>(null)
+  const [photoNumber, setPhotoNumber] = useState(0)
+  const [opening, setOpening] = useState(false)
+  const [failed, setFailed] = useState(false)
+  /** The number of the newest choice. A slower, older one is ignored. */
+  const latest = useRef(0)
   const [hint, setHint] = useState('')
   const read = useMutation({
     mutationFn: async (photo: File) => {
@@ -59,26 +64,37 @@ function PhotoForm({ byHand }: { byHand: () => void }) {
       navigate('/check', { replace: true })
     },
   })
-  const choose = (e: ChangeEvent<HTMLInputElement>) => {
-    const chosen = e.target.files?.[0]
-    e.target.value = '' // so the same photo can be chosen again
-    if (chosen) {
-      read.reset()
-      setFile(chosen)
-    }
+  const choose = async (e: ChangeEvent<HTMLInputElement>) => {
+    const input = e.target
+    const chosen = input.files?.[0]
+    if (!chosen) return
+    const mine = ++latest.current
+    read.reset()
+    setOpening(true)
+    setFailed(false)
+    // Android lends the photo only for a short time, so the preview and the upload use a copy.
+    const copy = await chosen.arrayBuffer().then((bytes) => new File([bytes], chosen.name, { type: chosen.type, lastModified: chosen.lastModified }), () => null)
+    if (mine !== latest.current) return
+    input.value = '' // so the same photo can be chosen again
+    setOpening(false)
+    setFailed(!copy)
+    setPhotoNumber(mine)
+    setFile(copy)
   }
   if (read.isPending) return <LoadingScreen className="in-page" message="Reading your photo. This can take up to 30 seconds." />
   return (
     <div className="photo-columns">
-      {file ? <Preview key={`${file.name}${file.lastModified}${file.size}`} file={file} /> : <PlateDrawing foods={[]} label="Drawing of an empty plate" />}
+      {file ? <Preview key={photoNumber} file={file} /> : <PlateDrawing foods={[]} label="Drawing of an empty plate" />}
       <div className="narrow stack">
         <input ref={camera} type="file" accept="image/*" capture="environment" hidden data-testid="camera" onChange={choose} />
         <input ref={album} type="file" accept="image/*" hidden data-testid="album" onChange={choose} />
+        <p role="status" className="photo-status">{opening && !file ? 'Opening your photo' : ''}</p>
+        {failed && <p role="alert"><b>We could not open this photo. Please choose it again.</b></p>}
         {file ? (
           <>
             <PaintField label="What is it? (you can skip this)" help="A dish name helps, such as chicken adobo." maxLength={MAX_HINT} value={hint} onChange={(e) => setHint(e.target.value)} />
             <ErrorNote error={read.error} />
-            <PaintButton size="big" full onClick={() => read.mutate(file)}>Read this photo</PaintButton>
+            <PaintButton size="big" full busy={opening} busyLabel="Opening your photo" onClick={() => read.mutate(file)}>Read this photo</PaintButton>
             <div className="form-buttons">
               <PaintButton variant="outline" onClick={() => camera.current?.click()}>Take another</PaintButton>
               <PaintButton variant="outline" onClick={() => album.current?.click()}>Choose another</PaintButton>
@@ -98,14 +114,14 @@ function PhotoForm({ byHand }: { byHand: () => void }) {
 }
 
 function Preview({ file }: { file: File }) {
-  const [broken, setBroken] = useState(false)
+  const [errors, setErrors] = useState(0)
   const show = useCallback((img: HTMLImageElement) => {
     const url = URL.createObjectURL(file)
     img.src = url
     return () => URL.revokeObjectURL(url)
   }, [file])
-  if (broken) return <PaintPanel className="note inset"><p>This browser cannot show the photo, but you can still send it.</p></PaintPanel>
-  return <div className="preview"><img ref={show} alt="Your food" onError={() => setBroken(true)} /></div>
+  if (errors > 1) return <PaintPanel className="note inset"><p>We cannot show this photo, but you can still send it.</p></PaintPanel>
+  return <div className="preview"><img key={errors /* the second try gets a new address */} ref={show} alt="Your food" onError={() => setErrors(errors + 1)} /></div>
 }
 
 export function TypeMeal() {

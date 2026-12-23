@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { useDays, useMe, useMeals, useProfile } from '../api/queries'
 import type { Access, Nutrition, Profile, Target } from '../api/types'
-import { CameraDrawing, Frieze, LeafMeter, PaintButton, PaintPanel, Sea, WaveMeter } from '../art'
+import { CameraDrawing, Frieze, LeafMeter, PaintButton, PaintPanel, Sea, WaveMeter, Wordmark } from '../art'
 import { MealsToday } from '../components/MealsToday'
 import { ErrorNote, NotReady } from '../components/Problem'
 import { SettingsLink } from '../components/Shell'
@@ -45,7 +45,7 @@ export function Today() {
 
   return (
     <div className="page">
-      <Title tools={<SettingsLink />} note={access.weight && mine ? goalLine(mine, mine.goal) : undefined}>{longDate(date)}</Title>
+      <Title tools={<><Wordmark className="phone-name" /><SettingsLink /></>} note={access.weight && mine ? goalLine(mine, mine.goal) : undefined}>{longDate(date)}</Title>
       {saved && <PaintPanel role="status" className="note inset"><p>{saved}</p></PaintPanel>}
       {me.data?.is_demo && (
         <PaintPanel className="note inset"><p>This is a sample account. Look around as you like. Changes are not saved.</p></PaintPanel>
@@ -53,8 +53,8 @@ export function Today() {
       {access.plan && <Frieze variant="today" days={plan.days.map((d) => friezeDay(d, date, 'no plan'))} className="today-frieze" />}
       <div className="columns">
         {access.plan && day && <Workout day={day} week={week.days} />}
-        {!access.calories && message && (
-          <PaintPanel className="note"><p>{message}</p><p><Link to="/settings/health">See my health answers</Link></p></PaintPanel>
+        {message && (
+          <PaintPanel className="note"><p>{message}</p>{!access.weight && <p><Link to="/settings/health">See my health answers</Link></p>}</PaintPanel>
         )}
         {access.food_log && (
           <section className="eaten" aria-label="Food today">
@@ -75,7 +75,7 @@ export function Today() {
         )}
       </div>
       {access.food_log && (
-        <Sea className="page-sea camera-sea">
+        <Sea cloth="linen" className="page-sea camera-sea">
           <div className="add-food">
             <PaintButton size="big" full drawing={<CameraDrawing />} onClick={() => navigate('/photo')}>Take a food photo</PaintButton>
             <Link to="/type" className="sea-link">Type it instead</Link>

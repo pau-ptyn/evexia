@@ -9,7 +9,7 @@ describe('signed out', () => {
   test('the first page is Welcome', async () => {
     serve({ 'GET /auth/me': signedOut })
     open('/')
-    expect(await screen.findByRole('button', { name: 'Sign up' })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'Get started' })).toBeInTheDocument()
     expect(screen.getByTestId('where')).toHaveTextContent('/welcome')
   })
 
@@ -19,45 +19,6 @@ describe('signed out', () => {
     await user.click(await screen.findByRole('button', { name: 'Try the sample account' }))
     expect(await screen.findByText(/This is a sample account/)).toBeInTheDocument()
     expect(api.sent('POST /auth/demo')).toHaveLength(1)
-  })
-
-  test('sign up says what is wrong next to each field and sends nothing', async () => {
-    const api = serve({ 'GET /auth/me': signedOut })
-    const user = open('/signup')
-    await user.click(await screen.findByRole('button', { name: 'Sign up' }))
-    expect(screen.getByLabelText('Email')).toHaveAccessibleDescription(/Enter your email/)
-    expect(screen.getByLabelText('Email')).toHaveFocus()
-    expect(screen.getByText(/only for adults/)).toBeInTheDocument()
-    expect(api.sent('POST /auth/signup')).toHaveLength(0)
-  })
-
-  test('sign up shows the code until it is saved, then starts setup', async () => {
-    const api = serve({ 'GET /auth/me': signedOut, 'POST /auth/signup': { user: { ...USER, has_profile: false }, recovery_code: 'AAAA-BBBB' } })
-    const user = open('/signup')
-    await user.type(await screen.findByLabelText('Email'), 'ana@example.com')
-    await user.type(screen.getByLabelText('Password'), PASSWORD)
-    await user.type(screen.getByLabelText('Invite code'), 'CODE')
-    await user.click(screen.getByLabelText('I am 18 or older'))
-    await user.click(screen.getByRole('button', { name: 'Sign up' }))
-    expect(await screen.findByText('AAAA-BBBB')).toBeInTheDocument()
-    expect(api.sent('POST /auth/signup')).toEqual([{ email: 'ana@example.com', password: PASSWORD, invite_code: 'CODE', is_adult: true }])
-    await user.click(screen.getByRole('button', { name: 'Continue' }))
-    expect(screen.getByText('AAAA-BBBB')).toBeInTheDocument()
-    await user.click(screen.getByLabelText('I saved my recovery code'))
-    await user.click(screen.getByRole('button', { name: 'Continue' }))
-    expect(await screen.findByRole('heading', { name: 'First, your health' })).toHaveFocus()
-    expect(sessionStorage.getItem('evexia-draft') ?? '').not.toContain('AAAA')
-  })
-
-  test('a used invite code is explained at its field', async () => {
-    serve({ 'GET /auth/me': signedOut, 'POST /auth/signup': new Failure(403, 'bad_invite', 'This invite code is wrong or already used.') })
-    const user = open('/signup')
-    await user.type(await screen.findByLabelText('Email'), 'ana@example.com')
-    await user.type(screen.getByLabelText('Password'), PASSWORD)
-    await user.type(screen.getByLabelText('Invite code'), 'CODE')
-    await user.click(screen.getByLabelText('I am 18 or older'))
-    await user.click(screen.getByRole('button', { name: 'Sign up' }))
-    await waitFor(() => expect(screen.getByLabelText('Invite code')).toHaveAccessibleDescription(/already used/))
   })
 
   test('a wrong password keeps the form, and login goes back to the page asked for', async () => {

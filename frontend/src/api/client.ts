@@ -31,6 +31,10 @@ async function errorFrom(response: Response) {
   return new ApiError(response.status, response.status >= 500 ? 'server_down' : 'unknown', BROKEN)
 }
 
+/** The Android app is not on the same address as the API, so it is built with the full one. */
+const SERVER: string = import.meta.env.VITE_API_URL ?? ''
+const APP = SERVER ? { 'X-Evexia-App': 'android' } : undefined
+
 interface Options {
   method?: 'GET' | 'POST' | 'PUT' | 'DELETE'
   body?: unknown
@@ -41,11 +45,11 @@ export async function api<T = void>(path: string, { method = 'GET', body, signal
   const form = body instanceof FormData
   let response: Response
   try {
-    response = await fetch(`/api${path}`, {
+    response = await fetch(`${SERVER}/api${path}`, {
       method,
       signal,
-      credentials: 'same-origin',
-      headers: body === undefined || form ? undefined : { 'Content-Type': 'application/json' },
+      credentials: SERVER ? 'include' : 'same-origin',
+      headers: body === undefined || form ? APP : { ...APP, 'Content-Type': 'application/json' },
       body: body === undefined ? undefined : form ? body : JSON.stringify(body),
     })
   } catch (e) {

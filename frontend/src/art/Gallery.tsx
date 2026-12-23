@@ -67,14 +67,11 @@ export default function Gallery() {
 
       <Part title="Logo">
         <div style={row}>
-          {(['a', 'b', 'c'] as const).map((v) => (
-            <div key={v} style={row}>
-              <Logo variant={v} size={64} />
-              <Logo variant={v} size={24} withName />
-              <Logo variant={v} size={64} icon="square" />
-              <Logo variant={v} size={64} icon="round" />
-            </div>
-          ))}
+          <Logo size={200} />
+          <Logo size={64} />
+          <Logo size={24} withName />
+          <Logo size={64} icon="square" />
+          <Logo size={64} icon="round" />
         </div>
       </Part>
 
@@ -139,7 +136,7 @@ export default function Gallery() {
           <PaintChoice type="checkbox" label="I am 18 or older" defaultChecked />
         </div>
       </Part>
-      <Part title="Panels and buttons on the wall">
+      <Part title="Panels and buttons on linen">
         <div style={{ display: 'grid', gap: 14 }}>
           <PaintPanel tone="check"><b>Chicken adobo</b><p>Not sure, please check</p></PaintPanel>
           <PaintPanel>You are offline. Your meals will load when you are back.</PaintPanel>
@@ -155,7 +152,7 @@ export default function Gallery() {
 
       <Sea>
         <div style={{ display: 'grid', gap: 20 }}>
-          <h2 style={{ fontSize: 19 }}>On the sea</h2>
+          <h2 style={{ fontSize: 19 }}>On the navy cloth</h2>
           <PaintButton size="big" full drawing={<CameraDrawing />}>Take a food photo</PaintButton>
           <div style={row}>
             <PaintButton>Save meal</PaintButton>
@@ -169,12 +166,18 @@ export default function Gallery() {
           <WaveMeter label="Eaten, about" value={1240} target={2550} />
           <div style={row}>{ICONS.map((name) => <NavIcon key={name} name={name} label={name} />)}</div>
           <Logo withName />
-          <nav aria-label="Example" style={{ display: 'flex', justifyContent: 'space-around' }}>
-            <NavTile name="today" active>Today</NavTile>
-            <NavTile name="calendar">Calendar</NavTile>
-            <NavTile name="progress">Progress</NavTile>
-          </nav>
         </div>
+      </Sea>
+      <Sea cloth="linen">
+        <PaintButton size="big" full drawing={<CameraDrawing />}>Take a food photo</PaintButton>
+      </Sea>
+      <Sea>
+        <Logo size={52} />
+        <nav aria-label="Example" style={{ display: 'flex', justifyContent: 'space-around' }}>
+          <NavTile name="today" active>Today</NavTile>
+          <NavTile name="calendar">Calendar</NavTile>
+          <NavTile name="progress">Progress</NavTile>
+        </nav>
       </Sea>
       <LoadingScreen slow />
     </Wall>

@@ -1,89 +1,78 @@
-import { C } from './palette'
-import { Fill, Line } from './Paint'
-import { HEAD, poseShape, type Hair, type PoseShape } from './poses'
+import { memo } from 'react'
+import { Line, Satin } from './Paint'
+import { C, PALE, T, type Thread } from './palette'
+import { round } from './paths'
+import { eyeShape, poseShape, stitchedPose, type Cloth, type Hair, type PoseShape } from './poses'
+import { chart, LOOSE } from './stitch'
 
-function Face({ colour }: { colour: string }) {
-  return (
-    <>
-      <Line d="M2,-.6Q3.4,-1.9 5,-.7" stroke={colour} strokeWidth={0.9} />
-      <circle cx={3.7} cy={-0.5} r={0.7} fill={colour} />
-      <Line d="M4.4,4.1Q5,4.4 5.7,4" stroke={colour} strokeWidth={0.7} />
-    </>
-  )
+const PLAIN = { shoe: T.dark, sock: T.cream, sleeve: T.cream, skin: T.skin, hair: T.dark, block: T.brown, iron: T.night, stone: T.stone, headband: T.red, sash: T.gold }
+/** Two island dresses. */
+const DRESS: Record<Hair, Record<Cloth, Thread>> = {
+  short: { ...PLAIN, vest: T.red, hose: T.blue },
+  bun: { ...PLAIN, vest: T.green, hose: T.red },
 }
+const FLOWER = ['#.#', '.#.', '#.#']
 
-const WEIGHT = 'M-6.5,-3.4h3.4v2h6.2v-2h3.4v6.8h-3.4v-2h-6.2v2h-3.4Z'
+/** sewn: finished. plan: running stitch only. unpicked: needle holes with a little thread left. */
+export type FigureLook = 'sewn' | 'plan' | 'unpicked'
 
 interface FigureArtProps {
   shape: PoseShape
   hair?: Hair
-  paint: boolean
-  /** Outline thickness in figure units. */
-  line?: number
+  look: FigureLook
+  /** Size on the screen of one drawing unit. Keeps threads the same thickness for small and large people. */
+  scale?: number
 }
 
-/** One person, painted or as a red-earth underdrawing. Use inside an svg. */
-export function FigureArt({ shape, hair, paint, line = 1.25 }: FigureArtProps) {
+/** One stitched person. Use inside an svg. */
+export const FigureArt = memo(function FigureArt({ shape, hair, look, scale = 1 }: FigureArtProps) {
   const g = poseShape(shape)
-  const bun = (hair ?? g.hair) === 'bun'
-  const head = `translate(${g.head[0]},${g.head[1]}) rotate(${g.turn})`
-  const body = g.nearLeg + g.torso + g.neck + g.nearShorts
+  const who = hair ?? g.hair
+  const dress = DRESS[who]
+  const gap = scale > 2 ? 0.95 : scale > 1.25 ? 1.15 : 1.6
+  const parts = stitchedPose(shape, gap).filter((_, i) => i !== g.bun || who === 'bun')
+  const px = 1 / Math.max(0.7, Math.min(scale, 1.8))
 
-  if (!paint) {
-    const edge = { fill: C.sin, stroke: C.sin, strokeWidth: line * 2, strokeLinejoin: 'round' as const }
+  if (look !== 'sewn') {
+    const plan = look === 'plan'
+    const edge = plan
+      ? { stroke: '#3F557F', strokeWidth: 1.25 * px, strokeDasharray: `${3 * px} ${2.1 * px}` }
+      : { stroke: '#7F6843', strokeWidth: 1.6 * px, strokeDasharray: `.1 ${3 * px}`, strokeLinecap: 'round' as const }
     return (
       <g>
-        {g.block && <Fill d={g.block} fill={C.plasterHi} stroke={C.sin} strokeWidth={line} />}
-        <Fill d={g.farSkin} {...edge} />
-        <Fill d={g.farSkin} fill={C.plasterHi} />
-        <Fill d={body} {...edge} />
-        <Fill d={HEAD.face + (bun ? HEAD.bun : '')} transform={head} {...edge} />
-        <Fill d={body} fill={C.plasterHi} />
-        <Line d={g.hem + g.belt} stroke={C.sin} strokeWidth={line * 0.8} />
-        {g.band && <Line d={g.band} stroke={C.sin} strokeWidth={1.8} />}
-        <Fill d={g.nearArm} {...edge} />
-        <Fill d={g.nearArm} fill={C.plasterHi} />
-        <circle cx={g.shoulder[0]} cy={g.shoulder[1]} r={4.9} fill={C.plasterHi} />
-        <g transform={head}>
-          <Fill d={HEAD.face} fill={C.plasterHi} />
-          {bun && <Fill d={HEAD.bun} fill={C.plasterHi} />}
-          <Line d={HEAD.hair} stroke={C.sin} strokeWidth={line * 0.8} />
-          <Face colour={C.sin} />
-        </g>
-        {g.weights.map(([x, y]) => (
-          <path key={x} d={WEIGHT} transform={`translate(${x},${y})`} fill={C.plasterHi} stroke={C.sin} strokeWidth={line} strokeLinejoin="round" />
-        ))}
+        {parts.map((part, i) =>
+          !plan && (part.cloth === 'shoe' || part.cloth === 'sock') ? (
+            <g key={i}>
+              <path d={part.shape} fill={PALE[1]} />
+              <path d={part.dark} stroke={PALE[0]} strokeWidth={gap * 0.8} />
+            </g>
+          ) : (
+            <path key={i} d={part.shape} fill={plan ? '#F3EBD8' : '#EADFC6'} strokeLinejoin="round" {...edge} />
+          ),
+        )}
+        {g.band && <Line d={g.band} {...edge} />}
+        {plan ? (
+          <path d={eyeShape(shape)} fill="#3F557F" />
+        ) : (
+          g.loose.map(([x, y], i) => (
+            <Line key={i} d={`M${round(x)} ${round(y)}${LOOSE}`} transform={`rotate(${i ? 25 : 80} ${round(x)} ${round(y)})`} stroke={dress[i ? 'hose' : 'vest'][1]} strokeWidth={1.4 * px} />
+          ))
+        )}
       </g>
     )
   }
 
-  const halo = { fill: C.plasterHi, stroke: C.plasterHi, strokeWidth: 2.6, strokeLinejoin: 'round' as const }
+  const chest = chart(FLOWER, 3, round(g.chest[0] - 4.5), round(g.chest[1] - 4.5))['#']
   return (
     <g>
-      {g.block && <Fill d={g.block} fill={C.ochreD} stroke={C.plasterHi} strokeWidth={1.6} />}
-      <Fill d={g.farSkin + g.nearArm + g.farShorts + body} {...halo} />
-      <Fill d={HEAD.face + HEAD.hair + (bun ? HEAD.bun : '')} transform={head} {...halo} />
-      <Fill d={g.farSkin} fill={C.skinD} />
-      <Fill d={g.farShorts} fill={C.ochreD} />
-      <Fill d={g.nearLeg + g.neck} fill={C.skin} />
-      <Fill d={g.torso} fill={C.plasterHi} />
-      <Line d={g.stripes} stroke={C.sea} strokeWidth={1.5} />
-      <Fill d={g.nearShorts} fill={C.ochre} />
-      <Line d={g.hem} stroke={C.sin} strokeWidth={1.6} />
-      <Line d={g.belt} stroke={C.sin} strokeWidth={1.8} />
-      {g.band && <Line d={g.band} stroke={C.ochre} strokeWidth={1.8} />}
-      <Fill d={g.nearArm} fill={C.plasterHi} stroke={C.plasterHi} strokeWidth={1.6} />
-      <Fill d={g.nearArm} fill={C.skin} />
-      <g transform={head}>
-        <Fill d={HEAD.face} fill={C.skin} />
-        {bun && <Fill d={HEAD.bun} fill={C.hair} />}
-        <Fill d={HEAD.hair} fill={C.hair} />
-        <Line d={HEAD.shine} stroke={C.seaL} strokeWidth={0.8} />
-        <Face colour={C.hair} />
-      </g>
-      {g.weights.map(([x, y]) => (
-        <path key={x} d={WEIGHT} transform={`translate(${x},${y})`} fill={C.hair} stroke={C.plasterHi} strokeWidth={1.2} strokeLinejoin="round" />
+      {parts.map((part, i) => (
+        <g key={i}>
+          <Satin laid={part} colour={dress[part.cloth]} thread={gap * 0.72} edgeWidth={1.15 * px} />
+          {part.cloth === 'vest' && <Line d={chest.under + chest.over} stroke={C.plasterHi} strokeWidth={1.1} />}
+        </g>
       ))}
+      <path d={eyeShape(shape)} fill={C.ink} />
+      {g.band && <Line d={g.band} stroke={T.gold[1]} strokeWidth={2.2} strokeDasharray="4 .6" />}
     </g>
   )
-}
+})

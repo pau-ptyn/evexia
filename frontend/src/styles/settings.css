@@ -11,6 +11,7 @@
 .settings-page { max-width: 38rem; padding-bottom: 32px; }
 .settings-page > * + * { margin-top: 16px; }
 .data-part { padding-bottom: 12px; }
+.data-part h2 { font-size: 1.0625rem; }
 .data-part > * + * { margin-top: 8px; }
 .data-part + .data-part { padding-top: 16px; border-top: 1px solid var(--plaster-dark); }
 .data-part .form { margin-top: 14px; }

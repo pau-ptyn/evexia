@@ -16,9 +16,9 @@ h1:focus, li:focus { outline: none; }
 h2 { font-size: 1.1875rem; }
 h3 { font-size: 1.0625rem; }
 .soft { color: var(--ink-soft); }
-.art-sea .soft { color: #e6f0ee; }
+.art-sea .soft { color: #e9dfc8; }
 a { color: var(--sea); font-weight: 600; text-underline-offset: 4px; }
-.art-sea a { color: #f2f7f4; }
+.art-sea a { color: var(--cream); }
 .art-panel a { color: var(--sea-dark); }
 summary { min-height: 44px; display: flex; align-items: center; gap: 8px; width: fit-content; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
 summary::-webkit-details-marker { display: none; }
@@ -26,7 +26,8 @@ summary::after { content: ''; width: 8px; height: 8px; margin-top: -4px; border:
 details[open] > summary::after { margin-top: 4px; transform: rotate(225deg); }
 
 /* Page frame */
-.page { display: flex; flex-direction: column; min-height: 100dvh; }
+.page { display: flex; flex-direction: column; min-height: calc(100dvh - env(safe-area-inset-top)); }
+.is-flow .page:not(:has(.check-sea)) { padding-bottom: env(safe-area-inset-bottom); }
 .shell:not(.is-flow) .page { padding-bottom: var(--nav); }
 .shell:not(.is-flow) .page:has(.page-sea) { padding-bottom: 0; }
 .shell:not(.is-flow) .page-sea { padding-bottom: calc(var(--nav) + 12px + env(safe-area-inset-bottom)); }
@@ -44,7 +45,7 @@ details.reading { padding: 0; }
 details.reading[open] { padding-bottom: 12px; }
 .facts { padding-left: 1.2rem; }
 .facts li + li { margin-top: 8px; }
-.offline { padding: 10px var(--edge); background: var(--ink); color: #f2f7f4; font-weight: 600; }
+.offline { padding: 10px var(--edge); background: var(--ink); color: var(--cream); font-weight: 600; }
 .center-page { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; min-height: 80dvh; padding: 24px; text-align: center; }
 .center-page p { margin-top: 8px; max-width: 24rem; }
 .in-page { min-height: 60dvh; background: none !important; }
@@ -56,7 +57,7 @@ details.reading[open] { padding-bottom: 12px; }
 .title > .icon-button:first-child { margin-left: -12px; }
 .settings-link { margin-right: -8px; color: var(--sea); }
 
-.nav { position: fixed; z-index: 5; inset: auto 0 0; padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); border-top: 4px solid var(--ochre); }
+.nav { position: fixed; z-index: 5; inset: auto 0 0; padding: 8px calc(8px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left)); }
 /* A bar that stays while the page moves gets a straight edge: words would show through the gaps of a wavy one. */
 .nav .art-sea-edge { display: none; }
 .nav .art-sea-body { top: 0 !important; }
@@ -68,13 +69,14 @@ details.reading[open] { padding-bottom: 12px; }
 /* Today */
 .columns { display: grid; gap: 22px; padding: 16px var(--edge) 0; }
 .columns > * { min-width: 0; }
+.columns > .note { align-self: start; }
 .done-word:empty { display: none; }
 .eaten { display: grid; gap: 14px; align-content: start; }
 .workout-body { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; margin-top: 10px; flex-wrap: wrap; }
 .fold { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 .fold::after { content: ''; width: 8px; height: 8px; margin-top: -4px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
 .fold[aria-expanded='true']::after { margin-top: 4px; transform: rotate(225deg); }
-.workout-body:has(.fold) { margin-top: 4px; flex-wrap: nowrap; }
+.workout-body:has(.fold) { margin-top: 4px; }
 .workout-body:has(.fold) .mark-done { display: flex; align-items: center; gap: 4px; }
 .exercises { flex: 1 1 190px; list-style: none; padding: 0; }
 .exercises li { display: flex; justify-content: space-between; gap: 12px; padding-block: 3px; }
@@ -96,6 +98,9 @@ details.reading[open] { padding-bottom: 12px; }
 .meals li { display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 4px 12px; padding-block: 6px; }
 .meal-ask { grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 4px; }
 
+/* The name stands next to the date only where both fit on one line. */
+@media (min-width: 900px), (max-width: 379px) { .phone-name { display: none; } }
+@media (max-width: 899px) { .title:has(.phone-name) h1 { font-size: 1.25rem; } }
 @media (max-width: 359px) {
   .art-button-big { font-size: 1.1875rem; }
 }
@@ -104,11 +109,12 @@ details.reading[open] { padding-bottom: 12px; }
 @media (max-width: 899px) and (min-height: 560px) {
   html:has(.camera-sea) { scroll-padding-bottom: 210px; }
   html:has(.check-sea) { scroll-padding-bottom: 170px; }
-  .page .camera-sea, .page .check-sea { position: sticky; z-index: 4; bottom: 0; flex: none; margin-top: auto; border-top: 4px solid var(--ochre); }
+  .page .camera-sea, .page .check-sea { position: sticky; z-index: 4; bottom: 0; flex: none; margin-top: auto; }
   .page .camera-sea { padding-top: 12px; }
-  .shell:has(.camera-sea) .nav { border-top-color: transparent; background: var(--sea); background-clip: padding-box; }
   .camera-sea .art-sea-edge, .check-sea .art-sea-edge { display: none; }
   .camera-sea .art-sea-body, .check-sea .art-sea-body { top: 0 !important; }
+  /* The page fades out under the linen instead of being cut. */
+  .camera-sea::before { content: ''; position: absolute; inset: -22px 0 auto; height: 22px; background: linear-gradient(transparent, var(--plaster)); pointer-events: none; }
   .camera-sea .add-food { gap: 2px; padding-top: 0; }
   .camera-sea .art-button-big { min-height: 64px; font-size: 1.3125rem; }
   .camera-sea .art-button-drawing svg { max-height: 40px; width: auto; }
@@ -119,19 +125,24 @@ details.reading[open] { padding-bottom: 12px; }
   :root { --edge: 28px; }
 }
 
-/* Wide screens: the navigation becomes a painted side, and pages use two columns. */
+/* Wide screens: the navigation becomes a side of red cloth, and pages use two columns. */
 @media (min-width: 900px) {
   :root { --edge: 40px; }
   h1 { font-size: 2rem; }
   h2 { font-size: 1.375rem; }
   .shell { display: grid; grid-template-columns: var(--rail) minmax(0, 1fr); }
   .shell > main { min-width: 0; }
-  .nav, .is-flow .nav { display: block; position: sticky; top: 0; inset-inline: auto; height: 100dvh; padding: 28px 12px; border-top: 0; border-right: 4px solid var(--ochre); }
+  .nav, .is-flow .nav { display: block; position: sticky; top: 0; inset-inline: auto; height: 100dvh; padding: 28px 12px; }
   .nav nav { flex-direction: column; align-items: center; gap: 14px; margin-top: 36px; }
   .nav-logo { display: grid; justify-items: center; gap: 4px; font-size: 1.25rem; text-decoration: none; font-weight: 500; }
   .shell:not(.is-flow) .page { padding-bottom: 32px; }
   .shell:not(.is-flow) .page-sea { padding: 40px var(--edge); }
   .title { padding-block: 24px 18px; }
+  .columns:has(.eaten) > .note { grid-column: 1; }
+  .columns:has(.eaten) > .eaten { grid-column: 2; grid-row: 1 / span 2; }
   .columns { grid-template-columns: 1fr 1fr; gap: 36px 64px; max-width: 1240px; padding-top: 28px; }
   .add-food { grid-template-columns: minmax(0, 30rem) auto; justify-content: start; align-items: center; gap: 32px; max-width: 1160px; margin: 0; padding: 0; }
 }
+
+/* The first screen gets ready behind the opening picture. */
+.art-wall.opening { position: fixed; inset: 0; z-index: 100; }

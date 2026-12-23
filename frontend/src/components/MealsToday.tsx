@@ -20,6 +20,7 @@ export function MealsToday({ meals, access }: { meals: SavedMeal[]; access: Acce
 
 function Meal({ meal, access }: { meal: SavedMeal; access: Access }) {
   const [asking, setAsking] = useState(false)
+  const [kept, setKept] = useState(false)
   const remove = useDeleteMeal()
   const names = meal.items.map((i) => i.name).join(', ')
   const numbers = [access.calories && kcalText(meal.total.kcal), access.protein && `${rangeText(meal.total.protein)} g protein`].filter(Boolean)
@@ -34,10 +35,10 @@ function Meal({ meal, access }: { meal: SavedMeal; access: Access }) {
       {asking ? (
         <div role="group" aria-label={`Remove ${names}?`} className="meal-ask">
           <PaintButton autoFocus variant="outline" busy={remove.isPending} busyLabel="Removing" onClick={() => remove.mutate(meal.id)}>Remove meal</PaintButton>
-          <PaintButton variant="quiet" onClick={() => setAsking(false)}>Keep it</PaintButton>
+          <PaintButton variant="quiet" onClick={() => { setAsking(false); setKept(true) }}>Keep it</PaintButton>
         </div>
       ) : (
-        <PaintButton variant="quiet" aria-label={`Remove ${names}`} onClick={() => setAsking(true)}>Remove</PaintButton>
+        <PaintButton autoFocus={kept} variant="quiet" aria-label={`Remove ${names}`} onClick={() => setAsking(true)}>Remove</PaintButton>
       )}
     </li>
   )

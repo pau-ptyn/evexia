@@ -22,8 +22,8 @@ export const STATE_WORDS: Record<DayState, string> = {
   missed: 'Missed',
   today: 'Today',
   rest: 'Rest',
-  upcoming: 'Plan',
-  expected: 'Usual',
+  upcoming: 'Planned',
+  expected: 'Usual plan',
 }
 
 /** Works out which days are behind us. Rest days take this from the days around them. */
@@ -41,9 +41,10 @@ export function whenOf(days: readonly FriezeDay[]): When[] {
 
 export type FriezeVariant = 'today' | 'week'
 
+/** H: height. feet: where people stand. room: the most height a person may use. */
 const LOOK = {
-  today: { H: 206, band: 15, rock: 24, sink: 5, sd: 11, streaks: 26, flakes: 22, big: 1.72, small: 1.4, room: 136 },
-  week: { H: 158, band: 12, rock: 16, sink: 4, sd: 23, streaks: 22, flakes: 18, big: 1, small: 0.96, room: 106 },
+  today: { H: 206, feet: 156, big: 1.86, small: 1.42, room: 150 },
+  week: { H: 158, feet: 137, big: 1.04, small: 1.04, room: 116 },
 } as const
 
 export interface Slot {
@@ -92,7 +93,7 @@ export function friezeLayout(days: readonly FriezeDay[], variant: FriezeVariant,
     return { x: start, w, figure: { shape, scale, height: high * scale, x: start + w / 2 - ((box.left + box.right) / 2) * scale } }
   })
 
-  /** Where the paint stops. Whole frieze painted or bare when it is all past or all future. */
+  /** Where the stitches stop. All sewn or all bare when every day is past or every day is to come. */
   let edge = -40
   if (middle >= 0) {
     const slot = slots[middle]

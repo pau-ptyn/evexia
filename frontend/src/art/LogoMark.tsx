@@ -1,70 +1,33 @@
-import { useSurface, useSvgId, type Surface } from './hooks'
-import { LOGO_PATHS, type LogoVariant } from './logoPaths'
-import { C } from './palette'
-import { dab } from './paths'
+import { useSurface, type Surface } from './hooks'
+import large from './logo/logo.svg'
+import small from './logo/logo-small.svg'
+import { PaintPatch } from './PaintPatch'
 
-function Mark({ variant, sea, id }: { variant: LogoVariant; sea: boolean; id: string }) {
-  const main = sea ? '#F2F7F4' : C.sea
-  const [one, two, three] = LOGO_PATHS[variant]
-  if (variant === 'a') {
-    return (
-      <>
-        <path d={one} fill={main} />
-        <path d={two} fill={C.ochre} />
-      </>
-    )
-  }
-  if (variant === 'c') {
-    return (
-      <>
-        <path d={one} fill={main} />
-        <path d={two} fill={C.ochre} />
-      </>
-    )
-  }
-  const limbs = { fill: 'none', strokeLinecap: 'round', strokeLinejoin: 'round' } as const
-  const bare = sea ? '#E9B9A6' : C.sin
-  const under = sea ? C.sea : C.plasterHi
-  return (
-    <>
-      <path d={one} stroke={bare} strokeWidth={10} {...limbs} />
-      <path d={two} fill={under} stroke={bare} strokeWidth={2.4} />
-      <path d={one} stroke={under} strokeWidth={5.2} {...limbs} />
-      <clipPath id={id}>
-        <path d={three} />
-      </clipPath>
-      <g clipPath={`url(#${id})`}>
-        <path d={one} stroke={main} strokeWidth={10} {...limbs} />
-        <path d={two} fill={C.ochre} stroke={C.ochre} strokeWidth={2.4} />
-      </g>
-    </>
-  )
-}
+/** There is one logo now, so this is not used. It stays until the screens stop passing a variant. */
+export type LogoVariant = string
 
 export interface LogoProps {
-  /** 'a' wave person, 'b' half painted lunge, 'c' brush-stroke swallow (default). */
+  /** Not used: there is one logo, the long jumper. */
   variant?: LogoVariant
   /** Height of the mark in px. The name is sized to fit. */
   size?: number
   withName?: boolean
-  /** Draw the mark on a sea-blue app icon. */
+  /** Draw the mark on the clay ground of the app icon. */
   icon?: 'square' | 'round'
   on?: Surface
   className?: string
 }
 
-export function Logo({ variant = 'c', size = 32, withName, icon, on, className = '' }: LogoProps) {
-  const id = useSvgId()
+/** The long jumper with the stone weights. On navy or red cloth it stands on a small linen patch. */
+export function Logo({ size = 32, withName, icon, on, className = '' }: LogoProps) {
   const sea = useSurface(on) === 'sea'
+  const inside = icon === 'round' ? 0.7 : icon || sea ? 0.8 : 1
   return (
-    <span className={`art-logo ${className}`} style={{ gap: size * 0.28, fontSize: size * 0.75, color: sea ? '#F2F7F4' : C.sea }}>
-      <svg width={size} height={size} viewBox="0 0 64 64" style={{ display: 'block', flex: 'none' }} {...(withName ? { 'aria-hidden': true } : { role: 'img', 'aria-label': 'Evexia' })}>
-        {icon === 'square' && <path d={dab(0.5, 0.5, 63, 63, 1.2, 12, 24)} fill={C.sea} />}
-        {icon === 'round' && <circle cx={32} cy={32} r={32} fill={C.sea} />}
-        <g transform={icon ? `translate(32,32) scale(${icon === 'round' ? 0.62 : 0.7}) translate(-32,-32)` : undefined}>
-          <Mark variant={variant} sea={sea || Boolean(icon)} id={id} />
-        </g>
-      </svg>
+    <span className={`art-logo ${sea ? 'is-light' : ''} ${className}`} style={{ gap: size * 0.28, fontSize: size * 0.75 }}>
+      <span className={`art-logo-mark ${icon ? `art-logo-${icon}` : ''}`} style={{ width: size, height: size }}>
+        {sea && !icon && <PaintPatch tone="linen" seed={12} />}
+        <img src={size * inside < 40 ? small : large} width={size * inside} height={size * inside} alt={withName ? '' : 'Evexia'} />
+      </span>
       {withName && <span>Evexia</span>}
     </span>
   )
@@ -81,7 +44,7 @@ export interface WordmarkProps {
 export function Wordmark({ size = 18, on, className = '' }: WordmarkProps) {
   const sea = useSurface(on) === 'sea'
   return (
-    <span className={`art-logo ${className}`} style={{ fontSize: size, color: sea ? '#F2F7F4' : C.sea }}>
+    <span className={`art-logo art-wordmark ${sea ? 'is-light' : ''} ${className}`} style={{ fontSize: size }}>
       Evexia
     </span>
   )

@@ -4,8 +4,8 @@
   "description": "Reach your weight goal with food photos and a weekly exercise plan. Estimates only.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#dae2dc",
-  "theme_color": "#dae2dc",
+  "background_color": "#efe5cf",
+  "theme_color": "#efe5cf",
   "icons": [
     { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },

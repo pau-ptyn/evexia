@@ -110,22 +110,19 @@ export type PaintChoiceProps = Omit<ComponentPropsWithRef<'input'>, 'type'> & {
   drawing?: ReactNode
 }
 
-/** Radio or checkbox in a painted box. Put radios of one question in a fieldset. */
+/** Radio or checkbox on a sewn patch. Put radios of one question in a fieldset. */
 export function PaintChoice({ type = 'radio', label, help, drawing, className = '', ...rest }: PaintChoiceProps) {
   const id = useId()
   const radio = type === 'radio'
   return (
     <label className={`art-choice ${rest.disabled ? 'is-off' : ''} ${className}`}>
-      <input {...rest} type={type} aria-labelledby={`${id}-label`} aria-describedby={help ? `${id}-help` : rest['aria-describedby']} />
+      <input {...rest} type={type} aria-labelledby={`${id}-label`} aria-describedby={[help && `${id}-help`, rest['aria-describedby']].filter(Boolean).join(' ') || undefined} />
       <span className="art-choice-plain"><PaintPatch tone="outline" seed={64} /></span>
       <span className="art-choice-chosen"><PaintPatch tone="day" seed={64} /></span>
       <span aria-hidden="true" className={`art-tick art-tick-${type}`}>
         <svg width="26" height="26" viewBox="0 0 26 26">
-          <path d={radio ? 'M13,3C19,3 23,7.5 22.8,13C23,19 18.5,23 13,22.8C7,23 3,18.5 3.2,13C3,7 7.5,3 13,3Z' : 'M4,4C10,3 17,3.2 22,4C23,10 22.8,17 22,22C16,23 9,22.8 4,22C3,16 3.2,9 4,4Z'} />
-          <path
-            className="art-tick-paint"
-            d={radio ? 'M13,7.5C16.5,7.5 18.6,10 18.4,13C18.5,16.5 16,18.5 13,18.4C9.5,18.5 7.5,16 7.6,13C7.5,9.5 10,7.5 13,7.5Z' : 'M7,13C9,14.5 10.5,16.5 11.5,18.5C13.5,14 16,10.5 19.5,7.5'}
-          />
+          {radio ? <circle cx={13} cy={13} r={9.8} /> : <path d="M4 4C10 3 17 3.2 22 4C23 10 22.8 17 22 22C16 23 9 22.8 4 22C3 16 3.2 9 4 4Z" />}
+          <path className="art-tick-paint" d={radio ? 'M8.5 10H17.5M7.6 13H18.4M8.5 16H17.5' : 'M7 13L11.5 18.5L19.5 7.5'} />
         </svg>
       </span>
       {drawing && <span className="art-button-drawing">{drawing}</span>}
@@ -148,7 +145,7 @@ export function NavTile({ name, children, active }: NavTileProps) {
   return (
     <span className={`art-navtile ${active ? 'is-active' : ''}`}>
       {active && <PaintPatch tone="light" seed={65} />}
-      <NavIcon name={name} />
+      <NavIcon name={name} size={28} />
       <span>{children}</span>
     </span>
   )

@@ -3,24 +3,33 @@
 .month-top h2 { flex: 1; }
 .is-next svg { transform: scaleX(-1); }
 .grid { width: 100%; border-collapse: collapse; table-layout: fixed; text-align: center; }
-.grid th { padding-block: 6px; color: var(--ink-soft); font-size: 0.9375rem; font-weight: 400; }
+.grid th { padding-block: 6px; color: var(--ink-soft); font-size: min(0.9375rem, 4.8vw); font-weight: 400; }
 .grid td { padding: 0; height: 52px; }
 .cell { position: relative; isolation: isolate; display: grid; align-content: center; gap: 1px; width: 100%; max-width: 60px; min-height: 50px; margin-inline: auto; padding: 2px 4px; border: 0; background: none; color: var(--ink); cursor: pointer; }
 div.cell { cursor: default; }
 .cell > .art-patch { z-index: -1; }
 .cell-number { display: block; font-size: 1.0625rem; font-weight: 500; line-height: 1.4; }
-.is-today .cell-number, .cell[aria-pressed='true'] .cell-number { font-weight: 800; }
+.is-today .cell-number, .cell[aria-pressed='true'] .cell-number { font-weight: 700; }
 .cell[aria-pressed='true'] .cell-number { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
-.cell-empty { display: block; height: 10px; }
+.cell-empty { display: block; height: 16px; }
 .month-wait { min-height: 300px; padding: 20px 8px; }
 .marks { display: flex; flex-wrap: wrap; gap: 4px 16px; list-style: none; padding: 10px 8px 0; color: var(--ink-soft); font-size: 0.875rem; }
 .marks li { display: flex; align-items: center; gap: 6px; }
-.day-sea .workout { padding-top: 12px; }
+.day-sea { border-top: 2px dashed var(--red-earth); }
+.day-sea .workout { padding-top: 0; }
+.day-sea h2 { padding-right: 44px; }
+.day-flower { position: absolute; top: 18px; right: 22px; }
+
+@media (max-width: 359px) {
+  .month { padding-inline: 4px; }
+  .month-top { padding-left: 16px; }
+  .marks { padding-inline: 16px; }
+}
 
 @media (min-width: 900px) {
   .calendar-columns { flex: 1; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(340px, 1fr); }
   .month { padding: 28px 32px 32px; }
   .grid td { height: 62px; }
   .shell:not(.is-flow) .page:has(.day-sea) { padding-bottom: 0; }
-  .shell:not(.is-flow) .day-sea { margin-top: 0; padding: 44px 36px; }
+  .shell:not(.is-flow) .day-sea { margin-top: 0; padding: 44px 36px; border-top: 0; border-left: 2px dashed var(--red-earth); }
 }

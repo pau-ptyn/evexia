@@ -7,7 +7,7 @@ import { amountText, stateText, titleWithTime } from '../lib/days'
 import { useWide } from './hooks'
 import { ErrorNote } from './Problem'
 
-/** One day of the plan, with everything that can be done to it. Works on the wall and on the sea. */
+/** One day of the plan, with everything that can be done to it. Works on every cloth. */
 export function Workout({ day, week, dated }: { day: Day; /** The other days, to find rest days to move to. */ week: Day[]; /** Name the date in the heading. */ dated?: boolean }) {
   const now = today()
   const wide = useWide()
@@ -51,7 +51,7 @@ export function Workout({ day, week, dated }: { day: Day; /** The other days, to
         ) : (
           <Exercises day={day} />
         )}
-        {isToday && <MarkDone day={day} />}
+        {isToday && <MarkDone day={day} main={dated} />}
       </div>
       {(open || !folds) && <>
       {folds && <Exercises day={day} />}
@@ -90,13 +90,13 @@ function Exercises({ day }: { day: Day }) {
   )
 }
 
-function MarkDone({ day }: { day: Day }) {
+function MarkDone({ day, main }: { day: Day; /** The main button of the page, as in the calendar. */ main?: boolean }) {
   const mark = useMarkDone(day.date)
   const done = day.state === 'done'
   return (
     <div className="mark-done">
       <p role="status" className="done-word">{done ? 'Done for today' : ''}</p>
-      <PaintButton variant={done ? 'quiet' : 'outline'} busy={mark.isPending} busyLabel="Saving" onClick={() => mark.mutate(!done)}>
+      <PaintButton variant={done ? 'quiet' : main ? 'main' : 'outline'} busy={mark.isPending} busyLabel="Saving" onClick={() => mark.mutate(!done)}>
         {done ? 'Undo' : 'Mark as done'}
       </PaintButton>
       <ErrorNote error={mark.error} />
@@ -128,7 +128,7 @@ function MoveDay({ day, week }: { day: Day; week: Day[] }) {
   )
 }
 
-/** The Sunday job did not make this week. Saving the same answers again makes the days that are left. */
+/** The weekly job did not make this week. Saving the same answers again makes the days that are left. */
 function MissingWeek() {
   const profile = useProfile().data?.profile
   const save = useSaveProfile()

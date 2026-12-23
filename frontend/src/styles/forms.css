@@ -1,4 +1,4 @@
-.form { display: grid; gap: 22px; max-width: 34rem; }
+.form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; max-width: 34rem; }
 .form-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
 .form-buttons > .art-button:not(.art-button-quiet) { min-width: 132px; }
 .form-slow:empty { display: none; }
@@ -6,9 +6,9 @@
 .question { min-width: 0; padding: 0; border: 0; }
 .question legend { padding: 0; font-weight: 600; }
 .choices { display: grid; gap: 10px; margin-top: 8px; }
-.choices.is-row { grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); }
+.choices.is-row { grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); }
 .choice-figure { display: grid; place-items: center; width: 56px; height: 58px; }
-.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 16px; }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: 16px; }
 .password { position: relative; }
 .password .art-field-box { padding-right: 72px; }
 .password-look { position: absolute; top: 26px; right: 4px; min-width: 60px; height: 48px; border: 0; background: none; color: var(--sea-dark); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }

@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { Logo, NavIcon, NavTile, Sea, Wall, type NavIconName } from '../art'
-import { LOGO } from '../lib/brand'
 import { useOnline } from './hooks'
 
 const PLACES: { to: string; name: NavIconName; label: string }[] = [
@@ -15,7 +14,7 @@ function Nav() {
   return (
     <Sea className="nav" seed={44}>
       <Link to="/" className="nav-logo" aria-label="Evexia, today">
-        <Logo variant={LOGO} size={52} />
+        <Logo size={52} />
         <span aria-hidden="true">Evexia</span>
       </Link>
       <nav aria-label="Main">
@@ -59,19 +58,19 @@ export const SettingsLink = () => (
   </Link>
 )
 
-/** Pages for people who are not signed in: a painted side on wide screens, the form on the wall. */
+/** Pages for people who are not signed in: a navy cloth on wide screens, the form on the linen. */
 export function Outside({ art, children }: { art: ReactNode; children: ReactNode }) {
   return (
     <Wall className="outside">
       <OfflineBar />
       <div className="outside-top">
         <Link to="/welcome" className="outside-logo">
-          <Logo variant={LOGO} size={34} withName />
+          <Logo size={34} withName />
         </Link>
       </div>
       <Sea className="outside-art" seed={46}>
         <Link to="/welcome" className="outside-logo">
-          <Logo variant={LOGO} size={44} withName />
+          <Logo size={44} withName />
         </Link>
         {art}
       </Sea>

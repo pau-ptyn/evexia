@@ -2,7 +2,7 @@
 
     python e2e/backend.py serve    start with an empty database on port 8010
     python e2e/backend.py invite   print a new sign up code
-    python e2e/backend.py history EMAIL   give a user three weeks of made-up weigh-ins, meals and a report
+    python e2e/backend.py history EMAIL   give a user four weeks of made-up exercise, weigh-ins, meals and a report
     python e2e/backend.py sample   fill the read-only sample account
 
 It runs from the backend folder. Nothing here is used outside tests.
@@ -57,10 +57,13 @@ def new_database() -> None:
 
 
 def history(s, user) -> None:
-    """Weigh-ins, meals and a report before today, so every screen has something to show."""
+    """Exercise, weigh-ins, meals and a report before today, so every screen has something to show."""
+    from app.health import service as health
     from app.models import Food, Meal, MealItem, Report, WeighIn
 
     today = clock.today()
+    if health.access(user.profile).plan:
+        exercise_weeks(s, user, today)
     goal = user.profile.goal
     kg = float(user.profile.start_kg)
     for ago in range(27, 0, -1):
@@ -91,6 +94,24 @@ def history(s, user) -> None:
         "workouts_planned": 4, "target_changed": False,
         "reason": "Your weight is changing at a good pace, so your target stays the same."}))
     s.commit()
+
+
+def exercise_weeks(s, user, today: date) -> None:
+    """Plans from four weeks ago on. Yesterday and a few other days are missed, the rest is done."""
+    from sqlalchemy import delete
+
+    from app.exercise import service as exercise
+    from app.models import PlanDay, PlanWeek
+
+    monday = clock.monday(today)
+    s.execute(delete(PlanWeek).where(PlanWeek.user_id == user.id))
+    for ago in range(4, -1, -1):
+        week = exercise.ensure_week(s, user, monday - timedelta(weeks=ago))
+        s.flush()
+        for day in s.scalars(select(PlanDay).where(PlanDay.week_id == week.id, PlanDay.kind == "workout", PlanDay.date < today)):
+            if day.date != today - timedelta(days=1) and day.date.day % 11 != 4:
+                day.done_at = datetime(day.date.year, day.date.month, day.date.day, 10, tzinfo=UTC)
+        s.flush()
 
 
 def sample(s) -> None:

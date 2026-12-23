@@ -21,6 +21,7 @@ function Estimates({ back, show }: { back: string; show: Pick<Access, 'calories'
           <h2>Not medical advice</h2>
           {WARNING.map((text) => <p key={text}>{text}</p>)}
           <p>No health professional has checked the rules in this app.</p>
+          <p><Link to="/terms">Terms and privacy</Link></p>
         </section>
         {show.food_log && <section>
           <h2>Food</h2>
@@ -32,8 +33,8 @@ function Estimates({ back, show }: { back: string; show: Pick<Access, 'calories'
         {show.calories && <section>
           <h2>Daily target</h2>
           <p>We estimate what your body uses with the {out('https://pubmed.ncbi.nlm.nih.gov/2305711/', 'Mifflin formula')}, then multiply it for how active your day is. It uses your weight, height, age and sex. We do not know how accurate it is for Filipinos.</p>
-          <p>To gain, we add about 300 kcal a day, the low end of what {out('https://www.nhs.uk/live-well/healthy-weight/managing-your-weight/healthy-ways-to-gain-weight/', 'the NHS suggests')}. To lose, we take away 300 to 500 kcal, and never go below 1,200 kcal for women or 1,500 kcal for men.</p>
-          <p>Each Sunday we look at your average weight. The target changes by 100 kcal at most, and only after two weeks with 4 or more weigh-ins in each.</p>
+          <p>To gain, we add about 300 kcal a day, the low end of what {out('https://www.nhs.uk/live-well/healthy-weight/managing-your-weight/healthy-ways-to-gain-weight/', 'the NHS suggests')}. To lose, we take away up to 500 kcal, never more than 20% of your daily need, and never go below 1,200 kcal for women or 1,500 kcal for men.</p>
+          <p>Just after midnight on Monday we look at your average weight for the full week before. After two weeks with 4 or more weigh-ins in each, the target can change, usually by 100 kcal at most. It can change more to stay inside a safety limit, when you reach your goal, or when you save new answers.</p>
         </section>}
         {show.plan && <section>
           <h2>Exercise</h2>
