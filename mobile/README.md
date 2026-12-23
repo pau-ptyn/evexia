@@ -1,0 +1,71 @@
+# Evexia for Android
+
+This folder packs the screens from `../frontend` into an Android app with Capacitor. Change the screens there, not here.
+
+You need Node 24 and Android Studio. Run every command below in PowerShell, from this `mobile` folder.
+The first time, get the packages:
+
+```powershell
+npm ci
+npm --prefix ../frontend ci
+```
+
+## Test version in the emulator
+
+1. Start the emulator, and start the Evexia API on port 8000.
+2. Let the emulator reach that port. Do this again each time the emulator restarts:
+
+   ```powershell
+   adb reverse tcp:8000 tcp:8000
+   ```
+
+3. Build and install:
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File scripts\build-apk.ps1 -ApiUrl http://localhost:8000 -Test -Install
+   ```
+
+The file is `dist\Evexia-<version>-test.apk`. Use it only for testing. It needs no key of yours.
+
+## Make a release
+
+### Once: make your key
+
+Only the owner does this. The command asks for a password. Choose a long one.
+
+```powershell
+& "C:\Program Files\Android\Android Studio\jbr\bin\keytool.exe" -genkeypair -v -storetype PKCS12 -keystore "$HOME\evexia-release.keystore" -alias evexia -keyalg RSA -keysize 4096 -validity 10000
+```
+
+It also asks for your name and city. Anyone who has the app can read these answers, so you can leave them empty.
+
+Then make a file `mobile\.env.signing` with these two lines. Git ignores this file. Never share it.
+
+```
+EVEXIA_KEYSTORE=C:\Users\YOU\evexia-release.keystore
+EVEXIA_KEYSTORE_PASSWORD=your password
+```
+
+You can also set two environment variables with the same names. They win over the file.
+
+### Every release
+
+1. In `android\app\build.gradle`, add 1 to `versionCode` and change `versionName`.
+2. Build, with the real address of the server. It must start with `https`:
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File scripts\build-apk.ps1 -ApiUrl https://your-server
+   ```
+
+The signed app is `dist\Evexia-<version>.apk`. Add `-Install` to put it on a connected phone.
+
+A test version and a release have different signatures, so one cannot replace the other. Remove the old one first.
+
+## Do not lose the keystore
+
+Android accepts an update only when it is signed with the same key as the installed app.
+
+- If you lose the keystore or its password, you cannot update the app. Nobody can make the same key again. Every user must remove the app and install a new one.
+- If someone else gets both, they can make a false update that phones accept.
+
+Keep a copy of the keystore in a second safe place, such as a USB drive, and the password in a password manager. Never put them in git.

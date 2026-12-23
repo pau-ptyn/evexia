@@ -1,0 +1,20 @@
+{
+  "name": "evexia-android",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Packs the Evexia screens from ../frontend into an Android app",
+  "scripts": {
+    "web": "npm --prefix ../frontend run build -- --outDir ../mobile/www --emptyOutDir",
+    "sync": "npm run web && cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.2.1",
+    "@capacitor/app": "9.0.3",
+    "@capacitor/core": "9.2.1",
+    "@capacitor/filesystem": "9.0.0",
+    "@capacitor/share": "9.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.1"
+  }
+}

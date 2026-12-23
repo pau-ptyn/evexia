@@ -1,0 +1,10 @@
+{
+  "appId": "com.evexia.app",
+  "appName": "Evexia",
+  "webDir": "www",
+  "backgroundColor": "#efe5cf",
+  "plugins": {
+    "CapacitorHttp": { "enabled": true },
+    "CapacitorCookies": { "enabled": true }
+  }
+}
