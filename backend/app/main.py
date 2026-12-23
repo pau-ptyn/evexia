@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 
 from app import errors
+from app.auth.origin import OriginCheck
 from app.auth.router import router as auth
 from app.exercise.router import router as exercise
 from app.foods.router import router as foods
@@ -12,6 +13,7 @@ from app.telegram.router import router as telegram
 def create_app() -> FastAPI:
     app = FastAPI(title="Evexia", docs_url=None, redoc_url=None, openapi_url=None)
     errors.install(app)
+    app.add_middleware(OriginCheck)
 
     @app.get("/api/health")
     def alive() -> dict:

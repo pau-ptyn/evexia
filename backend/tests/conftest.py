@@ -2,7 +2,7 @@ import os
 import uuid
 from datetime import date
 
-os.environ.update(APP_ENV="test", READER="fake", GEMINI_API_KEY="", TELEGRAM_BOT_TOKEN="")
+os.environ.update(APP_ENV="test", WEB_ORIGIN="http://localhost:5173", READER="fake", GEMINI_API_KEY="", TELEGRAM_BOT_TOKEN="")
 
 import pytest
 from fastapi.testclient import TestClient
