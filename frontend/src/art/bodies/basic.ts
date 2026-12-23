@@ -1,5 +1,10 @@
-/** The ten general bodies, for days and page pictures. */
-import { box, dumbbell, type Body } from './rig'
+/** The general bodies, for days, page pictures and the loading screen. */
+import { curve, place, type Point } from '../paths'
+import { box, dumbbell, type Body, type Shape } from './rig'
+
+const STONE: Point[] = [[-7, 1], [-7.5, -4], [-3, -6.4], [1.5, -4.4], [6, -6], [9.5, -3], [9, 2], [4, 4.6], [0, 3], [-4, 4.4]]
+/** The stone weight of a Greek long jumper. */
+const stone = (x: number, y: number): Shape => ['stone', place(curve(STONE, true, 3), x, y, 0.85)]
 
 export const BASIC = {
   push: { hip: [-3, 79], shoulder: [25, 69], head: [38, 64.5], turn: 25, near: { foot: [[-47, 91], [-44, 98.4], 0], hand: [[27, 96], 0, 4] }, far: { foot: [[-43, 91], [-40, 98.4], 0], hand: [[31, 95.4], 0, 4] }, hair: 'short' },
@@ -15,4 +20,6 @@ export const BASIC = {
   stretch: { view: 'front', hip: [0, 53], shoulder: [7, 27], head: [13, 14], turn: 20, near: { foot: [[-15, 93], [-20, 97.4], 0], hand: [[21, -2], [4, 4]] }, far: { foot: [[15, 93], [20, 97.4], 0], hand: [[10, 49], [21, 42]] }, hair: 'bun' },
   rest: { hip: [-10, 92], shoulder: [-7, 64], head: [-1, 51], turn: 8, bend: 3, near: { foot: [[17, 94], [25, 97.6]], hand: [[16, 78], [2, 80]] }, far: { foot: [[21, 93.6], [29, 97.2]], hand: [[19, 77], [6, 79]] }, hair: 'bun' },
   restLean: { hip: [0, 92], shoulder: [-13, 67], head: [-15, 53], turn: -14, near: { foot: [[27, 94], [35, 97.6]], hand: [[-21, 94], -1, 170] }, far: { foot: [[21, 93.6], [29, 97.2]], hand: [[-17, 93.6], -1, 170] }, hair: 'short' },
+  /** The long jumper of the logo, for the loading screen. */
+  jump: { hip: [-20, 73], shoulder: [-12, 46.5], head: [-6, 33.5], turn: 6, near: { foot: [[-1, 94], [7, 97.6]], hand: [[14.5, 44], 1] }, far: { foot: [[5, 93.6], [13, 97.2]], hand: [[17, 38.5], 1] }, hair: 'short', fists: true, between: [stone(22, 37.5)], over: [stone(18.5, 43.5)] },
 } as const satisfies Record<string, Body>

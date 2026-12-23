@@ -1,6 +1,5 @@
 import { BASIC } from './bodies/basic'
 import { EXERCISES } from './bodies'
-import { drawJumper } from './bodies/jumper'
 import { drawBody, type Cloth } from './bodies/rig'
 import { cached, line } from './paths'
 import { lay, type Laid } from './stitch'
@@ -12,7 +11,7 @@ export type Hair = 'short' | 'bun'
 
 const PREFIX = 'exercise:'
 /** Narrow versions keep long poses readable in a small day of the week. An exercise has its own body. */
-export type PoseShape = keyof typeof BASIC | 'jump' | `exercise:${string}`
+export type PoseShape = keyof typeof BASIC | `exercise:${string}`
 const isExercise = (name: string): name is `exercise:${string}` => name.startsWith(PREFIX)
 
 /** The body of one exercise by its id, or the general pose when there is no drawing for it. */
@@ -22,7 +21,7 @@ export interface Part extends Laid {
   cloth: Cloth
 }
 
-const built = cached((name: PoseShape) => (name === 'jump' ? drawJumper() : drawBody(isExercise(name) ? EXERCISES[name.slice(PREFIX.length)] : BASIC[name])))
+const built = cached((name: PoseShape) => drawBody(isExercise(name) ? EXERCISES[name.slice(PREFIX.length)] : BASIC[name]))
 
 /** Shape and size of one pose. Feet stand near y = 98. */
 export const poseShape = (name: PoseShape) => built(name)
