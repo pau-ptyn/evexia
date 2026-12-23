@@ -129,6 +129,7 @@ def save_profile(db: Session, user: User, data: ProfileIn) -> Profile:
         raise ApiError(422, *problem)
 
     before = _target_inputs(profile)
+    replan = profile is not None and any(getattr(profile, n) != values[n] for n in ("place", "days_per_week", "level"))
     if profile:
         for name, value in values.items():
             setattr(profile, name, value)
@@ -151,7 +152,12 @@ def save_profile(db: Session, user: User, data: ProfileIn) -> Profile:
     if allowed.plan:
         from app.exercise import service as exercise
 
-        exercise.ensure_week(db, user, clock.monday(today), start=today)
+        # Next week is planned on Sundays, so a change made today must reach it too.
+        for start in [today, today + timedelta(days=1)] if today.weekday() == 6 else [today]:
+            if replan:
+                exercise.rebuild_week(db, user, start)
+            else:
+                exercise.ensure_week(db, user, clock.monday(start), start=start)
         db.commit()
     return profile
 

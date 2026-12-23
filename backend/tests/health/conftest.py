@@ -29,6 +29,7 @@ def weeks_made(monkeypatch) -> list:
     calls = []
     fake = ModuleType("app.exercise.service")
     fake.ensure_week = lambda db, user, monday, start=None: calls.append((user.id, monday, start))
+    fake.rebuild_week = lambda db, user, on: calls.append((user.id, "rebuild", on))
     monkeypatch.setitem(sys.modules, "app.exercise.service", fake)
     import app.exercise
 

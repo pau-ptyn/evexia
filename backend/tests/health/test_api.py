@@ -57,7 +57,8 @@ def test_first_save_makes_weigh_in_target_and_week(api, me, answers, weeks_made,
     assert api.get("/api/profile").json() == body
     assert api.get("/api/target").json() == {k: body[k] for k in ("target", "access", "message")}
     assert api.get("/api/weigh-ins").json()["items"] == [{"date": "2026-12-06", "kg": 60}]
-    assert weeks_made == [(me.id, date(2026, 11, 30), today)]
+    next_monday = date(2026, 12, 7)  # today is a Sunday, so next week is planned too
+    assert weeks_made == [(me.id, date(2026, 11, 30), today), (me.id, next_monday, next_monday)]
 
 
 def test_no_profile_yet(api):
@@ -135,7 +136,7 @@ def test_a_new_restriction_applies_at_once(api, me, db, answers, weeks_made, tod
         assert body["message"]
         assert all(db.scalars(select(Target.ended).where(Target.user_id == me.id)))
     if "plan" in allowed:
-        assert len(plan_dates(db, me)) == 14 and len(weeks_made) == 1
+        assert len(plan_dates(db, me)) == 14 and len(weeks_made) == 2
     else:
         assert max(plan_dates(db, me)) < today and not weeks_made
     assert api.get("/api/weigh-ins").status_code == (200 if "weight" in allowed else 403)
