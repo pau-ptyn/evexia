@@ -1,0 +1,20 @@
+/** Same values as tokens.css, needed here because SVG data images cannot read CSS variables. */
+export const C = {
+  ink: '#15303D',
+  inkSoft: '#38515C',
+  plaster: '#DAE2DC',
+  plasterHi: '#EAEFE8',
+  plasterLo: '#C3CFCA',
+  sea: '#1C5474',
+  seaD: '#133E57',
+  seaL: '#3D86A3',
+  sky: '#8FBFC9',
+  ochre: '#E2A63B',
+  ochreD: '#B97A1E',
+  sin: '#9A4229',
+  skin: '#B76A42',
+  skinD: '#8E4B2E',
+  leaf: '#3F7466',
+  leafL: '#7FA893',
+  hair: '#10242E',
+} as const
