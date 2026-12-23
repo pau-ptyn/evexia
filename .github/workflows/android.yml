@@ -55,5 +55,5 @@ jobs:
           VITE_API_URL: https://example.invalid # this build is never installed
         run: npm run sync
       # "sh", because a commit from Windows does not mark gradlew as a program.
-      - run: sh gradlew assembleDebug --console=plain --no-daemon
+      - run: sh gradlew testDebugUnitTest assembleDebug --console=plain --no-daemon
         working-directory: mobile/android

@@ -142,7 +142,7 @@ Saved meals copy the nutrition values used, so later food table changes do not c
 - Health answers are stored only as needed: which safety rule applies, not free text.
 - Sign up shows a one-time recovery code, stored only as a hash. A reset ends all sessions. The owner can also create a short-lived reset link with a command.
 - Delete account removes all of the user's rows.
-- Keys live in `.env` locally and in host settings online. The current Gemini key was pasted in a chat, so it **must be replaced before going live**.
+- Keys live in `.env` locally and in host settings online. The live site gets a new Gemini key of its own.
 
 ## Free limits
 

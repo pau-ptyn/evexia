@@ -57,6 +57,27 @@ These are our own judgement, kept inside or near the ranges above. Do not cite a
 10. Fast loss: say to see a doctor before anything else, and never lower the target in that review. The goal and underweight stops still apply.
 11. Goal reached: end the plan to lose or gain. With fewer than 4 weigh-ins in the week, the latest weight decides.
 
+## Steps and exercise check
+
+Checked 2026-12-23. The app screens use the safety text `EXERCISE_SAFETY` in `frontend/src/lib/terms.ts`.
+
+| Rule | Source |
+|---|---|
+| Adults: 150-300 minutes of moderate movement a week, or 75-150 minutes of hard movement, or a mix. Some is better than none. Start small and add more slowly | [WHO 2020, at a glance](https://iris.who.int/server/api/core/bitstreams/faa83413-d89e-4be9-bb01-b24671aef7ca/content) |
+| No step goal. The WHO advice for adults is in minutes | same |
+| Do not start with a fever, chest pain, shortness of breath, or a painful or swollen muscle or joint. Ask a doctor first with a long-term illness, or when over 69 and not used to being very active. Do not hold your breath | [CDC, Growing Stronger](https://www.cdc.gov/physicalactivity/downloads/growing_stronger.pdf), an older guide written for older adults |
+| Stop and rest with dizziness, chest pain, shortness of breath or nausea | [MedlinePlus](https://medlineplus.gov/ency/patientinstructions/000094.htm), written for people with heart disease |
+| Get emergency help if chest pain lasts | [American Heart Association](https://www.heart.org/en/health-topics/cardiac-rehab/getting-physically-active/develop-a-physical-activity-plan-for-you), read as a search excerpt, written for heart patients |
+
+**Eating disorder answer, current or past: no steps and no exercise check.**
+
+- One [review of 38 studies](https://pubmed.ncbi.nlm.nih.gov/39671845/) links diet and fitness apps to disordered eating and compulsive exercise. Some people felt guilt and pressure to meet goals.
+- One [review of 27 studies](https://pubmed.ncbi.nlm.nih.gov/40640999/) found the same kind of link for trackers, but experiments did not show it.
+- Neither review proves that tracking causes harm. A [small study of 30 patients](https://pubmed.ncbi.nlm.nih.gov/36006603/) had mixed results.
+- We read only the summaries. Hiding both features is our own careful choice, not an official rule.
+
+Our own choices: clear some space first, no streaks, no "burn it off" text, no calories from steps or reps, and the camera never says that a movement is safe.
+
 ## Warning text
 
 > Evexia gives estimates for healthy adults 18 and older. It is not medical advice. Do not use it to lose weight if you are pregnant, breastfeeding, or have or had an eating disorder. Talk to a doctor first if you have diabetes, kidney disease or another health condition, take regular medicine, follow a special diet, or lost weight without trying. If you use insulin or diabetes pills, eating less can make your blood sugar too low. Stop and get medical help if you feel faint, confused or unwell.
@@ -66,5 +87,7 @@ These are our own judgement, kept inside or near the ranges above. Do not cite a
 - How accurate the calorie formula is for Filipinos.
 - An official weekly gain rate for ordinary adults.
 - A WHO or FNRI minimum for daily calories.
+- An official safety text made for squats, push-ups and planks at home by healthy adults. We joined general advice.
+- How accurate the step counts, rep counts and plank times are in this app.
 - How many weigh-ins are needed before changing a target.
 - The CDC wording was read through a tool. Check it in a browser before showing it to users.
