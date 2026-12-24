@@ -102,6 +102,7 @@ export function Settings() {
                 </NavLink>
               </li>
             </ul>
+            <p className="soft settings-version">Evexia version {__APP_VERSION__}</p>
           </nav>
         )}
         {open && (

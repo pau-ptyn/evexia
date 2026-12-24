@@ -1,29 +1,15 @@
 import type { ReactNode } from 'react'
 import type { Profile } from '../api/types'
 import { FoodDrawing, PaintField } from '../art'
-import { birthInWords, today } from '../lib/dates'
 import type { BodyDraft } from '../lib/answers'
 import type { Errors } from '../lib/formErrors'
+import { BirthDate } from './BirthDate'
 import { Choice, Question } from './Form'
 
 interface FieldsProps {
   value: BodyDraft
   onChange: (next: BodyDraft) => void
   errors: Errors
-}
-
-/** `why` explains the sex question. People who see no calories must not read about them here. */
-export function PersonFields({ value, onChange, errors, why = 'We use this only if your health answers change later.' }: FieldsProps & { why?: string }) {
-  return (
-    <>
-      <PaintField label="Date of birth" type="date" min="1900-01-01" max={today()} autoComplete="bday" help={birthInWords(value.birth_date)} value={value.birth_date} error={errors.birth_date} onChange={(e) => onChange({ ...value, birth_date: e.target.value })} />
-      <Question legend="Sex" help={why} error={errors.sex} row>
-        {(['female', 'male'] as const).map((sex) => (
-          <Choice key={sex} name="sex" label={sex === 'female' ? 'Female' : 'Male'} checked={value.sex === sex} onChange={() => onChange({ ...value, sex })} />
-        ))}
-      </Question>
-    </>
-  )
 }
 
 const ACTIVITIES: { value: Profile['activity']; label: string; help: string }[] = [
@@ -55,7 +41,7 @@ export function BodyFields({ value, onChange, errors, keepsSteady, goalLine }: F
         {value.goal !== 'maintain' && <PaintField label="Goal weight" unit="kg" {...type('goal_kg')} />}
         <PaintField label="Height" unit="cm" {...type('height_cm')} />
       </div>
-      <PersonFields value={value} onChange={onChange} errors={errors} why="The calorie formula needs this." />
+      <BirthDate value={value.birth_date} error={errors.birth_date} onChange={(birth_date) => onChange({ ...value, birth_date })} />
       <Question legend="How active is a normal day?" help="Not counting exercise." error={errors.activity}>
         {ACTIVITIES.map((a) => (
           <Choice key={a.value} name="activity" label={a.label} help={a.help} checked={value.activity === a.value} onChange={() => onChange({ ...value, activity: a.value })} />

@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import type { ReadItem } from '../api/types'
 import { food, mealItem } from '../test/server'
-import { answerHealth, bodyErrors, healthAnswers, healthErrors, NO_ANSWERS, NO_BODY } from './answers'
+import { answerHealth, answerSex, asksPregnancy, bodyErrors, healthAnswers, healthErrors, NO_ANSWERS, NO_BODY } from './answers'
 import { CONSENT_FACTS } from './consent'
-import { addMonths, today, weekday, weekOf, weekTitle } from './dates'
+import { joinDate, splitDate, addMonths, today, weekday, weekOf, weekTitle } from './dates'
 import { amountOf, editItem, startMeal, toRequest, useDrafts, uuid } from './draft'
 import { foodKind } from './foodKind'
 import { asksForExercise, asksForWeight } from './health'
@@ -52,10 +52,20 @@ describe('numbers', () => {
 describe('health answers', () => {
   const no = { pregnant_or_breastfeeding: false, eating_disorder: false, kidney_disease: false, other_condition: false, doctor_ok: null }
   test('nothing is assumed, and the doctor question is only for conditions', () => {
-    expect(Object.keys(healthErrors(NO_ANSWERS))).toHaveLength(4)
-    expect(healthErrors(no)).toEqual({})
-    expect(healthErrors({ ...no, kidney_disease: true })).toHaveProperty('doctor_ok')
+    expect(Object.keys(healthErrors(NO_ANSWERS, ''))).toHaveLength(5)
+    expect(healthErrors(no, 'male')).toEqual({})
+    expect(healthErrors({ ...no, kidney_disease: true }, 'male')).toHaveProperty('doctor_ok')
     expect(healthAnswers({ ...no, doctor_ok: true }).doctor_ok).toBe(false)
+  })
+  test('only women are asked about pregnancy, and it is never assumed for them', () => {
+    const man = answerSex(NO_ANSWERS, '', 'male')
+    expect(man.pregnant_or_breastfeeding).toBe(false)
+    expect(asksPregnancy(man, 'male')).toBe(false)
+    const woman = answerSex(man, 'male', 'female')
+    expect(asksPregnancy(woman, 'female')).toBe(true)
+    expect(healthErrors({ ...no, pregnant_or_breastfeeding: woman.pregnant_or_breastfeeding }, 'female')).toHaveProperty('pregnant_or_breastfeeding')
+    expect(answerSex({ ...no, pregnant_or_breastfeeding: true }, 'female', 'female').pregnant_or_breastfeeding).toBe(true)
+    expect(asksPregnancy({ ...no, pregnant_or_breastfeeding: true }, 'male')).toBe(true)
   })
   test('a new condition asks about the doctor again', () => {
     const before = { ...no, other_condition: true, doctor_ok: true }
@@ -80,6 +90,14 @@ describe('health answers', () => {
     expect(bodyErrors({ ...d, goal: 'gain', goal_kg: '55' }).goal_kg).toMatch(/more than 60/)
     expect(bodyErrors({ ...d, goal: 'maintain' })).not.toHaveProperty('goal_kg')
   })
+})
+
+test('a birth date in three parts must be a real day', () => {
+  expect(joinDate({ year: '1998', month: '1', day: '5' })).toBe('1998-01-05')
+  expect(joinDate({ year: '2000', month: '2', day: '29' })).toBe('2000-02-29')
+  for (const [year, month, day] of [['2001', '2', '29'], ['1998', '4', '31'], ['98', '1', '5'], ['1998', '', '5'], ['1998', '1', ''], ['1998', '1', '0']]) expect(joinDate({ year, month, day })).toBe('')
+  expect(splitDate('1998-01-10')).toEqual({ year: '1998', month: '1', day: '10' })
+  expect(splitDate('')).toEqual({ year: '', month: '', day: '' })
 })
 
 describe('meal draft', () => {

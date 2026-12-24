@@ -75,7 +75,8 @@ export function PaintField({ label, hideLabel, help, error, unit, on, className 
   const sea = useSurface(on) === 'sea'
   const id = rest.id ?? auto
   const about = [rest['aria-describedby'], unit && `${id}-unit`, help && `${id}-help`, error && `${id}-error`].filter(Boolean).join(' ') || undefined
-  const shared = { id, 'aria-describedby': about, 'aria-invalid': error ? true : undefined }
+  const wrong = Boolean(error) || rest['aria-invalid'] === true
+  const shared = { id, 'aria-describedby': about, 'aria-invalid': wrong || undefined }
   let input: ReactNode
   if (rest.as === 'select') {
     const { as: _, ...props } = rest
@@ -93,7 +94,7 @@ export function PaintField({ label, hideLabel, help, error, unit, on, className 
         {label}
       </label>
       <div className="art-field-box">
-        <PaintPatch tone={error ? 'error' : 'field'} seed={60} />
+        <PaintPatch tone={wrong ? 'error' : 'field'} seed={60} />
         {input}
         {unit && <span id={`${id}-unit`}>{unit}</span>}
       </div>

@@ -4,7 +4,7 @@ const MANILA = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Manila', year:
 
 export const DAY_NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 const LONG_DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+export const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 
 export const today = (now = new Date()) => {
   const part = Object.fromEntries(MANILA.formatToParts(now).map((p) => [p.type, p.value]))
@@ -40,8 +40,17 @@ export const shortDay = (date: string) => DAY_NAMES[weekday(date)]
 export const longDate = (date: string) => `${LONG_DAYS[weekday(date)]} ${dayNumber(date)} ${monthName(date)}`
 /** The chosen day in words, because phones show month or day first. The year only when it is not this one. */
 export const dayInWords = (date: string) => (!date ? undefined : date.slice(0, 4) === today().slice(0, 4) ? longDate(date) : `${longDate(date)} ${Number(date.slice(0, 4))}`)
-/** "1 January 1998" */
-export const birthInWords = (date: string) => (date ? `${dayAndMonth(date)} ${Number(date.slice(0, 4))}` : undefined)
+/** For a date that is filled in as three parts. The month and day have no zero in front. */
+export function splitDate(date: string) {
+  const [year = '', month = '', day = ''] = date.split('-')
+  return { year, month: month.replace(/^0/, ''), day: day.replace(/^0/, '') }
+}
+/** Empty when the parts are not a real day, such as 31 February. */
+export function joinDate({ year, month, day }: ReturnType<typeof splitDate>) {
+  const date = `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`
+  if (!/^\d{4}-\d\d-\d\d$/.test(date) || Number.isNaN(parse(date).getTime())) return ''
+  return text(parse(date)) === date ? date : ''
+}
 /** "23 December" */
 export const dayAndMonth = (date: string) => `${dayNumber(date)} ${monthName(date)}`
 /** "23 Dec" */

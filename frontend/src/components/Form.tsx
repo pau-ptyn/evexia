@@ -1,5 +1,5 @@
 import { createContext, use, useId, useState, type ComponentProps, type FormEvent, type ReactNode } from 'react'
-import { PaintButton, PaintChoice, PaintField, PaintPatch, type PaintChoiceProps } from '../art'
+import { PaintButton, PaintChoice, PaintField, PaintPatch, type PaintChoiceProps, type PaintFieldProps } from '../art'
 import { serverErrors, type Errors } from '../lib/formErrors'
 import { ErrorNote } from './Problem'
 import { useFocusFirstError, useSlow } from './hooks'
@@ -56,6 +56,12 @@ const QuestionError = createContext<string | undefined>(undefined)
 
 /** One answer inside a Question. The message of the question is read with it. */
 export const Choice = (props: PaintChoiceProps) => <PaintChoice {...props} aria-describedby={use(QuestionError)} />
+
+/** One box of a question that needs more than one, such as the year of a date. */
+export function FieldPart(props: PaintFieldProps) {
+  const error = use(QuestionError)
+  return <PaintField {...props} aria-describedby={error} aria-invalid={error ? true : undefined} />
+}
 
 /** A group of choices that belong to one question. */
 export function Question({ legend, help, error, children, row }: { legend: string; help?: ReactNode; error?: string; children: ReactNode; row?: boolean }) {

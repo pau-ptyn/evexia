@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { account, agree, backend, bodyStep, choose, exerciseStep, getStarted, goalStep, healthy, next, saveCode, step } from './helpers.ts'
+import { account, agree, backend, bodyStep, born, choose, exerciseStep, getStarted, goalStep, healthy, next, saveCode, step } from './helpers.ts'
 
 test('the phone back button and a reload keep the answers', async ({ page }) => {
   await getStarted(page)
@@ -43,8 +43,7 @@ test('a goal the server refuses goes back to the body step and is fixed there', 
   await page.getByLabel('Weight now').fill('60')
   await page.getByLabel('Goal weight').fill('45')
   await page.getByLabel('Height').fill('170')
-  await page.getByLabel('Date of birth').fill('1998-01-01')
-  await page.getByRole('group', { name: 'Sex' }).getByLabel('Female', { exact: true }).check({ force: true })
+  await born(page)
   await page.getByRole('group', { name: /How active/ }).getByLabel('Light', { exact: true }).check({ force: true })
   await next(page)
   await exerciseStep(page)

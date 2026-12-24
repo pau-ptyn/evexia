@@ -45,7 +45,7 @@ These are our own judgement, kept inside or near the ranges above. Do not cite a
 
 ## Safety behaviour
 
-1. No target for anyone under 18, pregnant, breastfeeding, or with a current or past eating disorder.
+1. No target for anyone under 18, pregnant, breastfeeding, or with a current or past eating disorder. Sex is asked first, and only women get the pregnancy question. Someone who changes to female must answer it before saving.
 2. No automatic target until the user confirms they spoke to a doctor, if they have diabetes, kidney disease or another condition, take regular medicine, follow a medical diet, or lost weight without trying.
 3. Hide the protein target for kidney disease.
 4. Block weight loss when the current or goal BMI is below 18.5.

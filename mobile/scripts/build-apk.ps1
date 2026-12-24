@@ -1,4 +1,5 @@
 # Builds the Android app: dist\Evexia-<version>.apk
+# The version comes from frontend\package.json. Raise it first. Older APK files in dist are deleted.
 #
 #   Release:  powershell -ExecutionPolicy Bypass -File scripts\build-apk.ps1 -ApiUrl https://your-server
 #   Test:     powershell -ExecutionPolicy Bypass -File scripts\build-apk.ps1 -ApiUrl http://localhost:8000 -Test
@@ -69,7 +70,9 @@ try {
   $built = (Get-Content "$output\output-metadata.json" -Raw | ConvertFrom-Json).elements[0]
   New-Item -ItemType Directory -Force "$mobile\dist" | Out-Null
   if ($Test) {
-    $apk = "$mobile\dist\Evexia-$($built.versionName)-test.apk"
+    # "phone" uses a server on the internet. "emulator" needs the server on this computer.
+    $for = if ($url.Host -eq 'localhost') { 'emulator' } else { 'phone' }
+    $apk = "$mobile\dist\Evexia-$($built.versionName)-$for.apk"
     Copy-Item "$output\$($built.outputFile)" $apk -Force
   } else {
     # Signed here and not by Gradle, so the password never gets into the build files.
@@ -82,6 +85,8 @@ try {
     & "$tools\apksigner.bat" verify $apk
     if ($LASTEXITCODE) { throw 'The signature is not valid' }
   }
+  # Only the newest file stays, so nobody installs an old one by mistake.
+  Get-ChildItem "$mobile\dist" -Filter 'Evexia-*.apk' | Where-Object { $_.FullName -ne (Get-Item $apk).FullName } | Remove-Item
   "APK ready: $apk ($([math]::Round((Get-Item $apk).Length / 1MB, 1)) MB)"
   if ($Install) {
     & "$env:ANDROID_HOME\platform-tools\adb.exe" install -r $apk

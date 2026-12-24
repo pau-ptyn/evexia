@@ -14,10 +14,13 @@ describe('Settings', () => {
     ])
   })
 
-  test('says the date of birth in words', async () => {
+  test('fills in the saved date of birth', async () => {
     serve()
     open('/settings/goal')
-    expect(await screen.findByLabelText('Date of birth')).toHaveAccessibleDescription('1 January 1998')
+    const box = within(await screen.findByRole('group', { name: 'Date of birth' }))
+    expect(box.getByLabelText('Month')).toHaveDisplayValue('January')
+    expect(box.getByLabelText('Day')).toHaveValue('1')
+    expect(box.getByLabelText('Year')).toHaveValue('1998')
   })
 
   test('changes the goal and keeps every other answer', async () => {
@@ -69,6 +72,24 @@ describe('Settings', () => {
     await user.click(screen.getByRole('button', { name: 'Save changes' }))
     expect(api.sent('PUT /profile')).toHaveLength(0)
     expect(screen.getByLabelText('Weight now')).toHaveAccessibleDescription(/Enter your weight/)
+  })
+
+  test('changing to female asks about pregnancy before it is saved', async () => {
+    const api = serve({ 'PUT /profile': page() })
+    const user = open('/settings/health')
+    await user.click(within(await screen.findByRole('group', { name: /^Sex/ })).getByLabelText('Female'))
+    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+    expect(api.sent('PUT /profile')).toHaveLength(0)
+    await user.click(within(screen.getByRole('group', { name: /pregnant/ })).getByLabelText('No'))
+    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+    await waitFor(() => expect(api.sent('PUT /profile')).toHaveLength(1))
+    expect(api.sent('PUT /profile')[0]).toMatchObject({ sex: 'female', pregnant_or_breastfeeding: false })
+  })
+
+  test('shows the version of the app', async () => {
+    serve()
+    open('/settings')
+    expect(await screen.findByText(/^Evexia version \d+\.\d+\.\d+$/)).toBeInTheDocument()
   })
 
   test('a new password shows the new recovery code', async () => {

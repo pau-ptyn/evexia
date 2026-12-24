@@ -56,9 +56,10 @@ export async function saveCode(page: Page) {
   return code
 }
 
-export async function healthy(page: Page, yes?: RegExp) {
+export async function healthy(page: Page, yes?: RegExp, sex: 'Female' | 'Male' = 'Female') {
   await step(page, 'Your health')
-  for (const q of [/pregnant/, /eating disorder/, /kidney/, /Does any/]) await answer(page, q, String(q) === String(yes) ? 'Yes' : 'No')
+  await answer(page, 'Sex', sex)
+  for (const q of [...(sex === 'Female' ? [/pregnant/] : []), /eating disorder/, /kidney/, /Does any/]) await answer(page, q, String(q) === String(yes) ? 'Yes' : 'No')
   await next(page)
 }
 
@@ -68,13 +69,19 @@ export async function goalStep(page: Page, goal: 'gain' | 'lose') {
   await next(page)
 }
 
+export async function born(page: Page, year = '1998') {
+  const box = page.getByRole('group', { name: 'Date of birth' })
+  await box.getByLabel('Month').selectOption('January')
+  await box.getByLabel('Day').fill('1')
+  await box.getByLabel('Year').fill(year)
+}
+
 export async function bodyStep(page: Page, goal: 'gain' | 'lose') {
   await step(page, 'Your body and goal')
   await page.getByLabel('Weight now').fill(goal === 'gain' ? '58' : '82')
   await page.getByLabel('Goal weight').fill(goal === 'gain' ? '64' : '74')
   await page.getByLabel('Height').fill('170')
-  await page.getByLabel('Date of birth').fill('1998-01-01')
-  await answer(page, 'Sex', goal === 'gain' ? 'Male' : 'Female')
+  await born(page)
   await answer(page, /How active/, 'Light')
   await next(page)
 }
@@ -89,7 +96,7 @@ export async function exerciseStep(page: Page, place = 'At home, no equipment', 
 
 export async function choose(page: Page, goal: 'gain' | 'lose') {
   await goalStep(page, goal)
-  await healthy(page)
+  await healthy(page, undefined, goal === 'gain' ? 'Male' : 'Female')
   await bodyStep(page, goal)
   await exerciseStep(page)
 }

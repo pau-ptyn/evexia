@@ -9,7 +9,7 @@ Never put a password, key or invite code in a chat, a picture or a file of this 
 
 ## Way A: by USB cable
 
-You need the phone, a USB cable that can also move files, and the file `mobile\dist\Evexia-1.0-test.apk`. It is already made.
+You need the phone, a USB cable that can also move files, and an app file that talks to your laptop. Make it in the `mobile` folder: `powershell -ExecutionPolicy Bypass -File scripts\build-apk.ps1 -ApiUrl http://localhost:8000 -Test`. The file is `mobile\dist\Evexia-<version>-emulator.apk`.
 
 ### 1. Prepare the phone (only once)
 
@@ -62,7 +62,7 @@ If a line says that a file in `.venv` was not found, do "Run it on a computer" i
 3. Install the app, then connect it to the laptop:
 
    ```powershell
-   & $adb -d install -r mobile\dist\Evexia-1.0-test.apk
+   & $adb -d install -r (Get-Item mobile\dist\Evexia-*-emulator.apk).FullName
    & $adb -d reverse tcp:8000 tcp:8000
    ```
 
@@ -99,7 +99,7 @@ Your account from way A is only on the laptop. Make a new one with a new invite 
 
 3. Take the cable out. The app now works over Wi-Fi and mobile data. After a quiet time, the first try can take about a minute.
 
-This replaces the file `Evexia-1.0-test.apk`. To go back to way A, build again with `-ApiUrl http://localhost:8000`.
+The new file is `mobile\dist\Evexia-<version>-phone.apk`. The older file is deleted. To go back to way A, build again with `-ApiUrl http://localhost:8000`.
 
 This is a test version and needs no key. For a version for other people, **only you** make the signing key. Follow "Make a release" in [mobile/README.md](../mobile/README.md). Remove the test version from the phone before you install the real one.
 

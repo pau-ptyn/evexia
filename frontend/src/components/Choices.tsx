@@ -6,7 +6,8 @@ import { BODY_FIELDS, EXERCISE_FIELDS, HEALTH_FIELDS, isUnder18 } from '../lib/a
 import { WARNING } from '../lib/health'
 import { clearStart, editStart, firstMissing, forgetWeight, stepErrors, stepsFor, useStart, wantsWeight, type Step } from '../lib/start'
 import { YourData } from '../screens/settings/AccountSettings'
-import { BodyFields, PersonFields } from './BodyFields'
+import { BirthDate } from './BirthDate'
+import { BodyFields } from './BodyFields'
 import { ExerciseFields } from './ExerciseFields'
 import { Choice, Form, Question } from './Form'
 import { HealthFields } from './HealthFields'
@@ -95,7 +96,7 @@ export function Choices({ user, onDone, error = null, onMove }: ChoicesProps) {
           <Title note={note}>Your health</Title>
           {!user && <p>Your answers stay on this device until you make an account.</p>}
           <details className="reading"><summary>Who Evexia is for</summary>{WARNING.map((t) => <p key={t}>{t}</p>)}</details>
-          <Form key={step} {...form}>{(errors) => <HealthFields value={start.health} onChange={(health) => editStart({ health })} errors={errors} />}</Form>
+          <Form key={step} {...form}>{(errors) => <HealthFields sex={start.body.sex} value={start.health} onChange={(health, sex) => editStart({ health, body: { ...start.body, sex } })} errors={errors} />}</Form>
         </>
       )}
       {step === 'body' && (
@@ -109,7 +110,7 @@ export function Choices({ user, onDone, error = null, onMove }: ChoicesProps) {
                   <p>Your goal: <b>{start.body.goal === 'gain' ? 'gain weight' : 'lose weight'}</b>. <PaintButton variant="quiet" aria-label="Change my goal" onClick={() => go(1)}>Change</PaintButton></p>
                 } />
               ) : (
-                <PersonFields value={start.body} onChange={(body) => editStart({ body })} errors={errors} />
+                <BirthDate value={start.body.birth_date} error={errors.birth_date} onChange={(birth_date) => editStart({ body: { ...start.body, birth_date } })} />
               )
             }
           </Form>

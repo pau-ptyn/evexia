@@ -61,17 +61,17 @@ export function HealthSettings({ profile, access }: { profile: Profile; access: 
   const save = useSaveProfile()
   // Until now weight was hidden, so what is stored may be missing or old. Ask before it is used for a target.
   const needsBody = !access.weight && asksForWeight(healthAnswers(health))
-  const check = () => ({ ...healthErrors(health), ...(needsBody ? bodyErrors(body) : {}) })
+  const check = () => ({ ...healthErrors(health, body.sex), ...(needsBody ? bodyErrors(body) : {}) })
   return (
     <>
       <p>These answers decide what Evexia may show you. A change works at once. They are never sent to Google.</p>
       <Form
         fields={[...HEALTH_FIELDS, ...(needsBody ? BODY_FIELDS : [])]} check={check} error={save.error} busy={save.isPending} button="Save changes"
-        onSend={() => save.mutate({ ...profile, ...healthAnswers(health), ...(needsBody ? bodyAnswers(body) : {}) })}
+        onSend={() => save.mutate({ ...profile, ...healthAnswers(health), sex: body.sex as Profile['sex'], ...(needsBody ? bodyAnswers(body) : {}) })}
       >
         {(errors) => (
           <>
-            <HealthFields value={health} errors={errors} onChange={(next) => { save.reset(); setHealth(next) }} />
+            <HealthFields sex={body.sex} value={health} errors={errors} onChange={(next, sex) => { save.reset(); setHealth(next); setBody({ ...body, sex }) }} />
             {needsBody && (
               <>
                 <h3>Your body and goal</h3>

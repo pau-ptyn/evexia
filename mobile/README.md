@@ -25,7 +25,7 @@ npm --prefix ../frontend ci
    powershell -ExecutionPolicy Bypass -File scripts\build-apk.ps1 -ApiUrl http://localhost:8000 -Test -Install
    ```
 
-The file is `dist\Evexia-<version>-test.apk`. Use it only for testing. It needs no key of yours.
+The file is `dist\Evexia-<version>-emulator.apk`, or `-phone.apk` when the server address is on the internet. Each build deletes the older files in `dist`. Use it only for testing. It needs no key of yours.
 
 ## Steps and camera
 
@@ -63,7 +63,7 @@ You can also set two environment variables with the same names. They win over th
 
 ### Every release
 
-1. In `android\app\build.gradle`, add 1 to `versionCode` and change `versionName`.
+1. Raise `version` in `frontend\package.json`, such as 1.1.0 to 1.2.0. The website and the Android app both use this number, and Settings shows it.
 2. Build, with the real address of the server. It must start with `https`:
 
    ```powershell

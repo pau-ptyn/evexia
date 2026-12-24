@@ -7,14 +7,19 @@ def junitVersion = rootProject.ext.junitVersion
 def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
+// One version number for the app and the website: "version" in frontend/package.json.
+// 1.2.3 becomes the code 10203, so a newer version always has a higher code.
+def appVersion = new groovy.json.JsonSlurper().parse(file('../../../frontend/package.json')).version
+def (major, minor, patch) = appVersion.tokenize('.')*.toInteger()
+
 android {
     namespace = "com.evexia.app"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
         applicationId "com.evexia.app"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode major * 10000 + minor * 100 + patch
+        versionName appVersion
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

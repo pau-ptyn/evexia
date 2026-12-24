@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { cleanup, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, test, vi } from 'vitest'
 import { editStart } from '../lib/start'
 import { TERMS, versionText } from '../lib/terms'
@@ -21,21 +21,27 @@ async function goal(user: U, which = 'Gain weight') {
   await answer(user, /goal/, which)
   await press(user, 'Next')
 }
-async function health(user: U, yes?: RegExp) {
+async function health(user: U, yes?: RegExp, sex = 'Male') {
   await title('Your health')
-  for (const q of [/pregnant/, /eating disorder/, /kidney/, /Does any/]) await answer(user, q, q.source === yes?.source ? 'Yes' : 'No')
+  await answer(user, /^Sex/, sex)
+  for (const q of [...(sex === 'Female' ? [/pregnant/] : []), /eating disorder/, /kidney/, /Does any/]) await answer(user, q, q.source === yes?.source ? 'Yes' : 'No')
   await press(user, 'Next')
 }
-async function person(user: U, birth = '1998-01-01', sex = 'Male') {
-  fireEvent.change(await screen.findByLabelText('Date of birth'), { target: { value: birth } })
-  await answer(user, /^Sex/, sex)
+async function born(user: U, date: string) {
+  const [year, month, day] = date.split('-')
+  const box = within(await screen.findByRole('group', { name: 'Date of birth' }))
+  await user.selectOptions(box.getByLabelText('Month'), String(Number(month)))
+  await user.clear(box.getByLabelText('Day'))
+  await user.type(box.getByLabelText('Day'), String(Number(day)))
+  await user.clear(box.getByLabelText('Year'))
+  await user.type(box.getByLabelText('Year'), year)
 }
 async function body(user: U, now = '58', wanted = '64') {
   await title('Your body and goal')
   await user.type(screen.getByLabelText('Weight now'), now)
   await user.type(screen.getByLabelText('Goal weight'), wanted)
   await user.type(screen.getByLabelText('Height'), '170')
-  await person(user)
+  await born(user, '1998-01-01')
   await answer(user, /active/, 'Light')
   await press(user, 'Next')
 }
@@ -119,7 +125,9 @@ describe('start, in order', () => {
     expect(screen.getByText('Choose a goal.')).toBeInTheDocument()
     await goal(user)
     await press(user, 'Next')
-    expect(screen.getAllByText('Choose yes or no.')).toHaveLength(4)
+    expect(screen.getAllByText('Choose yes or no.')).toHaveLength(3)
+    expect(screen.queryByRole('group', { name: /pregnant/ })).toBeNull()
+    expect(within(screen.getByRole('group', { name: /^Sex/ })).getByText('Choose one.')).toBeInTheDocument()
     await health(user)
     await body(user)
     await press(user, 'Next')
@@ -177,7 +185,7 @@ describe('safety rules', () => {
     await title('About you')
     expect(document.body).not.toHaveTextContent(/kcal|calorie|kg|lose weight/i)
     expect(sessionStorage.getItem(KEY)).not.toContain('"lose"')
-    await person(user, '1998-01-01', 'Female')
+    await born(user, '1998-01-01')
     await press(user, 'Next')
     await exercise(user)
     await terms(user)
@@ -201,13 +209,39 @@ describe('safety rules', () => {
     expect(screen.getByLabelText('Gain weight')).not.toBeChecked()
   })
 
+  test('only a woman is asked about pregnancy, also after a change', async () => {
+    serve(OUT)
+    const user = open('/start')
+    await goal(user)
+    await title('Your health')
+    await answer(user, /^Sex/, 'Male')
+    expect(screen.queryByRole('group', { name: /pregnant/ })).toBeNull()
+    await health(user)
+    await title('Your body and goal')
+    await press(user, 'Back')
+    await answer(user, /^Sex/, 'Female')
+    await press(user, 'Next')
+    expect(within(screen.getByRole('group', { name: /pregnant/ })).getByText('Choose yes or no.')).toBeInTheDocument()
+  })
+
+  test('a day that does not exist is refused', async () => {
+    serve(OUT)
+    const user = open('/start')
+    await goal(user)
+    await health(user)
+    await title('Your body and goal')
+    await born(user, '1998-02-31')
+    expect(screen.getByText(/This day does not exist/)).toBeInTheDocument()
+    expect(screen.getByLabelText('Year')).toHaveAccessibleDescription(/does not exist/)
+  })
+
   test('a pregnant person is not asked about weight or exercise', async () => {
     serve(OUT)
     const user = open('/start')
     await goal(user)
-    await health(user, /pregnant/)
+    await health(user, /pregnant/, 'Female')
     expect(await screen.findByText('Step 3 of 3')).toBeInTheDocument()
-    await person(user, '1998-01-01', 'Female')
+    await born(user, '1998-01-01')
     await press(user, 'Next')
     expect(await title('Terms and privacy')).toBeInTheDocument()
   })
@@ -217,7 +251,7 @@ describe('safety rules', () => {
     const user = open('/start')
     await goal(user)
     await health(user)
-    fireEvent.change(await screen.findByLabelText('Date of birth'), { target: { value: '2015-01-01' } })
+    await born(user, '2015-01-01')
     await press(user, 'Next')
     expect(await title('Evexia is only for adults')).toBeInTheDocument()
     expect(sessionStorage.getItem(KEY)).toBeNull()
@@ -396,7 +430,7 @@ describe('signed in without a plan', () => {
     const user = open('/setup')
     await goal(user)
     await health(user)
-    fireEvent.change(await screen.findByLabelText('Date of birth'), { target: { value: '2015-01-01' } })
+    await born(user, '2015-01-01')
     await press(user, 'Next')
     expect(await screen.findByRole('button', { name: 'Delete my account' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Log out' })).toBeInTheDocument()

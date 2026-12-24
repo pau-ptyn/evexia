@@ -56,7 +56,7 @@ export const clearStart = () => set(EMPTY)
 export const hasStarted = (s: StartDraft) => s !== EMPTY
 
 export type Step = 'goal' | 'health' | 'body' | 'exercise'
-const healthDone = (s: StartDraft) => !Object.keys(healthErrors(s.health)).length
+const healthDone = (s: StartDraft) => !Object.keys(healthErrors(s.health, s.body.sex)).length
 /** False once the health answers rule out a target. */
 export const wantsWeight = (s: StartDraft) => !healthDone(s) || asksForWeight(healthAnswers(s.health))
 const wantsExercise = (s: StartDraft) => !healthDone(s) || asksForExercise(healthAnswers(s.health))
@@ -65,7 +65,7 @@ export const stepsFor = (s: StartDraft): Step[] => (wantsExercise(s) ? ['goal', 
 
 export function stepErrors(s: StartDraft, step: Step): Errors {
   if (step === 'goal') return s.body.goal ? {} : { goal: 'Choose a goal.' }
-  if (step === 'health') return healthErrors(s.health)
+  if (step === 'health') return healthErrors(s.health, s.body.sex)
   if (step === 'exercise') return exerciseErrors(s.exercise)
   return wantsWeight(s) ? bodyErrors(s.body) : personErrors(s.body)
 }
